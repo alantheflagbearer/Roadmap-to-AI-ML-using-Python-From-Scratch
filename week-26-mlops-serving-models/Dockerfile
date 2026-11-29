@@ -24,8 +24,9 @@ COPY app/ /app/
 USER app
 EXPOSE 8000
 
-# Docker marks the container unhealthy if /health stops answering.
-HEALTHCHECK --interval=2s --timeout=2s --start-period=5s --retries=3 \
+# Docker marks the container unhealthy if /health stops answering. --start-interval: how often to check during the
+# start period (Docker's default there is 5 s, which kept a first draft "starting" for 5.45 s after it could answer).
+HEALTHCHECK --interval=2s --timeout=2s --start-period=5s --start-interval=1s --retries=3 \
   CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=1)"]
 
 # Exec form, no shell: Python is process 1 and receives docker stop's SIGTERM itself. -I: isolated mode.

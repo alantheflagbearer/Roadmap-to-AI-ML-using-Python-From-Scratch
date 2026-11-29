@@ -22,6 +22,7 @@ grep -E '^#[0-9]+ \[[0-9]+/[0-9]+\]|Successfully installed' build1.log | awk '!s
 echo "cold build: $(el "$t0" "$t1") s"                            # how long it took
 BASE=$(grep -m1 '^FROM' "$B/Dockerfile" | cut -d' ' -f2)          # the base image, as the Dockerfile names it (name:tag@digest)
 BASE="${BASE%%:*}@${BASE##*@}"                                   # name@digest: how Docker stores an image pulled by digest
+docker pull -q "$BASE" > /dev/null                                # the build pulled it into its own cache, not into docker's image list
 echo "image size: $(docker image inspect "$IMG" --format '{{.Size}}') bytes; base image $(docker image inspect "$BASE" --format '{{.Size}}') bytes"  # both sizes
 docker history --human=false --no-trunc --format '{{.Size}}|{{.CreatedBy}}' "$IMG" | cut -c1-150 | sed 's/^/layer /'  # every layer, newest first
 docker run --rm "$IMG" python -c "import sys, numpy; print('inside the image: Python', sys.version.split()[0], 'numpy', numpy.__version__)"  # versions

@@ -67,9 +67,9 @@ def annotate(path, limit=3500):                         # print a file as ::noti
             parts.append(cur); cur = ""                                               # start the next
         cur += ln[:limit]                                                             # one line, cut if absurdly long
     parts.append(cur)                                                                 # the last part
-    for i, t in enumerate(parts, 1):                                                  # one notice each
+    for i, t in enumerate(parts, 1):                                                  # one notice each (no comma in a title: it ends the title)
         t = t.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")          # GitHub's escapes for one line
-        print(f"::notice title=Day 177 container output, part {i} of {len(parts)}::{t}")  # in order
+        print(f"::notice title=Day 177 container output part {i} of {len(parts)}::{t}")  # in order
 
 
 if __name__ == "__main__":                              # run by day177_ci.sh and the workflow
