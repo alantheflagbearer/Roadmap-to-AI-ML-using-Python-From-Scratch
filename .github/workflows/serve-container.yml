@@ -1,0 +1,30 @@
+# Day 177: build the model server's image, run it, send it the golden requests and stop it.
+# GitHub's Ubuntu runner has Docker; the PC this repository is written on does not.
+name: Serve container (Day 177)
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "week-26-mlops-serving-models/**"
+      - ".github/workflows/serve-container.yml"
+  workflow_dispatch:
+
+jobs:
+  container:
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Python 3.11 (for staging the build folder and for the checks)
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+    - name: Install numpy (staging imports the server's modules)
+      run: python -m pip install numpy==2.2.6
+    - name: Build, run, check and stop the container
+      run: |
+        set -o pipefail
+        bash week-26-mlops-serving-models/day177_ci.sh build 2>&1 | tee ci_output.txt
+    - name: Publish the output as a notice on the run's page
+      if: always()
+      run: python week-26-mlops-serving-models/day177_ci_check.py --annotate ci_output.txt

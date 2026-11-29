@@ -1,0 +1,3 @@
+# What the Day 177 image installs: numpy only, at one exact version, checked against the hash of
+# the one file pip may download (numpy 2.2.6 for CPython 3.11 on 64-bit Linux, from PyPI).
+numpy==2.2.6 --hash=sha256:ba10f8411898fc418a521833e014a77d3ca01c15b0c6cdcce6a0d2897e6dbbdf
