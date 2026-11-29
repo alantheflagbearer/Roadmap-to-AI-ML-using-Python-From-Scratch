@@ -1,0 +1,80 @@
+
+======================================================================
+1. NO-DRIFT WINDOWS: HOW OFTEN A DRIFT ALARM IS FALSE
+======================================================================
+  reference: 6032 validation rows; thresholds from 4000 windows of the 24130 fitting rows; checked on 4000 windows of the 15060 test rows
+  13 checks per window (12 inputs and v1's answers); an alarm: any check above its threshold
+  rows per    median PSI    native-   answers   windows with an alarm, by threshold:
+  window          age       country             PSI > 0.2  PSI > 0.1  each check's 99%  calibrated
+     250       0.0414     0.1609    0.0347       0.098      0.994            0.111       0.013
+   1,000       0.0150     0.0555    0.0090       0.000      0.002            0.160       0.015
+   4,000       0.0089     0.0222    0.0027       0.000      0.000            0.277       0.033
+  calibrated thresholds at 1,000 rows: age 0.040, education-num 0.022, capital-gain 0.011, capital-loss 0.013, hours-per-week 0.025, workclass 0.029, marital-status 0.026, occupation 0.042, relationship 0.023, race 0.026, sex 0.011, native-country 0.100, prediction 0.035
+  KS test at p < 0.05, 500 windows of 1,000 test rows: age 0.174, education-num 0.008, capital-gain 0.000, capital-loss 0.000, hours-per-week 0.006, prediction 0.036; any of the 6: 0.204
+Actual output from this lesson's run.
+
+======================================================================
+2. DRIFT ON REAL ROWS: WHAT ALARMS, AND WHAT IT DOES TO ACCURACY
+======================================================================
+  4000 windows of 1,000 test rows per scenario, calibrated thresholds; accuracy and log loss over all test rows as the scenario weights them (labels known here)
+  scenario                 alarm   checks alarming most (share of windows)          answers  accuracy  log loss  labels
+                           rate                                                     PSI      (change)            needed
+  no drift                 0.015   age 0.00, hours-per-week 0.00                    0.0091   0.8421   0.3331        -
+                                   (accuracy change +0.0000; share predicted above $50K 0.216, actual 0.246)
+  younger users            1.000   age 1.00, marital-status 1.00                    0.1828   0.8920   0.2382      420
+                                   (accuracy change +0.0499; share predicted above $50K 0.133, actual 0.157)
+  more high earners        0.946   prediction 0.91, relationship 0.64               0.0521   0.7979   0.4140      534
+                                   (accuracy change -0.0442; share predicted above $50K 0.295, actual 0.394)
+  capital-gain sent as 0   1.000   capital-gain 1.00, prediction 0.09               0.0218   0.8313   0.3530    9,020
+                                   (accuracy change -0.0108; share predicted above $50K 0.187, actual 0.246)
+  country renamed USA      1.000   native-country 1.00, prediction 0.10             0.0224   0.8420   0.3351  59,176,229
+                                   (accuracy change -0.0001; share predicted above $50K 0.226, actual 0.246)
+  hours sent per day       1.000   hours-per-week 1.00, prediction 1.00             0.3852   0.8133   0.4524    1,263
+                                   (accuracy change -0.0288; share predicted above $50K 0.084, actual 0.246)
+  a small shift (users 40 and over drawn 1.25 times as often), age only:
+      250 rows: KS p < 0.05 in 0.492 of windows; median PSI 0.0621, above its calibrated threshold (0.120) in 0.038
+    1,000 rows: KS p < 0.05 in 0.968 of windows; median PSI 0.0316, above its calibrated threshold (0.040) in 0.224
+    4,000 rows: KS p < 0.05 in 1.000 of windows; median PSI 0.0258, above its calibrated threshold (0.017) in 0.980
+Actual output from this lesson's run.
+
+======================================================================
+3. THE WEEK'S BUILD: ONE SERVED MODEL UNDER TRAFFIC, MONITORED
+======================================================================
+  registry: v1 0c515d79d037017b (production), v2 322469938aeb9c73, v3 123181d960e2759c (v2 with Day 179's skew bug; candidate)
+  thresholds, set before the run from fitting rows: inputs at 2,000 rows (largest 0.055, native-country); answers against the version's own reference answers: arm A (1,600 rows) 0.0165, arm B (400 rows) 0.0591
+  window 1: users u0-u1999; arm A v1, arm B v3
+    answered 2000 of 2000, errors 0, latency p50 1.4 ms, p99 4.3 ms; rows with warnings 0; arms 1597/403, sample ratio p 0.87
+    inputs: nearest its threshold native-country 0.0258 (0.0552); answers against own reference: A 0.0067 (0.0165), B 0.0480 (0.0591)
+    B against A: live 0.2013, on the reference rows 0.1054; accuracy once labels arrive: A 0.832, B 0.819
+    action: canary stopped (v3: validation log loss 0.3685 against v1's 0.3358, more than 0.002 worse); candidate set back to v1; server reloaded in 0.3 ms
+  window 2: users u2000-u3999; arm A v1, arm B v1
+    answered 2000 of 2000, errors 0, latency p50 1.9 ms, p99 12.5 ms; rows with warnings 0; arms 1612/388, sample ratio p 0.50
+    inputs: nearest its threshold native-country 0.0251 (0.0552); answers against own reference: A 0.0033 (0.0165), B 0.0329 (0.0591)
+    B against A: live 0.0338, on the reference rows 0.0000; accuracy once labels arrive: A 0.850, B 0.843
+    action: operator: v2 made the candidate (gate against v1); server reloaded in 0.78 ms
+  window 3: users u4000-u5999; arm A v1, arm B v2
+    answered 2000 of 2000, errors 0, latency p50 2.5 ms, p99 17.1 ms; rows with warnings 0; arms 1614/386, sample ratio p 0.43
+    inputs: nearest its threshold sex 0.0044 (0.0071); answers against own reference: A 0.0046 (0.0165), B 0.0434 (0.0591)
+    B against A: live 0.0913, on the reference rows 0.0250; accuracy once labels arrive: A 0.844, B 0.852
+    action: canary checks passed: v2 promoted to production through the gate; server reloaded in 0.8 ms
+  window 4: users u6000-u7999; upstream bug: capital-gain sent as 0; arm A v2, arm B v2
+    answered 2000 of 2000, errors 0, latency p50 2.1 ms, p99 46.5 ms; rows with warnings 0; arms 1564/436, sample ratio p 0.04
+    inputs: nearest its threshold capital-gain 0.5701 (0.0063); answers against own reference: A 0.0247 (0.0165), B 0.0428 (0.0591)
+    B against A: live 0.0236, on the reference rows 0.0000; accuracy once labels arrive: A 0.832, B 0.851
+    action: data alarm on capital-gain: the data owner is paged; no model is changed
+  window 5: users u8000-u9999; arm A v2, arm B v2
+    answered 2000 of 2000, errors 0, latency p50 2.2 ms, p99 15.7 ms; rows with warnings 0; arms 1595/405, sample ratio p 0.78
+    inputs: nearest its threshold age 0.0138 (0.0235); answers against own reference: A 0.0074 (0.0165), B 0.0210 (0.0591)
+    B against A: live 0.0392, on the reference rows 0.0000; accuracy once labels arrive: A 0.850, B 0.872
+    action: none
+  registry events: promote production -> v1; promote candidate -> v3; promote candidate -> v1; promote candidate -> v2; promote production -> v2
+Actual output from this lesson's run.
+saved monitoring_results.png
+saved monitoring_diagram.png
+total time 41 s
+
+======================================================================
+WHAT COMES NEXT
+======================================================================
+Week 27 (Day 182): MLOps II, pipelines and scaling, starting with a data pipeline:
+extract, transform and load, step by step.

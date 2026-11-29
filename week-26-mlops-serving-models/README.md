@@ -98,3 +98,16 @@ Exercise: [`day180_exercise.py`](day180_exercise.py) holds `assign`, `srm_p`, `c
 
 ![An A/B test of two model versions through the server](ab_testing_diagram.png)
 ![The A/B test against both versions on every user, power by users per arm, and peeking](ab_testing_results.png)
+
+## Day 181 — Monitoring models in production, and the week's build
+[`day181_monitoring.py`](day181_monitoring.py) monitors the served model with the population stability index (PSI) and the Kolmogorov–Smirnov test against the 6,032 validation rows, setting thresholds from no-drift windows of the fitting rows and checking them on the test rows. Then every part of the week runs as one served model. There is no exercise today: the lesson imports Days 175–180's parts and wires them together.
+
+- **False alarms first:** with no drift, the popular rule "PSI above 0.1" alarmed in 0.994 of windows of 250 rows and in none of 4,000. Thirteen checks each at their own 99% alarmed in 0.111 of windows; thresholds calibrated by rank (every check equally strict) gave 0.013, 0.015 and 0.033 on the test rows. The test file differs slightly from the training file (KS flags age in 0.174 of windows).
+- **Drift on real rows** (windows of 1,000): capital gain sent as 0, a country renamed USA and hours sent per day each alarmed in every window, on the field they broke; labels would need 9,020 and 1,263 rows to show the harm of two of them, and the renamed country changed accuracy by -0.0001. Younger users alarmed every time while accuracy rose by +0.0499: drift is not decay.
+- **The week's build, live:** Day 179's registry (v1, v2, and v3 with the skew bug) behind one server running Day 180's A/B endpoint with a 20% canary, under Day 178's load test, with a request log the monitor reads after each window of 2,000 users. v3's canary answered as it did offline, so the gate stopped it (0.3685 against 0.3358); v2 passed and was promoted with a reload; an upstream bug (capital-gain 0.5701 (0.0063)) paged the data owner and changed no model. Errors 0 in every window.
+- **First draft:** the canary compared arm B's answers with arm A's and would stop any new version (v2 against v1: 0.0913); undoing that then crashed on the gate. The canary now checks each version against its own answers on the reference rows.
+
+Study guide: [`day181_monitoring_complete_guide.pdf`](day181_monitoring_complete_guide.pdf) · Syntax walkthrough: [`day181_syntax_line_by_line.pdf`](day181_syntax_line_by_line.pdf) · [Run output](day181_run_output.txt)
+
+![The week's parts as one served model](monitoring_diagram.png)
+![False alarms by rule, drift scenarios, and the live run](monitoring_results.png)
