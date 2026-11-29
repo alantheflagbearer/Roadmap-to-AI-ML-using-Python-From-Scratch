@@ -1,0 +1,3 @@
+same bundle twice: True, new True then False, stored 1 (by hand True, True then False, 1)
+gate: worse refused True; copy (same weights, new note) is a new version True, promoted, then rolled back to v1 True; history [True] (by hand True, True, True, [True])
+server: no version -> True with v1's answer True; pinned -> True with its answer True; unknown -> 404 (by hand True True; True True; 404)

@@ -1,0 +1,73 @@
+
+======================================================================
+1. THREE VERSIONS OF ONE MODEL, AND WHAT NAMES A VERSION
+======================================================================
+  v2: Day 174's settings (lr 2.9746e-03, patience 20, batch 33, seed 0) on 18130 rows instead of 3000: 23 epochs, 1.9 s
+  v3: v2's weights saved with the occupation categories listed most common first instead of alphabetically
+  (a simulated bug: the network was trained with the alphabetical columns)
+        Day 175 checksum (arrays) hash of the whole file       weights   validation log loss, as training reported
+  v1             9083714234a4a755       0c515d79d037017b  770840edcfac                                not recorded
+  v2             0a0aa811f6bca755       322469938aeb9c73  4a29fa67ef64                                      0.3277
+  v3             0a0aa811f6bca755       123181d960e2759c  4a29fa67ef64                                      0.3277
+Actual output from this lesson's run.
+
+======================================================================
+2. A REGISTRY: BUNDLES BY HASH, AN INDEX, AND AN EVENT LOG
+======================================================================
+                 version            parent  validation log loss  (training said)  accuracy
+  v1    0c515d79d037017b              None               0.3358                -    0.8423
+  v2    322469938aeb9c73  0c515d79d037017b               0.3277           0.3277    0.8468
+  v3    123181d960e2759c  322469938aeb9c73               0.3685           0.3277    0.8183
+  v1 registered again: version 0c515d79d037017b, new: False; bundles stored: 3
+  a copy of v2 with one bit of its weights flipped: refused (checksum mismatch in damaged.safetensors: the arrays changed after saving)
+  lineage of v3: 123181d960e2759c <- 322469938aeb9c73 <- 0c515d79d037017b
+  index.json 7,275 bytes; events so far: ['register', 'register', 'register']
+  v2's record: rows all_but_stop, seed 0, data 6a51ba142640, code 8ead519dce22, run cb5826f14ae7
+Actual output from this lesson's run.
+
+======================================================================
+3. REBUILDING A VERSION FROM ITS RECORD, IN A FRESH PROCESS
+======================================================================
+  rebuilt in a new isolated Python from v2's record (2.7 s): version 322469938aeb9c73, the same as v2: True
+  the same record with seed 1 instead of 0: version 39aa5778788c5092; validation log loss 0.3281 against 0.3277; decisions that differ 258 of 6032; largest change in probability 0.557
+Actual output from this lesson's run.
+
+======================================================================
+4. A PROMOTION GATE, AND ROLLBACK
+======================================================================
+  promote v1: done (production was None)
+  promote v3: refused: 123181d960e2759c: validation log loss 0.3685 against 0c515d79d037017b's 0.3358, more than 0.002 worse
+  promote v2: done (production was 0c515d79d037017b)
+  had the gate used training's own number, v3 would pass: 0.3277 <= 0.3358 + 0.002: True
+  rollback: production is now 0c515d79d037017b (v1); history ['0c515d79d037017b']
+  second rollback: refused: nothing to roll production back to
+  event log: [('register', '0c515d'), ('register', '322469'), ('register', '123181'), ('promote', '0c515d'), ('promote', '322469'), ('rollback', '0c515d')]
+Actual output from this lesson's run.
+
+======================================================================
+5. SWITCHING VERSIONS UNDER LOAD: RELOAD AGAINST RESTART
+======================================================================
+  bodies: 2000 one-row requests, every tenth pinned to v1; answers by version differ on 2000 of 2000
+  reload   switches took 15 ms, 11 ms; answered 3000 of 3000, errors 0, answers matching neither version 0; slowest 8 ms
+           unpinned requests between the switches answered by v2: 915 of 915; pinned requests answered by v1: 300 of 300
+           errors around each switch [0, 0]; requests answered over 100 ms after they were due 0
+  restart  switches took 525 ms, 531 ms; answered 2936 of 3000, errors 64, answers matching neither version 0; slowest 593 ms
+           unpinned requests between the switches answered by v2: 864 of 864; pinned requests answered by v1: 294 of 294
+           errors around each switch [32, 32]; requests answered over 100 ms after they were due 536
+Actual output from this lesson's run.
+
+======================================================================
+6. THE TEST FILE, AFTER EVERY CHOICE WAS MADE
+======================================================================
+  v1: test log loss 0.3331, accuracy 0.8421 on 15060 rows
+  v2: test log loss 0.3271, accuracy 0.8489 on 15060 rows
+Actual output from this lesson's run.
+saved versioning_results.png
+saved versioning_diagram.png
+total time 24 s
+
+======================================================================
+WHAT COMES NEXT
+======================================================================
+Day 180: A/B testing. Two versions served at once, each user assigned to one, and how many
+users it takes before the difference between them can be told from chance.

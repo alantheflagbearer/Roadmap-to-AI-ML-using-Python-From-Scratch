@@ -65,3 +65,20 @@ Exercise: [`day178_exercise.py`](day178_exercise.py) holds `score_file`, `MicroB
 
 ![One model, three ways to use it](batch_realtime_diagram.png)
 ![Cost per row, the batch job, latency and throughput under load](batch_realtime_results.png)
+
+## Day 179 — Model versioning: a registry, a gate, and switching without downtime
+[`day179_model_versioning.py`](day179_model_versioning.py) keeps three versions of the model in a registry built from the standard library: one folder with each bundle stored under the hash of its bytes, an `index.json` of records (lineage, settings, measured quality, aliases) written by atomic rename, and an append-only `events.jsonl`. v1 is Day 175's bundle; v2 is the same settings and seed on 18130 rows instead of 3000; v3 is v2's weights saved with the occupation categories in another order (a simulated training–serving skew).
+
+- **What names a version:** Day 175's checksum covers the arrays only, so v2 and v3 shared it (0a0aa811f6bca755); the hash of the whole file tells them apart.
+- **Measured through the serving path:** validation log loss v1 0.3358, v2 0.3277. Training reported 0.3277 for v3 too, but sent through v3's own preprocessing it scored 0.3685.
+- **Rebuilt from the record:** a fresh isolated Python given only the registry and v2's name rebuilt it with the same hash (the same as v2: True). The same record with seed 1 changed 258 of 6032 validation decisions.
+- **Gate and rollback:** the gate (same schema, at most 0.002 worse) refused v3 and promoted v2; had it trusted training's number, v3 would pass. Rollback replays the event log; a second rollback was refused.
+- **Switching under load** (500 requests a second): reloading the running server switched in 15 ms and 11 ms with errors 0, every unpinned request between the switches answered by v2 (915 of 915) and every pinned one by v1. Restarting the server failed 64 requests ([32, 32], one per client) and answered 536 more than 100 ms late.
+- **Test file, once, after the choices:** v1 0.3331, v2 0.3271.
+
+Study guide: [`day179_model_versioning_complete_guide.pdf`](day179_model_versioning_complete_guide.pdf) · Syntax walkthrough: [`day179_syntax_line_by_line.pdf`](day179_syntax_line_by_line.pdf) · [Run output](day179_run_output.txt)
+
+Exercise: [`day179_exercise.py`](day179_exercise.py) holds `file_version`, `atomic_write`, `Registry` (register, promote, rollback, history), `Live`, `make_versioned_handler` and `serve_registry`, and starts the registry's server (`--serve --registry DIR`). Its hand checks register one bundle twice (one version), see the gate refuse a bundle made worse on purpose, promote and roll back a copy that differs only in a note, and get the right version's answer from a server for no version, a pinned version and an unknown one (404). [Exercise output](day179_exercise_run_output.txt)
+
+![A registry of model versions, and a server that switches between them](versioning_diagram.png)
+![The gate, the event log, and switching versions by reload and by restart](versioning_results.png)
