@@ -1,0 +1,73 @@
+v1 0c515d79d037017b (production), v2 322469938aeb9c73, rebuilt from Day 179's record
+
+======================================================================
+1. ASSIGNING USERS TO ARMS: A HASH OF THE USER'S ID
+======================================================================
+  15060 users: A 7582, B 7478; sample ratio p-value 0.397
+  the same user asked again gets the same arm: True; under another experiment's name, 0.503 of users keep their arm (independent assignment would give 0.5)
+  age             mean A  38.75  B  38.79   p 0.847
+  hours-per-week  mean A  41.07  B  40.83   p 0.218
+  female          share A  0.326  B  0.327   p 0.904
+  label >50K      share A  0.246  B  0.245   p 0.903
+  routing each request in turn instead (3 requests per user): 0.751 of users see both versions; by hash: 0.000
+Actual output from this lesson's run.
+
+======================================================================
+2. A REAL A/B TEST THROUGH THE SERVER: 15,060 USERS, ONE REQUEST EACH
+======================================================================
+  answered 15060 of 15060 at 2,016 a second; exposures logged 15060; logged arm the same as section 1's hash for 15060 users; every answer the logged arm's version, bit for bit: True
+  users A 7582, B 7478; sample ratio p-value 0.397
+  accuracy  A 0.8398  B 0.8504  B - A +0.0106  95% interval [-0.0009, +0.0222]  p 0.072
+  log loss  A 0.3345  B 0.3254  B - A -0.0091  95% interval [-0.0257, +0.0076]  p 0.285
+  offline replay, both versions on all 15060 users (accuracy): B - A +0.0068  95% interval [+0.0031, +0.0104]  p 0.00028
+  offline replay, both versions on all 15060 users (log loss): B - A -0.0060  95% interval [-0.0089, -0.0031]  p 4.9e-05
+  decisions that differ between the versions: 788 of 15060
+Actual output from this lesson's run.
+
+======================================================================
+3. HOW MANY USERS A TEST NEEDS: THE FORMULA AND SIMULATION
+======================================================================
+  true difference in accuracy (all users, both versions): +0.0068; spread per user 0.361
+  users per arm for 80% power at 5%: 44,702 (accuracy); for log loss 118,627
+  users per arm   power: formula  simulated   A/A false alarms (both arms v1)
+           1,000           0.062      0.069      0.057
+           2,500           0.097      0.091      0.053
+           5,000           0.153      0.171      0.039
+          10,000           0.263      0.260      0.056
+          20,000           0.466      0.463      0.052
+          40,000           0.755      0.754      0.044
+          80,000           0.963      0.967      0.051
+  (2000 simulated experiments per size; users drawn with replacement from the 15,060 test rows)
+Actual output from this lesson's run.
+
+======================================================================
+4. PEEKING: CHECKING AS USERS ARRIVE AND STOPPING AT THE FIRST 'SIGNIFICANT' LOOK
+======================================================================
+  A/A, checked  1 times up to 20,000 users per arm: declared a difference in 0.052 of experiments (checking only at the end: 0.052)
+  A/A, checked  2 times up to 20,000 users per arm: declared a difference in 0.081 of experiments (checking only at the end: 0.051)
+  A/A, checked  5 times up to 20,000 users per arm: declared a difference in 0.139 of experiments (checking only at the end: 0.044)
+  A/A, checked 10 times up to 20,000 users per arm: declared a difference in 0.195 of experiments (checking only at the end: 0.051)
+  A/A, checked 20 times up to 20,000 users per arm: declared a difference in 0.249 of experiments (checking only at the end: 0.049)
+  A/A, checked 40 times up to 20,000 users per arm: declared a difference in 0.313 of experiments (checking only at the end: 0.046)
+  A/B (v1 against v2), checked every 500 users up to 20,000: stopped on a difference in 0.684; at the planned end alone 0.467
+  of the early stops, median at 6,000 users per arm; stops declaring v1 better (the wrong way) 59 of 1368
+  (2000 simulated experiments each; the true difference is section 3's)
+Actual output from this lesson's run.
+
+======================================================================
+5. SAMPLE RATIO MISMATCH: A SIMULATED LOGGING BUG IN ONE ARM
+======================================================================
+  simulated bug: arm B's log loses half of the lines for users with any capital gain (280 lines)
+  intact log: users A 7582, B 7478; sample ratio p-value 0.4; accuracy B - A +0.0106 [-0.0009, +0.0222] p 0.072
+  broken log: users A 7582, B 7198; sample ratio p-value 0.0016; accuracy B - A +0.0128 [+0.0012, +0.0245] p 0.030
+  accuracy of users with capital gain 0.8099, without 0.8482
+Actual output from this lesson's run.
+saved ab_testing_results.png
+saved ab_testing_diagram.png
+total time 34 s
+
+======================================================================
+WHAT COMES NEXT
+======================================================================
+Day 181: monitoring. Drift in the inputs and the answers, alarms and false alarms, and the
+week's parts wired into one served model.

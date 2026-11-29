@@ -82,3 +82,19 @@ Exercise: [`day179_exercise.py`](day179_exercise.py) holds `file_version`, `atom
 
 ![A registry of model versions, and a server that switches between them](versioning_diagram.png)
 ![The gate, the event log, and switching versions by reload and by restart](versioning_results.png)
+
+## Day 180 — A/B testing models in production
+[`day180_ab_testing.py`](day180_ab_testing.py) checks Day 179's choice of v2 over v1 on live traffic. A server process extends Day 179's endpoint: a request names its `user`, a SHA-256 hash of `experiment:user` picks the arm (A = production = v1, B = v2), the arm's version answers, and `{user, arm, version}` is appended to an exposure log. The 15,060 test rows play the users, one request each, sent by Day 178's open-loop load test; their labels are joined to the log afterwards.
+
+- **Assignment by hash:** A 7582, B 7478 (sample ratio p-value 0.397); age, hours, sex and label balanced; another experiment's name keeps 0.503 of users in their arm. Round robin gave 0.751 of users both versions; by hash: 0.000.
+- **The A/B test:** answered 15060 of 15060 at 2,016 a second, every answer bit for bit the logged arm's version (a first draft compared against batch answers and got False; Day 176's batch bits). Accuracy B − A +0.0106 [-0.0009, +0.0222], p 0.072: not significant. Both versions on the same users: +0.0068 [+0.0031, +0.0104], p 0.00028.
+- **Users needed:** 44,702 per arm for 80% power (118,627 for log loss); the formula matches 2000 simulated experiments per size, and A/A tests alarm about 5% of the time.
+- **Peeking:** stopping at the first significant look of 40 declared a difference in 0.313 of A/A experiments instead of about 0.05; for v1 against v2, 59 of 1368 early stops went the wrong way.
+- **Sample ratio mismatch:** a simulated bug losing 280 of arm B's log lines turned p 0.072 into p 0.030; the arm counts flagged it (p 0.0016).
+
+Study guide: [`day180_ab_testing_complete_guide.pdf`](day180_ab_testing_complete_guide.pdf) · Syntax walkthrough: [`day180_syntax_line_by_line.pdf`](day180_syntax_line_by_line.pdf) · [Run output](day180_run_output.txt)
+
+Exercise: [`day180_exercise.py`](day180_exercise.py) holds `assign`, `srm_p`, `compare`, `users_needed`, `make_ab_handler` and `serve_ab`, and starts the experiment's server (`--serve --registry DIR --experiment JSON --log FILE`). Its hand checks work the arm counts, a sample ratio p-value, Welch's test on four users per arm and the users-needed formula out on paper, and see a server log the arm of a request that names its user and nothing for one that does not. [Exercise output](day180_exercise_run_output.txt)
+
+![An A/B test of two model versions through the server](ab_testing_diagram.png)
+![The A/B test against both versions on every user, power by users per arm, and peeking](ab_testing_results.png)
