@@ -1,0 +1,75 @@
+
+======================================================================
+1. ONE EXCHANGE, BYTE BY BYTE
+======================================================================
+  model loaded once in 0.6 ms: version 9083714234a4a755; serving on 127.0.0.1:61575
+  request : GET /health HTTP/1.1 | Host: localhost
+  response: HTTP/1.1 200 OK | Server: BaseHTTP/0.6 Python/3.14.2 | Content-Type: application/json | Content-Length: 47 | {"status": "ok", "version": "9083714234a4a755"}
+  request : POST /predict, 389 bytes, of which the body is 293:
+            {"rows": [{"age": 25, "education-num": 7, "capital-gain": 0, "capital-loss": 0, "hours-per-week"
+            : 40, "workclass": "Private", "marital-status": "Never-married", "occupation": "Machine-op-inspct", "relationship": "Own-child", "race": "Black", "sex": "Male", "native-country": "United-States"}]}
+  response: HTTP/1.1 200 OK, 273 bytes; probability 0.003195258157312364, label <=50K, warnings []
+  GET /metadata: 200; 5 numbers and 7 category fields (82 categories); weights 770840edcfac, run 32a00c8a1040
+Actual output from this lesson's run.
+
+======================================================================
+2. THE SAME ANSWERS: OVER HTTP AGAINST THE MODEL IN THIS PROCESS
+======================================================================
+  whole test file in 16 requests of up to 1000 rows: 15060 probabilities, 283 bytes sent per row, 75,956 rows per second
+  identical to the bit: to this process in the same 1000-row pieces 15060 of 15060; to this process in one piece 11769 of 15060
+  the first 300 rows one per request: identical to this process one row per call 300 of 300; to the one-piece answer 141 of 300, largest difference 7.26e-08
+  row 0's first layer computed k rows at a time, identical to all rows at once: k=1 False, k=2 False, k=4 False, k=8 False, k=15 True, k=16 True, k=64 True, k=1000 True
+  with one BLAS thread (a new process): one row per call identical to one piece 141 of 300
+  labels changed by any of this: 0 of 15060; the closest probability to 0.5 is 3.9e-05 away
+Actual output from this lesson's run.
+
+======================================================================
+3. BAD REQUESTS: A NAIVE ENDPOINT AGAINST A VALIDATING ONE
+======================================================================
+  kind of input              should be naive endpoint               validating endpoint
+  unchanged rows (control)   answered  200 answered 40              200 answered 40
+  a field missing            refused   500 server error 40          4xx refused 40
+  age as text "39"           refused   200 answered 40              4xx refused 40
+  age null                   refused   200 with NaN 40              4xx refused 40
+  age true                   refused   200 answered 40              4xx refused 40
+  age negative               refused   200 answered 40              4xx refused 40
+  age NaN                    refused   200 with NaN 40              4xx refused 40
+  age 1e308                  refused   200 with NaN 40              4xx refused 40
+  sex as a number            refused   200 answered 40              4xx refused 40
+  unseen category            answered  200 answered 40              200 answered 40
+  an extra field             answered  200 answered 40              200 answered 40
+  rows not a list            refused   500 server error 40          4xx refused 40
+  rows empty                 refused   200 answered 40              4xx refused 40
+  cut-off JSON               refused   500 server error 40          4xx refused 40
+  unexpected errors inside the validating server: 0 []
+  a field missing: {'error': 'row 0 is missing age'}
+  age true: {'error': 'row 0: age must be a number from 0 to 1e+06, got true'}
+  unseen category: ["workclass 'Astronaut' in 1 row(s) was not seen in training: no category column is set"]
+  GET /nothing: 404 {'error': 'no such path: /nothing'}
+  PUT /predict: 405 {'error': 'use GET /health, GET /metadata or POST /predict'}
+Actual output from this lesson's run.
+
+======================================================================
+4. LATENCY: NEW CONNECTIONS, KEPT-ALIVE CONNECTIONS, AND NAGLE'S ALGORITHM
+======================================================================
+  kept alive, Nagle off      median  0.679 ms   95%  1.299 ms   99%  1.478 ms   in the model 0.094 ms (14% of the median)
+  new connection each time   median  1.621 ms   95%  2.819 ms   99%  3.452 ms   in the model 0.116 ms (7% of the median)
+  kept alive, Nagle on       median  0.674 ms   95%  1.308 ms   99%  1.498 ms   in the model 0.092 ms (14% of the median)
+  Nagle on minus off, same request: median -0.007 ms; on was slower in 146 of 300
+Actual output from this lesson's run.
+
+======================================================================
+5. ONE SLOW CLIENT: A SINGLE-THREADED SERVER AGAINST A THREADED ONE
+======================================================================
+  single-threaded  the other client's first request waited  1009.2 ms; its other 19: median 0.41 ms
+  threaded         the other client's first request waited     1.8 ms; its other 19: median 0.57 ms
+Actual output from this lesson's run.
+saved rest_endpoint_results.png
+saved rest_endpoint_diagram.png
+total time 10 s
+
+======================================================================
+WHAT COMES NEXT
+======================================================================
+Day 177: a container. A Dockerfile that packs this server and its model into an image,
+built, run and called by GitHub Actions on every push.

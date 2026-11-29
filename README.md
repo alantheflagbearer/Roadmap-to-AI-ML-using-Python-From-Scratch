@@ -2,7 +2,7 @@
 
 A daily-practice log following a 52-week (365-day) roadmap from Python fundamentals through classical ML, deep learning, and into applied AI. Most lessons don't just call a library function — they build the underlying idea (gradient descent, backprop, convolution, dropout...) from scratch in NumPy first, then show the framework equivalent. Each day is a self-contained script; from Week 1 onward, most days add a paired study guide (a concept walkthrough and a line-by-line syntax breakdown, both PDF).
 
-**Currently on Day 175** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
+**Currently on Day 176** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
 
 ## How this repo is organized
 
@@ -39,7 +39,7 @@ A daily-practice log following a 52-week (365-day) roadmap from Python fundament
 | 23 | 154–160 | Recommender Systems | [→ folder](week-23-recommender-systems) |
 | 24 | 161–167 | Model Evaluation & Statistics | [→ folder](week-24-model-evaluation-statistics) |
 | 25 | 168–174 | Hyperparameter Tuning & Experimentation | [→ folder](week-25-hyperparameter-tuning-experimentation) |
-| 26 | 175 (of 175–181) | MLOps I — Serving Models — in progress | [→ folder](week-26-mlops-serving-models) |
+| 26 | 175–176 (of 175–181) | MLOps I — Serving Models — in progress | [→ folder](week-26-mlops-serving-models) |
 
 Weeks 27 onward (MLOps II: pipelines and scaling, and much further — see the full syllabus) haven't been built yet. Starting Week 9, weeks whose theme is one major model get built with a new two-track structure: Days 1–6 each add a short, lightweight exercise script alongside the usual full lesson, and Day 7 combines the six exercises into one final trained model.
 
@@ -114,6 +114,7 @@ Starting with Week 6, the same small neural-network library — written entirely
 | ![Learning-rate finder results](week-25-hyperparameter-tuning-experimentation/lr_finder_results.png) A learning-rate finder from scratch, checked against real training on UCI Adult — Day 170 | ![Early stopping results](week-25-hyperparameter-tuning-experimentation/early_stopping_results.png) Early stopping: over-fitting curves, stopping rules, and how big the stop set must be — Day 171 |
 | ![Cross-validation leakage results](week-25-hyperparameter-tuning-experimentation/cv_leakage_results.png) Cross-validation for time series and grouped data: shuffled folds chose the wrong model three times — Day 172 | ![Experiment tracking results](week-25-hyperparameter-tuning-experimentation/tracking_results.png) Experiment tracking from scratch: a crashed study resumed, runs reproduced from their records, and the seed's share of the winner's score — Day 173 |
 | ![Reproducibility results](week-25-hyperparameter-tuning-experimentation/reproducibility_results.png) Reproducibility: one tuning study from six parts, rerun to bit-identical results — Day 174 | ![Saving and loading models](week-26-mlops-serving-models/serialization_results.png) Saving and loading models: five formats, one answer, and what a pickle carries — Day 175 |
+| ![A REST endpoint](week-26-mlops-serving-models/rest_endpoint_results.png) A REST endpoint from the standard library: exact answers, bad input refused, and one slow client — Day 176 | |
 
 ## Featured project: Titanic EDA (Day 13)
 

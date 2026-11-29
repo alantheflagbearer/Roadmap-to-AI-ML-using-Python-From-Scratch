@@ -17,3 +17,18 @@ Exercise: [`day175_exercise.py`](day175_exercise.py) holds `write_st`, `read_st`
 
 ![The safetensors layout, and what the other formats are](serialization_diagram.png)
 ![File sizes, save and load times, and how lossy saving changed predictions](serialization_results.png)
+
+## Day 176 — A REST endpoint from Python's standard library
+[`day176_rest_endpoint.py`](day176_rest_endpoint.py) serves Day 175's [`adult_model_v1.safetensors`](adult_model_v1.safetensors) with nothing but `http.server` and `json`: `GET /health`, `GET /metadata` and `POST /predict` with `{"rows": [...]}`. The model is loaded once (0.6 ms), every reply carries the model's version (the bundle's checksum), and the server runs on 127.0.0.1 only.
+
+- **HTTP changed nothing, batch size did:** over HTTP, 15060 of 15060 test probabilities were identical to the bit to this process's answers for the same 1,000-row pieces. Against all rows in one piece only 11769 of 15060 were, and 141 of 300 single-row answers (largest difference 7.26e-08): the math library adds the terms in a different order for very few rows (k=8 False, k=15 True), also with one BLAS thread. No label changed (0 of 15060).
+- **Bad input:** on fourteen kinds of input, a naive endpoint gave 500s, replies containing NaN (not valid JSON), and silent answers for a boolean age, a negative age and an empty list. The validating endpoint refused every bad kind with a reason and recorded 0 unexpected errors, after its first draft crashed on an age of 1e308 (float32 overflow to infinity, then NaN); a limit of 1e6 fixed it.
+- **Latency:** kept-alive connections had a median of 0.679 ms against 1.621 ms for a new connection per request; the model itself took about 0.094 ms. Nagle's algorithm on or off made no measurable difference on this loopback (on was slower in 146 of 300).
+- **One slow client:** an idle connection held a single-threaded server's next request for 1009.2 ms; a threaded server answered it in 1.8 ms.
+
+Study guide: [`day176_rest_endpoint_complete_guide.pdf`](day176_rest_endpoint_complete_guide.pdf) · Syntax walkthrough: [`day176_syntax_line_by_line.pdf`](day176_syntax_line_by_line.pdf) · [Run output](day176_run_output.txt)
+
+Exercise: [`day176_exercise.py`](day176_exercise.py) holds `BadRequest`, `reject_constant`, `validate`, `Model`, `make_handler`, `serve` and `call`. Its hand checks start a live server and test a good row, a boolean (400), 10001 rows (413), NaN, two rows identical to the model in this process, and 404, 405, 411 and 413. [Exercise output](day176_exercise_run_output.txt)
+
+![One request through the endpoint](rest_endpoint_diagram.png)
+![Batch-size differences, bad input, latency, and one slow client](rest_endpoint_results.png)
