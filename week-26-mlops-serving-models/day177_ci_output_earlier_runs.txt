@@ -1,0 +1,155 @@
+Two earlier runs of the Day 177 container job, kept because the guide reports them; the final run is day177_ci_output.txt.
+Neither recorded its CPU or OpenBLAS kernels yet. Each part was joined from that run page's two notices.
+
+######## RUN A: GitHub Actions run 46232624467 (job 141251600162), commit 44a3ac5, before --start-interval=1s
+== the runner
+runner: Linux 7.0.0-1018-aws x86_64; Docker version 28.0.4, build b8034c0
+== the build folder
+Dockerfile  1721 bytes  9f4542c32440
+requirements-serve.txt  280 bytes  19efc6a84e7c
+app/week-19-unsupervised-learning-ii/day126_exercise.py  5881 bytes  4929b459d6b7
+app/week-24-model-evaluation-statistics/day161_exercise.py  10513 bytes  07b8e36f2115
+app/week-25-hyperparameter-tuning-experimentation/day173_exercise.py  10808 bytes  dd69c1301426
+app/week-26-mlops-serving-models/day175_exercise.py  16090 bytes  4510766a8371
+app/week-26-mlops-serving-models/day176_exercise.py  18865 bytes  6081cea46ba8
+app/week-26-mlops-serving-models/day177_exercise.py  12716 bytes  c5745387f1cb
+app/week-26-mlops-serving-models/adult_model_v1.safetensors  72348 bytes  0c515d79d037
+== a cold build (nothing cached)
+#6 [1/6] FROM docker.io/library/python:3.11.17-slim-bookworm@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf
+#7 [2/6] WORKDIR /app
+#8 [3/6] COPY requirements-serve.txt .
+#9 [4/6] RUN pip install --no-cache-dir --disable-pip-version-check --root-user-action=ignore --require-hashes -r requirements-serve.txt
+#9 2.758 Successfully installed numpy-2.2.6
+#10 [5/6] RUN useradd --create-home --uid 10001 app
+#11 [6/6] COPY app/ /app/
+cold build: 9.99 s
+Error response from daemon: No such image: python@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf
+image size: 201941218 bytes; base image  bytes
+layer 0|CMD ["python" "-I" "week-26-mlops-serving-models/day177_exercise.py" "--serve" "--host" "0.0.0.0" "--port" "8000"]
+layer 0|HEALTHCHECK &{["CMD" "python" "-c" "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=1)"] "2s" "2s" "5s" "0s" '
+layer 0|EXPOSE map[8000/tcp:{}]
+layer 0|USER app
+layer 147221|COPY app/ /app/ # buildkit
+layer 8892|RUN /bin/sh -c useradd --create-home --uid 10001 app # buildkit
+layer 72459825|RUN /bin/sh -c pip install --no-cache-dir --disable-pip-version-check --root-user-action=ignore --require-hashes -r requirements-serve.txt # 
+layer 280|COPY requirements-serve.txt . # buildkit
+layer 0|WORKDIR /app
+layer 0|ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=4
+layer 0|CMD ["python3"]
+layer 36|RUN /bin/sh -c set -eux;  for src in idle3 pip3 pydoc3 python3 python3-config; do   dst="$(echo "$src" | tr -d 3)";   [ -s "/usr/local/bin/$src" ];
+layer 45928191|RUN /bin/sh -c set -eux;   savedAptMark="$(apt-mark showmanual)";  apt-get update;  apt-get install -y --no-install-recommends   dpkg-dev   g
+layer 0|ENV PYTHON_SHA256=bfb74ad39efae27cda510f134ab408e00f9992c56851cfc0b1cdb5646da11599
+layer 0|ENV PYTHON_VERSION=3.11.17
+layer 0|ENV GPG_KEY=A035C8C19219BA821ECEA86B64E628F8D684696D
+layer 8522368|RUN /bin/sh -c set -eux;  apt-get update;  apt-get install -y --no-install-recommends   ca-certificates   netbase   tzdata  ;  rm -rf /var/lib
+layer 0|ENV LANG=C.UTF-8
+layer 0|ENV PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+layer 74874405|# debian.sh --arch 'amd64' out/ 'bookworm' '@1792531975'
+inside the image: Python 3.11.17 numpy 2.2.6
+user inside the image: uid=10001(app) gid=10001(app) groups=10001(app)
+== run it and send the golden requests
+healthy 0.71 s after docker run
+server header: BaseHTTP/0.6 Python/3.11.17
+inside: model version 9083714234a4a755; golden file made with Python 3.14.2, numpy 2.5.0, win32
+one request of 300 rows: status 200, identical to the bit 244 of 300, largest difference 3.86e-08, same label 300 of 300
+20 single-row requests: identical to the bit 14 of 20, largest difference 2.30e-08, same label 20 of 20
+a bad request (age true): status 400, 'row 0: age must be a number from 0 to 1e+06, got true'
+checks passed: True
+docker's health status: starting at 0.77 s after docker run
+docker's health status: healthy at 5.45 s after docker run
+== docker stop, with the SIGTERM handler
+with the handler: stop took 0.57 s, exit code 0
+serving model 9083714234a4a755 on 0.0.0.0:8000
+stopped cleanly
+== docker stop, with SIGTERM left unhandled
+healthy 0.41 s after this check started
+without the handler: stop took 10.10 s, exit code 137
+== rebuild after a one-line code change
+#4 [1/6] FROM docker.io/library/python:3.11.17-slim-bookworm@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf
+#6 [2/6] WORKDIR /app
+#6 CACHED
+#7 [3/6] COPY requirements-serve.txt .
+#7 CACHED
+#8 [4/6] RUN pip install --no-cache-dir --disable-pip-version-check --root-user-action=ignore --require-hashes -r requirements-serve.txt
+#8 CACHED
+#9 [5/6] RUN useradd --create-home --uid 10001 app
+#9 CACHED
+#10 [6/6] COPY app/ /app/
+rebuild with cache: 0.12 s
+== done: exit status 0
+
+######## RUN B: GitHub Actions run 46232826210, job 141252218235, commit c8c7fd4; joined from the run page notices
+== the runner
+runner: Linux 7.0.0-1020-azure x86_64; Docker version 28.0.4, build b8034c0
+== the build folder
+Dockerfile  1907 bytes  7b5ef209bfa3
+requirements-serve.txt  280 bytes  19efc6a84e7c
+app/week-19-unsupervised-learning-ii/day126_exercise.py  5881 bytes  4929b459d6b7
+app/week-24-model-evaluation-statistics/day161_exercise.py  10513 bytes  07b8e36f2115
+app/week-25-hyperparameter-tuning-experimentation/day173_exercise.py  10808 bytes  dd69c1301426
+app/week-26-mlops-serving-models/day175_exercise.py  16090 bytes  4510766a8371
+app/week-26-mlops-serving-models/day176_exercise.py  18865 bytes  6081cea46ba8
+app/week-26-mlops-serving-models/day177_exercise.py  12716 bytes  c5745387f1cb
+app/week-26-mlops-serving-models/adult_model_v1.safetensors  72348 bytes  0c515d79d037
+== a cold build (nothing cached)
+#6 [1/6] FROM docker.io/library/python:3.11.17-slim-bookworm@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf
+#7 [2/6] WORKDIR /app
+#8 [3/6] COPY requirements-serve.txt .
+#9 [4/6] RUN pip install --no-cache-dir --disable-pip-version-check --root-user-action=ignore --require-hashes -r requirements-serve.txt
+#9 3.621 Successfully installed numpy-2.2.6
+#10 [5/6] RUN useradd --create-home --uid 10001 app
+#11 [6/6] COPY app/ /app/
+cold build: 12.25 s
+image size: 201919463 bytes; base image 129303679 bytes
+layer 0|CMD ["python" "-I" "week-26-mlops-serving-models/day177_exercise.py" "--serve" "--host" "0.0.0.0" "--port" "8000"]
+layer 0|HEALTHCHECK &{["CMD" "python" "-c" "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=1)"] "2s" "2s" "5s" "1s" '
+layer 0|EXPOSE map[8000/tcp:{}]
+layer 0|USER app
+layer 147221|COPY app/ /app/ # buildkit
+layer 8458|RUN /bin/sh -c useradd --create-home --uid 10001 app # buildkit
+layer 72459825|RUN /bin/sh -c pip install --no-cache-dir --disable-pip-version-check --root-user-action=ignore --require-hashes -r requirements-serve.txt # 
+layer 280|COPY requirements-serve.txt . # buildkit
+layer 0|WORKDIR /app
+layer 0|ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=4
+layer 0|CMD ["python3"]
+layer 0|RUN /bin/sh -c set -eux;  for src in idle3 pip3 pydoc3 python3 python3-config; do   dst="$(echo "$src" | tr -d 3)";   [ -s "/usr/local/bin/$src" ]; 
+layer 45927804|RUN /bin/sh -c set -eux;   savedAptMark="$(apt-mark showmanual)";  apt-get update;  apt-get install -y --no-install-recommends   dpkg-dev   g
+layer 0|ENV PYTHON_SHA256=bfb74ad39efae27cda510f134ab408e00f9992c56851cfc0b1cdb5646da11599
+layer 0|ENV PYTHON_VERSION=3.11.17
+layer 0|ENV GPG_KEY=A035C8C19219BA821ECEA86B64E628F8D684696D
+layer 8508018|RUN /bin/sh -c set -eux;  apt-get update;  apt-get install -y --no-install-recommends   ca-certificates   netbase   tzdata  ;  rm -rf /var/lib
+layer 0|ENV LANG=C.UTF-8
+layer 0|ENV PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+layer 74867857|# debian.sh --arch 'amd64' out/ 'bookworm' '@1792531975'
+inside the image: Python 3.11.17 numpy 2.2.6
+user inside the image: uid=10001(app) gid=10001(app) groups=10001(app)
+== run it and send the golden requests
+healthy 0.99 s after docker run
+server header: BaseHTTP/0.6 Python/3.11.17
+inside: model version 9083714234a4a755; golden file made with Python 3.14.2, numpy 2.5.0, win32
+one request of 300 rows: status 200, identical to the bit 300 of 300, largest difference 0.00e+00, same label 300 of 300
+20 single-row requests: identical to the bit 20 of 20, largest difference 0.00e+00, same label 20 of 20
+a bad request (age true): status 400, 'row 0: age must be a number from 0 to 1e+06, got true'
+checks passed: True
+docker's health status: starting at 1.07 s after docker run
+docker's health status: healthy at 1.61 s after docker run
+== docker stop, with the SIGTERM handler
+with the handler: stop took 0.55 s, exit code 0
+serving model 9083714234a4a755 on 0.0.0.0:8000
+stopped cleanly
+== docker stop, with SIGTERM left unhandled
+healthy 0.61 s after this check started
+without the handler: stop took 10.14 s, exit code 137
+== rebuild after a one-line code change
+#4 [1/6] FROM docker.io/library/python:3.11.17-slim-bookworm@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf
+#6 [2/6] WORKDIR /app
+#6 CACHED
+#7 [4/6] RUN pip install --no-cache-dir --disable-pip-version-check --root-user-action=ignore --require-hashes -r requirements-serve.txt
+#7 CACHED
+#8 [3/6] COPY requirements-serve.txt .
+#8 CACHED
+#9 [5/6] RUN useradd --create-home --uid 10001 app
+#9 CACHED
+#10 [6/6] COPY app/ /app/
+rebuild with cache: 0.64 s
+== done: exit status 0

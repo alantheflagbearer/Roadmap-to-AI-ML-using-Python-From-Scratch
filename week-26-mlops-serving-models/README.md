@@ -32,3 +32,18 @@ Exercise: [`day176_exercise.py`](day176_exercise.py) holds `BadRequest`, `reject
 
 ![One request through the endpoint](rest_endpoint_diagram.png)
 ![Batch-size differences, bad input, latency, and one slow client](rest_endpoint_results.png)
+
+## Day 177 — A container for the model server
+[`day177_container.py`](day177_container.py) packs Day 176's server into a container image. There is no Docker on this PC, so a [`Dockerfile`](Dockerfile) and the workflow [`serve-container.yml`](../.github/workflows/serve-container.yml) have GitHub Actions build the image on every push, run it, send it the requests in [`day177_golden.json`](day177_golden.json) and stop it; [`day177_ci.sh`](day177_ci.sh) does the work, and its output is kept in [`day177_ci_output.txt`](day177_ci_output.txt). The base image is pinned by digest, numpy 2.2.6 by hash ([`requirements-serve.txt`](requirements-serve.txt)), and the server runs as an ordinary user.
+
+- **Only what is needed:** an import trace in a new isolated Python found 6 repository files; with the model, the build folder held 151,536 bytes against 147.8 MB of repository, and all nine files had the same hashes on GitHub's runner as here.
+- **Layers and cache:** the image is 201921591 bytes, of which the base is 129303679 and numpy 72459825; all the code and the model add 149349. A cold build took 9.64 s; after a one-line code change, 1.17 s, with every step before the code `CACHED`.
+- **Same files, different last bits:** every label matched this PC's golden answers, but only 244 of 300 probabilities were identical to the bit. The runner was an AMD EPYC 9V74, where OpenBLAS chose its SkylakeX (AVX-512) kernels; forcing the Haswell kernels this PC uses gave 300 of 300. On this PC, forcing older kernels left 147 and 138 of 300 identical, and the SkylakeX ones could not run at all (0xC000001D, an illegal instruction).
+- **Starting and stopping:** the server answered 0.70 s after `docker run`. Docker marked it healthy at 1.82 s, against 5.45 s in a first run with Docker's default 5 s checks during the start period. `docker stop` took 0.16 s with a SIGTERM handler (exit code 0, "stopped cleanly"), against 10.12 s and exit code 137 without one, because Python is process 1. A build folder missing one file crashed with `ModuleNotFoundError`.
+
+Study guide: [`day177_container_complete_guide.pdf`](day177_container_complete_guide.pdf) · Syntax walkthrough: [`day177_syntax_line_by_line.pdf`](day177_syntax_line_by_line.pdf) · [Run output](day177_run_output.txt) · [Earlier container runs](day177_ci_output_earlier_runs.txt)
+
+Exercise: [`day177_exercise.py`](day177_exercise.py) holds `NEEDED`, `stage`, `serve_forever`, `wait_healthy` and `blas_core`, and is the image's entry point (`--serve`, `--stage`, `--trace`, `--blas`). Its hand checks stage 9 files, start the staged copy in a clean isolated Python, and get one row's probability identical to the bit to the same row scored in-process. [Exercise output](day177_exercise_run_output.txt)
+
+![From the repository to a running container](container_diagram.png)
+![Layers, build times, docker stop, and the golden answers by OpenBLAS kernels](container_results.png)

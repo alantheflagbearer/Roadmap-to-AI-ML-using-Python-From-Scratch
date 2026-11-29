@@ -1,0 +1,91 @@
+
+======================================================================
+1. WHAT THE SERVER REALLY IMPORTS, AGAINST WHAT THE IMAGE WILL HOLD
+======================================================================
+  traced in a new isolated process: 6 repository files loaded by the server
+    week-19-unsupervised-learning-ii/day126_exercise.py
+    week-24-model-evaluation-statistics/day161_exercise.py
+    week-25-hyperparameter-tuning-experimentation/day173_exercise.py
+    week-26-mlops-serving-models/day175_exercise.py
+    week-26-mlops-serving-models/day176_exercise.py
+    week-26-mlops-serving-models/day177_exercise.py
+  the image's code list matches the trace exactly: True; plus the model file, which is read, not imported
+Actual output from this lesson's run.
+
+======================================================================
+2. THE BUILD FOLDER: ONLY THOSE FILES, AGAINST THE WHOLE REPOSITORY
+======================================================================
+  Dockerfile                                                                  1907 bytes  7b5ef209bfa3
+  requirements-serve.txt                                                       280 bytes  19efc6a84e7c
+  app/week-19-unsupervised-learning-ii/day126_exercise.py                     5881 bytes  4929b459d6b7
+  app/week-24-model-evaluation-statistics/day161_exercise.py                 10513 bytes  07b8e36f2115
+  app/week-25-hyperparameter-tuning-experimentation/day173_exercise.py       10808 bytes  dd69c1301426
+  app/week-26-mlops-serving-models/day175_exercise.py                        16090 bytes  4510766a8371
+  app/week-26-mlops-serving-models/day176_exercise.py                        18865 bytes  6081cea46ba8
+  app/week-26-mlops-serving-models/day177_exercise.py                        14844 bytes  f1b55083ae78
+  app/week-26-mlops-serving-models/adult_model_v1.safetensors                72348 bytes  0c515d79d037
+  build folder: 9 files, 151,536 bytes; the repository's 1,302 tracked files: 147.8 MB, 976 times as much
+  code files staged with Windows line endings: 0 of 6 (with any, these hashes would differ from the ones GitHub's Linux checkout stages)
+  Dockerfile:
+    FROM python:3.11.17-slim-bookworm@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf
+    ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=4
+    WORKDIR /app
+    COPY requirements-serve.txt .
+    RUN pip install --no-cache-dir --disable-pip-version-check --root-user-action=ignore --require-hashes -r requirements-serve.txt
+    RUN useradd --create-home --uid 10001 app
+    COPY app/ /app/
+    USER app
+    EXPOSE 8000
+    HEALTHCHECK --interval=2s --timeout=2s --start-period=5s --start-interval=1s --retries=3 \
+      CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=1)"]
+    CMD ["python", "-I", "week-26-mlops-serving-models/day177_exercise.py", "--serve", "--host", "0.0.0.0", "--port", "8000"]
+Actual output from this lesson's run.
+
+======================================================================
+3. THE GOLDEN REQUESTS: WHAT THE CONTAINER'S ANSWERS ARE COMPARED WITH
+======================================================================
+  day177_golden.json: 98,032 bytes, sha256 f63ece3f989e; made with Python 3.14.2 on win32; cpu Intel64 Family 6 Model 197 Stepping 2, GenuineIntel; OpenBLAS kernels Haswell; numpy 2.5.0
+  one request of 300 rows (test rows 0 to 299) and 20 requests of one row (300 to 319); first answers 0.003195258157312364 and 0.1650757212423098
+Actual output from this lesson's run.
+
+======================================================================
+4. THE STAGED COPY, RUN EXACTLY AS THE CONTAINER RUNS IT
+======================================================================
+  healthy 0.56 s after start; first log line: 'serving model 9083714234a4a755 on 127.0.0.1:61533'
+  300-row request: status 200, identical to the golden answers 300 of 300; single rows 20 of 20
+  stopped with terminate(): exit code 1 (on Windows this kills at once; SIGTERM cannot be caught here, so the graceful stop is tested on GitHub's Linux runner)
+Actual output from this lesson's run.
+
+======================================================================
+5. THE SAME FILES AND THE SAME CPU, WITH OTHER OPENBLAS KERNELS
+======================================================================
+  this machine: cpu Intel64 Family 6 Model 197 Stepping 2, GenuineIntel; OpenBLAS kernels Haswell; numpy 2.5.0
+  its own choice : 300 rows identical 300 of 300 (largest difference 0.00e+00, same label 300); single rows identical 20 of 20 (0.00e+00, same label 20)
+  Haswell        : 300 rows identical 300 of 300 (largest difference 0.00e+00, same label 300); single rows identical 20 of 20 (0.00e+00, same label 20)
+  Sandybridge    : 300 rows identical 147 of 300 (largest difference 6.51e-08, same label 300); single rows identical  9 of 20 (2.78e-08, same label 20)
+  Nehalem        : 300 rows identical 138 of 300 (largest difference 4.88e-08, same label 300); single rows identical 11 of 20 (3.25e-08, same label 20)
+  SkylakeX       : never answered; the process ended with exit code 3221225501 (0xC000001D, Windows' code for an illegal instruction: this CPU lacks the AVX-512 instructions these kernels use)
+Actual output from this lesson's run.
+
+======================================================================
+6. THE SAME WITH ONE FILE LEFT OUT
+======================================================================
+  left out: week-24-model-evaluation-statistics/day161_exercise.py
+  the server process ended after 0.21 s with exit code 1; its last line:
+    ModuleNotFoundError: No module named 'day161_exercise'
+  the import trace in section 1 is what keeps this from happening inside the image, where the same process is the container's process 1 (this crash was run here, not on GitHub)
+Actual output from this lesson's run.
+
+======================================================================
+7. THE CONTAINER RUN ON GITHUB
+======================================================================
+  day177_ci_output.txt present: 81 lines; figures drawn from it
+saved container_results.png
+saved container_diagram.png
+total time 23 s
+
+======================================================================
+WHAT COMES NEXT
+======================================================================
+Day 178: batch against real-time inference. The same model scoring a whole file at once
+and answering one request at a time: throughput, latency, and where each one fits.

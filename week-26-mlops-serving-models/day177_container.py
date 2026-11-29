@@ -228,6 +228,7 @@ def demo_kernels(G):                                    # section 5
     head("5. THE SAME FILES AND THE SAME CPU, WITH OTHER OPENBLAS KERNELS")            # section 5
     dest = tempfile.mkdtemp(); stage(dest)                                            # one build folder for all
     print(f"  this machine: {blas_line()}")
+    res = {}                                                                          # kernels -> rows identical of 300 (None: never answered)
     for core in (None, "Haswell", "Sandybridge", "Nehalem", "SkylakeX"):              # the choice OpenBLAS makes, then forced ones
         extra = {"OPENBLAS_CORETYPE": core} if core else {}                           # OpenBLAS reads this when it loads
         port = free_port(); t0 = time.time(); proc = run_staged(dest, port, extra)    # started
@@ -236,14 +237,15 @@ def demo_kernels(G):                                    # section 5
             s, sb, db, lb, ss, ds, ls = ask_golden(port, G)                           # the golden requests
             print(f"  {core or 'its own choice':15s}: 300 rows identical {sb:3d} of 300 (largest difference {db:.2e}, "
                   f"same label {lb}); single rows identical {ss:2d} of 20 ({ds:.2e}, same label {ls})")
-            proc.terminate(); proc.communicate(timeout=10)                            # stopped
+            proc.terminate(); proc.communicate(timeout=10); res[core] = sb            # stopped; recorded
         except TimeoutError:                                                          # never answered
-            proc.kill(); out, err = proc.communicate(timeout=10)                      # make sure it is gone
+            proc.kill(); out, err = proc.communicate(timeout=10); res[core] = None    # make sure it is gone; recorded
             print(f"  {core:15s}: never answered; the process ended with exit code {proc.returncode} "
                   f"(0x{proc.returncode & 0xFFFFFFFF:X}, Windows' code for an illegal instruction: this CPU "
                   f"lacks the AVX-512 instructions these kernels use)")
     shutil.rmtree(dest)                                                               # tidy up
     print("Actual output from this lesson's run.")
+    return res                                                                        # for the figure
 
 
 def demo_missing():                                     # section 6
@@ -254,8 +256,8 @@ def demo_missing():                                     # section 6
     print(f"  left out: {left}")
     print(f"  the server process ended after {time.time() - t0:.2f} s with exit code {proc.returncode}; its last line:")
     print(f"    {err.strip().splitlines()[-1]}")
-    print("  in a container, this is a crash on start: the health check never passes, and with a restart policy the "
-          "container starts and crashes again and again")
+    print("  the import trace in section 1 is what keeps this from happening inside the image, where the same "
+          "process is the container's process 1 (this crash was run here, not on GitHub)")
     shutil.rmtree(dest)                                                               # tidy up
     print("Actual output from this lesson's run.")
 
@@ -263,35 +265,46 @@ def demo_missing():                                     # section 6
 # =============================================================================
 # FIGURES
 # =============================================================================
-def plot_ci():                                          # four panels from the container run on GitHub
+def plot_ci(kern):                                      # four panels from the container run on GitHub, and section 5's counts
     import matplotlib                                                                 # only for figures
     matplotlib.use("Agg")                                                             # draw to files, no window
     import matplotlib.pyplot as plt                                                   # the plotting API
     T = open(CI_OUT, encoding="utf-8").read()                                         # the container run's output
     num = lambda pat: float(re.search(pat, T).group(1))                               # one number found by a pattern
-    fig, ax = plt.subplots(2, 2, figsize=(14, 9.5)); ax = ax.ravel()                  # two rows of two
-    layers = [(int(m.group(1)), m.group(2)) for m in re.finditer(r"^layer (\d+)\|(.*)$", T, re.M)]  # (bytes, instruction)
-    layers = [(b, s) for b, s in layers if b > 0][::-1]                               # layers with content, oldest first
-    names = [s.replace("/bin/sh -c ", "").replace("#(nop) ", "")[:48] for _, s in layers]  # short labels
-    ax[0].barh(range(len(layers)), [b / 1e6 for b, _ in layers], color="tab:blue"); ax[0].set_yticks(range(len(layers)))  # bar lengths in MB
-    ax[0].set_yticklabels(names, fontsize=7); ax[0].set_xscale("log"); ax[0].set_xlabel("MB (log scale)")  # labels
-    size = num(r"image size: (\d+)")                                                 # the whole image, in bytes
-    ax[0].set_title(f"the image's layers with content ({size / 1e6:.0f} MB in all)")  # title
-    b = [num(r"cold build: ([\d.]+) s"), num(r"rebuild with cache: ([\d.]+) s")]      # build times
+    fig, ax = plt.subplots(2, 2, figsize=(15, 10)); ax = ax.ravel()                   # two rows of two
+    hist = [(int(m.group(1)), m.group(2)) for m in re.finditer(r"^layer (\d+)\|(.*)$", T, re.M)]  # (bytes, instruction), newest first
+    cut = next(k for k, (_, t) in enumerate(hist) if t.startswith('CMD ["python3"]'))  # where the base image's layers begin
+    layers = [(b, t, k < cut) for k, (b, t) in enumerate(hist) if b > 0][::-1]        # layers with content, oldest first; ours?
+    names = [t.replace("/bin/sh -c ", "").replace(" # buildkit", "")[:46] for _, t, _ in layers]  # short labels
+    ax[0].barh(range(len(layers)), [b / 1e6 for b, _, _ in layers], color=["tab:blue" if o else "tab:gray" for _, _, o in layers])  # bar lengths in MB
+    ax[0].set_yticks(range(len(layers))); ax[0].set_yticklabels(names, fontsize=7); ax[0].set_xscale("log")  # one label per layer
+    ax[0].set_xlabel("MB (log scale); gray: the base image, blue: this Dockerfile's layers")  # what the colours mean
+    size, base = num(r"image size: (\d+)"), num(r"base image (\d+)")                 # bytes: the image, and its base
+    ax[0].set_title(f"the image's layers with content: {size / 1e6:.1f} MB, of which the base {base / 1e6:.1f} MB")  # title
+    b = [num(r"cold build: ([\d.]+) s"), num(r"rebuild with cache: ([\d.]+) s")]    # build times
     ax[1].bar(["cold build\n(nothing cached)", "rebuild after a\none-line code change"], b, color=["tab:gray", "tab:green"])  # the two build times
     ax[1].set_ylabel("seconds"); ax[1].set_title("build time on GitHub's runner")      # labels
-    for i, v in enumerate(b):                                                         # values on the bars
-        ax[1].text(i, v, f"{v:.1f} s", ha="center", va="bottom")                      # written above
-    st = [float(x) for x in re.findall(r"stop took ([\d.]+) s", T)]                   # with and without the handler
-    ax[2].bar(["SIGTERM handled", "SIGTERM ignored\n(Python as process 1)"], st, color=["tab:green", "tab:red"])  # stop times
+    for k, v in enumerate(b):                                                         # values on the bars
+        ax[1].text(k, v, f"{v:.2f} s", ha="center", va="bottom")                      # written above
+    st = [float(x) for x in re.findall(r"stop took ([\d.]+) s", T)]                  # with and without the handler
+    ax[2].bar(["SIGTERM handled\n(exit code 0)", "SIGTERM left unhandled\n(Python as process 1: killed, 137)"], st,  # stop times
+              color=["tab:green", "tab:red"])                                         # stop times
     ax[2].set_ylabel("seconds"); ax[2].set_title("docker stop")                        # labels
-    for i, v in enumerate(st):                                                        # values on the bars
-        ax[2].text(i, v, f"{v:.2f} s", ha="center", va="bottom")                      # written above
-    G = json.load(open(GOLDEN)); m = re.search(r"largest difference ([\d.e+-]+)", T)  # the golden answers; the largest difference
-    ax[3].axis("off"); ax[3].set_title("the container's answers against this machine's")  # a text panel
-    lines = [ln.strip() for ln in T.splitlines() if ln.strip().startswith(("inside:", "one request", "20 single", "healthy"))]  # the key lines
-    ax[3].text(0, 0.95, "\n\n".join(lines + [f"golden answers made with {G['made_with']}"]), va="top", fontsize=9, wrap=True,  # the key lines, as text
-               family="monospace") if m else None                                     # shown as text
+    for k, v in enumerate(st):                                                        # values on the bars
+        ax[2].text(k, v, f"{v:.2f} s", ha="center", va="bottom")                      # written above
+    same = lambda pre: int(re.search(pre + r"one request of 300 rows: status 200, identical to the bit (\d+)", T, re.M).group(1))  # a count
+    cpu = re.search(r"inside the image: cpu (\S+ \S+)", T).group(1)                   # the runner's CPU maker and family, e.g. AMD EPYC
+    bars = [("this PC\n" + (k or "own choice"), v, "tab:blue") for k, v in kern.items() if v is not None]  # section 5
+    bars += [(cpu + "\nown choice", same(r"^"), "tab:orange"), (cpu + "\nHaswell", same(r"Haswell: "), "tab:orange"),  # the container on GitHub
+             (cpu + "\nSkylakeX", same(r"SkylakeX: "), "tab:orange")]                # the container on GitHub
+    ax[3].bar(range(len(bars)), [v for _, v, _ in bars], color=[c for _, _, c in bars])  # one bar each
+    ax[3].set_xticks(range(len(bars))); ax[3].set_xticklabels([t for t, _, _ in bars], fontsize=8)  # labels
+    ax[3].set_xlabel("blue: this PC (Python 3.14, numpy 2.5.0); orange: the container on GitHub (3.11, 2.2.6)\n"  # what the bars are
+                     "a kernel name means OpenBLAS was told to use it; 'own choice' means it chose", fontsize=8)  # what the labels mean
+    for k, (_, v, _) in enumerate(bars):                                              # values on the bars
+        ax[3].text(k, v, str(v), ha="center", va="bottom")                            # written above
+    ax[3].set_ylim(0, 330); ax[3].set_ylabel("of 300 golden answers, identical to the bit")  # the scale
+    ax[3].set_title("the same 300 rows, by OpenBLAS kernels (every label the same)")  # title
     fig.tight_layout(); fig.savefig(os.path.join(HERE, "container_results.png"), dpi=110); plt.close(fig)  # saved
     print("saved container_results.png")
 
@@ -306,16 +319,16 @@ def draw_diagram():                                     # from repository to run
         ax.text(x + w / 2, y + h / 2, t, ha="center", va="center", fontsize=9)        # its label
     def arrow(x0, x1, y):                               # a left-to-right arrow
         ax.annotate("", (x1, y), (x0, y), arrowprops=dict(arrowstyle="->", lw=1.3))   # drawn between boxes
-    box(0.2, 2.9, 2.4, 1.8, "repository\n(hundreds of MB)\nday177_exercise.py\n--stage", "#f2f2f2")  # the source
+    box(0.2, 2.9, 2.4, 1.8, "the whole repository\nday177_exercise.py\n--stage copies\nonly what is needed", "#f2f2f2")  # the source
     box(3.2, 2.9, 2.6, 1.8, "build folder\nDockerfile\nrequirements-serve.txt\napp/: 7 files", "#dbe9f6")  # the context
     box(6.4, 2.6, 3.0, 2.4, "image layers\npython:3.11.17-slim (pinned)\npip install numpy==2.2.6\n"  # the image
         "useradd app\nCOPY app/ (code + model)", "#e2f0d9")                           # the image
-    box(10.0, 2.9, 3.8, 1.8, "container\nPython is process 1\n/health checked every 2 s\nSIGTERM -> clean stop", "#fff2cc")  # running
+    box(10.0, 2.9, 3.8, 1.8, "container\nPython is process 1\n/health checked every 1 s\nwhile starting, then 2 s\nSIGTERM -> clean stop", "#fff2cc")  # running
     for a, b_ in ((2.6, 3.2), (5.8, 6.4), (9.4, 10.0)):                               # arrows between them
         arrow(a, b_, 3.8)                                                             # drawn
     box(3.2, 0.4, 10.6, 1.5, "GitHub Actions on every push: stage, docker build, docker run, wait for /health, send the golden "  # the CI job
-        "requests,\ncompare with this machine's answers, docker stop with and without a SIGTERM handler, rebuild after a "
-        "code change", "#ede7f6")                                                     # the CI job
+        "requests,\ncompare with this machine's answers (also with OpenBLAS kernels forced), docker stop with and without\n"
+        "a SIGTERM handler, rebuild after a code change, publish the output as notices on the run's page", "#ede7f6")  # the CI job
     ax.set_title("Day 177: from the repository to a running container", fontsize=12)  # title
     fig.savefig(os.path.join(HERE, "container_diagram.png"), dpi=110, bbox_inches="tight"); plt.close(fig)  # saved
     print("saved container_diagram.png")
@@ -329,12 +342,12 @@ def main():                                             # every section in order
     demo_context()                                                                    # 2
     G = demo_golden(model, te)                                                        # 3
     demo_staged(G)                                                                    # 4
-    demo_kernels(G)                                                                   # 5
+    kern = demo_kernels(G)                                                            # 5
     demo_missing()                                                                    # 6
     head("7. THE CONTAINER RUN ON GITHUB")                                            # 7
     if os.path.exists(CI_OUT):                                                        # fetched after the push
         print(f"  {os.path.basename(CI_OUT)} present: {len(open(CI_OUT, encoding='utf-8').read().splitlines())} lines; figures drawn from it")
-        plot_ci()                                                                     # its figure
+        plot_ci(kern)                                                                 # its figure
     else:                                                                             # before the first push
         print(f"  {os.path.basename(CI_OUT)} not present yet: push, let GitHub Actions run, fetch it, run this again")
     draw_diagram()                                                                    # the diagram

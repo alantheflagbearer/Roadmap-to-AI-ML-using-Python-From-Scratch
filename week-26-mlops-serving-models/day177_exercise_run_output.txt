@@ -1,0 +1,13 @@
+staged 9 files (by hand 9: Dockerfile, requirements-serve.txt and the 7 in NEEDED):
+  Dockerfile  1907 bytes  7b5ef209bfa3
+  requirements-serve.txt  280 bytes  19efc6a84e7c
+  app/week-19-unsupervised-learning-ii/day126_exercise.py  5881 bytes  4929b459d6b7
+  app/week-24-model-evaluation-statistics/day161_exercise.py  10513 bytes  07b8e36f2115
+  app/week-25-hyperparameter-tuning-experimentation/day173_exercise.py  10808 bytes  dd69c1301426
+  app/week-26-mlops-serving-models/day175_exercise.py  16090 bytes  4510766a8371
+  app/week-26-mlops-serving-models/day176_exercise.py  18865 bytes  6081cea46ba8
+  app/week-26-mlops-serving-models/day177_exercise.py  14844 bytes  f1b55083ae78
+  app/week-26-mlops-serving-models/adult_model_v1.safetensors  72348 bytes  0c515d79d037
+healthy after 0.56 s (by hand: it answers at all)
+one row: status 200, 0.31058417980009345; in this process 0.31058417980009345; identical: True (by hand 200, True)
+version 9083714234a4a755 (by hand 9083714234a4a755)

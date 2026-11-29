@@ -1,0 +1,81 @@
+GitHub Actions run 46233654908, job 141254802950, commit abca083; joined from the run page's 2 notices
+== the runner
+runner: Linux 7.0.0-1020-azure x86_64; Docker version 28.0.4, build b8034c0
+== the build folder
+Dockerfile  1907 bytes  7b5ef209bfa3
+requirements-serve.txt  280 bytes  19efc6a84e7c
+app/week-19-unsupervised-learning-ii/day126_exercise.py  5881 bytes  4929b459d6b7
+app/week-24-model-evaluation-statistics/day161_exercise.py  10513 bytes  07b8e36f2115
+app/week-25-hyperparameter-tuning-experimentation/day173_exercise.py  10808 bytes  dd69c1301426
+app/week-26-mlops-serving-models/day175_exercise.py  16090 bytes  4510766a8371
+app/week-26-mlops-serving-models/day176_exercise.py  18865 bytes  6081cea46ba8
+app/week-26-mlops-serving-models/day177_exercise.py  14844 bytes  f1b55083ae78
+app/week-26-mlops-serving-models/adult_model_v1.safetensors  72348 bytes  0c515d79d037
+== a cold build (nothing cached)
+#6 [1/6] FROM docker.io/library/python:3.11.17-slim-bookworm@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf
+#7 [2/6] WORKDIR /app
+#8 [3/6] COPY requirements-serve.txt .
+#9 [4/6] RUN pip install --no-cache-dir --disable-pip-version-check --root-user-action=ignore --require-hashes -r requirements-serve.txt
+#9 3.053 Successfully installed numpy-2.2.6
+#10 [5/6] RUN useradd --create-home --uid 10001 app
+#11 [6/6] COPY app/ /app/
+cold build: 9.64 s
+image size: 201921591 bytes; base image 129303679 bytes
+layer 0|CMD ["python" "-I" "week-26-mlops-serving-models/day177_exercise.py" "--serve" "--host" "0.0.0.0" "--port" "8000"]
+layer 0|HEALTHCHECK &{["CMD" "python" "-c" "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=1)"] "2s" "2s" "5s" "1s" '
+layer 0|EXPOSE map[8000/tcp:{}]
+layer 0|USER app
+layer 149349|COPY app/ /app/ # buildkit
+layer 8458|RUN /bin/sh -c useradd --create-home --uid 10001 app # buildkit
+layer 72459825|RUN /bin/sh -c pip install --no-cache-dir --disable-pip-version-check --root-user-action=ignore --require-hashes -r requirements-serve.txt # 
+layer 280|COPY requirements-serve.txt . # buildkit
+layer 0|WORKDIR /app
+layer 0|ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=4
+layer 0|CMD ["python3"]
+layer 0|RUN /bin/sh -c set -eux;  for src in idle3 pip3 pydoc3 python3 python3-config; do   dst="$(echo "$src" | tr -d 3)";   [ -s "/usr/local/bin/$src" ]; 
+layer 45927804|RUN /bin/sh -c set -eux;   savedAptMark="$(apt-mark showmanual)";  apt-get update;  apt-get install -y --no-install-recommends   dpkg-dev   g
+layer 0|ENV PYTHON_SHA256=bfb74ad39efae27cda510f134ab408e00f9992c56851cfc0b1cdb5646da11599
+layer 0|ENV PYTHON_VERSION=3.11.17
+layer 0|ENV GPG_KEY=A035C8C19219BA821ECEA86B64E628F8D684696D
+layer 8508018|RUN /bin/sh -c set -eux;  apt-get update;  apt-get install -y --no-install-recommends   ca-certificates   netbase   tzdata  ;  rm -rf /var/lib
+layer 0|ENV LANG=C.UTF-8
+layer 0|ENV PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+layer 74867857|# debian.sh --arch 'amd64' out/ 'bookworm' '@1792531975'
+inside the image: Python 3.11.17 numpy 2.2.6
+inside the image: cpu AMD EPYC 9V74 80-Core Processor; OpenBLAS kernels SkylakeX; numpy 2.2.6
+user inside the image: uid=10001(app) gid=10001(app) groups=10001(app)
+== run it and send the golden requests
+healthy 0.70 s after docker run
+server header: BaseHTTP/0.6 Python/3.11.17
+inside: model version 9083714234a4a755; golden file made with Python 3.14.2 on win32; cpu Intel64 Family 6 Model 197 Stepping 2, GenuineIntel; OpenBLAS kernels Haswell; numpy 2.5.0
+one request of 300 rows: status 200, identical to the bit 244 of 300, largest difference 3.86e-08, same label 300 of 300
+20 single-row requests: identical to the bit 14 of 20, largest difference 2.30e-08, same label 20 of 20
+a bad request (age true): status 400, 'row 0: age must be a number from 0 to 1e+06, got true'
+checks passed: True
+docker's health status: starting at 0.76 s after docker run
+docker's health status: healthy at 1.82 s after docker run
+== docker stop, with the SIGTERM handler
+with the handler: stop took 0.16 s, exit code 0
+serving model 9083714234a4a755 on 0.0.0.0:8000
+stopped cleanly
+== docker stop, with SIGTERM left unhandled
+healthy 0.46 s after this check started
+without the handler: stop took 10.12 s, exit code 137
+== the same image with OpenBLAS kernels forced
+forced Haswell: cpu AMD EPYC 9V74 80-Core Processor; OpenBLAS kernels Haswell; numpy 2.2.6
+  Haswell: one request of 300 rows: status 200, identical to the bit 300 of 300, largest difference 0.00e+00, same label 300 of 300
+forced SkylakeX: cpu AMD EPYC 9V74 80-Core Processor; OpenBLAS kernels SkylakeX; numpy 2.2.6
+  SkylakeX: one request of 300 rows: status 200, identical to the bit 244 of 300, largest difference 3.86e-08, same label 300 of 300
+== rebuild after a one-line code change
+#4 [1/6] FROM docker.io/library/python:3.11.17-slim-bookworm@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf
+#6 [4/6] RUN pip install --no-cache-dir --disable-pip-version-check --root-user-action=ignore --require-hashes -r requirements-serve.txt
+#6 CACHED
+#7 [3/6] COPY requirements-serve.txt .
+#7 CACHED
+#8 [2/6] WORKDIR /app
+#8 CACHED
+#9 [5/6] RUN useradd --create-home --uid 10001 app
+#9 CACHED
+#10 [6/6] COPY app/ /app/
+rebuild with cache: 1.17 s
+== done: exit status 0
