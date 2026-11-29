@@ -8,10 +8,12 @@ point: the Dockerfile's CMD runs this file with --serve.
     stage(dest, files)                      fills a build folder: Dockerfile, requirements, app/<same paths>
     serve_forever(bundle, host, port, ...)  Day 176's handler on a threaded server until SIGTERM
     wait_healthy(url, start, limit)         polls /health; seconds until it answers 200
+    blas_core()                             the CPU, and the kernel family OpenBLAS chose for it
 
     python day177_exercise.py --serve [--host H --port P --bundle B --no-sigterm]
     python day177_exercise.py --stage FOLDER      fill a build folder and list it
     python day177_exercise.py --trace             the repository files the server imports
+    python day177_exercise.py --blas              the CPU and OpenBLAS kernels this Python uses
 
 Checked by hand with no arguments: a staged folder holds 9 files at the right
 paths; the staged copy, started in a new isolated Python with a clean
@@ -35,6 +37,8 @@ import tempfile                                        # tempfile: the build fol
 import threading                                       # threading: shutdown must run beside serve_forever
 import time                                            # time: start-up time
 import urllib.request                                  # urllib: polling /health
+
+import numpy as np                                     # numpy: its version, and where its OpenBLAS is
 
 HERE = os.path.dirname(os.path.abspath(__file__))       # this week's folder (in the image: /app/week-26-mlops-serving-models)
 ROOT = os.path.dirname(HERE)                            # the repository (in the image: /app)
@@ -88,6 +92,21 @@ def wait_healthy(url, start=None, limit=60):            # poll /health; seconds 
     raise TimeoutError(f"{url} not healthy after {limit} s")                          # gave up
 
 
+def blas_core():                                        # the CPU, and the kernel family OpenBLAS chose for it
+    import ctypes, glob, platform                                                     # only needed here
+    cpu = platform.processor()                                                        # Windows: family and model numbers
+    if os.path.exists("/proc/cpuinfo"):                                               # Linux: the CPU's own name
+        cpu = next((ln.split(":", 1)[1].strip() for ln in open("/proc/cpuinfo") if ln.startswith("model name")), cpu)  # first core
+    libs = glob.glob(os.path.join(os.path.dirname(os.path.dirname(np.__file__)), "numpy.libs", "*openblas*"))  # numpy's own OpenBLAS
+    core = "unknown"                                                                  # if it cannot be asked
+    for name in ("scipy_openblas_get_corename64_", "openblas_get_corename"):          # the name in numpy's wheels, and the usual one
+        try:                                                                          # ask the library
+            f = getattr(ctypes.CDLL(libs[0]), name); f.restype = ctypes.c_char_p; core = f().decode(); break  # e.g. Haswell
+        except (AttributeError, IndexError, OSError):                                 # not this name, or no library found
+            pass                                                                      # try the next
+    return f"cpu {cpu}; OpenBLAS kernels {core}; numpy {np.__version__}"              # one line
+
+
 def traced():                                           # the repository files the server has loaded, as relative paths
     d176.make_handler(d176.Model(os.path.join(HERE, "adult_model_v1.safetensors")))  # build what --serve builds
     files = {os.path.abspath(m.__file__) for m in list(sys.modules.values()) if getattr(m, "__file__", None)}  # every loaded file
@@ -131,6 +150,7 @@ if __name__ == "__main__":  # the image runs this with --serve; with no argument
     ap.add_argument("--no-sigterm", action="store_true", help="leave SIGTERM unhandled, to show what docker stop does then")  # for the second container
     ap.add_argument("--stage", metavar="FOLDER", help="fill a build folder for docker build")  # CI's first step
     ap.add_argument("--trace", action="store_true", help="list the repository files the server imports")  # the import trace
+    ap.add_argument("--blas", action="store_true", help="the CPU and OpenBLAS kernels in use")  # which kernels
     a = ap.parse_args()                                                               # read them
     if a.serve:                                                                       # the container
         serve_forever(a.bundle, a.host, a.port, handle_sigterm=not a.no_sigterm)      # until stopped
@@ -139,5 +159,7 @@ if __name__ == "__main__":  # the image runs this with --serve; with no argument
             print(f"{name}  {size} bytes  {h}")                                       # listed
     elif a.trace:                                                                     # the import trace
         print("\n".join(traced()))                                                    # this file is among them, as __main__
+    elif a.blas:                                                                      # the CPU and kernels
+        print(blas_core())                                                            # one line
     else:                                                                             # by hand
         hand_check()                                                                  # the checks

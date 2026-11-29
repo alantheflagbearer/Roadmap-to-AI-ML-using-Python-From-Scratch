@@ -26,6 +26,7 @@ docker pull -q "$BASE" > /dev/null                                # the build pu
 echo "image size: $(docker image inspect "$IMG" --format '{{.Size}}') bytes; base image $(docker image inspect "$BASE" --format '{{.Size}}') bytes"  # both sizes
 docker history --human=false --no-trunc --format '{{.Size}}|{{.CreatedBy}}' "$IMG" | cut -c1-150 | sed 's/^/layer /'  # every layer, newest first
 docker run --rm "$IMG" python -c "import sys, numpy; print('inside the image: Python', sys.version.split()[0], 'numpy', numpy.__version__)"  # versions
+echo "inside the image: $(docker run --rm "$IMG" python -I "$W/day177_exercise.py" --blas)"  # the CPU and the kernels OpenBLAS chose
 echo "user inside the image: $(docker run --rm "$IMG" id)"        # not root
 
 echo "== run it and send the golden requests"                     # section banner
@@ -52,6 +53,13 @@ t0=$(now); docker stop m2 > /dev/null; t1=$(now)                  # Python as pr
 echo "without the handler: stop took $(el "$t0" "$t1") s, exit code $(docker inspect --format '{{.State.ExitCode}}' m2)"  # killed
 docker rm m2 > /dev/null                                          # removed
 
+echo "== the same image with OpenBLAS kernels forced"            # section banner
+for core in Haswell SkylakeX; do                                  # the kernels this lesson's PC uses, then AVX-512 ones
+  echo "forced $core: $(docker run --rm -e OPENBLAS_CORETYPE=$core "$IMG" python -I "$W/day177_exercise.py" --blas 2>&1 | tail -n 1)"  # what OpenBLAS reports
+  docker run -d --name "k$core" -e OPENBLAS_CORETYPE=$core -p 8002:8000 "$IMG" > /dev/null  # the server with those kernels
+  python3 "$W/day177_ci_check.py" http://127.0.0.1:8002 "$W/day177_golden.json" "$(now)" 2>&1 | grep -E "rows|not healthy" | sed "s/^/  $core: /"  # the comparison
+  docker rm -f "k$core" > /dev/null                               # removed
+done                                                              # both kernels
 echo "== rebuild after a one-line code change"                    # section banner
 echo "# a one-line change, to show which layers the cache keeps" >> "$B/app/$W/day177_exercise.py"  # the code changes
 t0=$(now)                                                         # the clock starts

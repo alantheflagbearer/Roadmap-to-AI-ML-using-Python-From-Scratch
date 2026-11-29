@@ -15,8 +15,9 @@ output is kept as day177_ci_output.txt. This script does the part that runs here
      answers this machine gives, for the container to be compared against
   4. the staged copy run exactly as the container runs it: a new isolated
      Python, a clean environment, from the build folder only
-  5. the same with one file left out
-  6. figures from the container run on GitHub, when its output is present
+  5. the same files on the same CPU with other OpenBLAS kernels forced
+  6. the same with one file left out
+  7. figures from the container run on GitHub, when its output is present
 
 Every line of code below carries its own comment, continuing Day 52's
 convention.
@@ -100,6 +101,21 @@ def wait_healthy(url, start=None, limit=60):            # poll /health; seconds 
     raise TimeoutError(f"{url} not healthy after {limit} s")                          # gave up
 
 
+def blas_core():                                        # the CPU, and the kernel family OpenBLAS chose for it
+    import ctypes, glob, platform                                                     # only needed here
+    cpu = platform.processor()                                                        # Windows: family and model numbers
+    if os.path.exists("/proc/cpuinfo"):                                               # Linux: the CPU's own name
+        cpu = next((ln.split(":", 1)[1].strip() for ln in open("/proc/cpuinfo") if ln.startswith("model name")), cpu)  # first core
+    libs = glob.glob(os.path.join(os.path.dirname(os.path.dirname(np.__file__)), "numpy.libs", "*openblas*"))  # numpy's own OpenBLAS
+    core = "unknown"                                                                  # if it cannot be asked
+    for name in ("scipy_openblas_get_corename64_", "openblas_get_corename"):          # the name in numpy's wheels, and the usual one
+        try:                                                                          # ask the library
+            f = getattr(ctypes.CDLL(libs[0]), name); f.restype = ctypes.c_char_p; core = f().decode(); break  # e.g. Haswell
+        except (AttributeError, IndexError, OSError):                                 # not this name, or no library found
+            pass                                                                      # try the next
+    return f"cpu {cpu}; OpenBLAS kernels {core}; numpy {np.__version__}"              # one line
+
+
 # =============================================================================
 # THE EXPERIMENTS
 # =============================================================================
@@ -115,6 +131,11 @@ def free_port():                                        # a port nothing is usin
 def clean_env():                                        # an environment with almost nothing in it, like a container's
     keep = ("PATH", "SYSTEMROOT")                                                     # Windows needs these to start Python at all
     return dict({k: os.environ[k] for k in keep if k in os.environ}, OPENBLAS_NUM_THREADS="4")  # plus the thread count
+
+
+def blas_line():                                        # blas_core() asked in a new process, as the CI job asks the image
+    return subprocess.run([sys.executable, "-I", os.path.join(HERE, "day177_exercise.py"), "--blas"], capture_output=True,  # the exercise's --blas mode
+                          text=True, env=clean_env()).stdout.strip()                  # one line
 
 
 def demo_trace():                                       # section 1
@@ -156,7 +177,7 @@ def demo_golden(model, te):                             # section 3
     head("3. THE GOLDEN REQUESTS: WHAT THE CONTAINER'S ANSWERS ARE COMPARED WITH")       # section 3
     rows = lambda idx: [{c: (int(te[c][i]) if c in d161.NUM else str(te[c][i])) for c in d176.FIELDS} for i in idx]  # as a client sends them
     col = lambda idx: {c: te[c][list(idx)] for c in d176.FIELDS}                       # the same rows as columns
-    G = dict(version=model.version, made_with=f"Python {sys.version.split()[0]}, numpy {np.__version__}, {sys.platform}",  # requests and the answers this machine gives
+    G = dict(version=model.version, made_with=f"Python {sys.version.split()[0]} on {sys.platform}; {blas_line()}",  # requests and the answers this machine gives
              batch={"rows": rows(range(300))}, batch_expected=model.predict(col(range(300))).tolist(),  # 300 rows in one request, scored together
              singles=[{"rows": rows([i])} for i in range(300, 320)],                      # 20 requests of one row each
              singles_expected=[float(model.predict(col([i]))[0]) for i in range(300, 320)])  # requests and answers
@@ -170,10 +191,22 @@ def demo_golden(model, te):                             # section 3
     return G                                                                          # for section 4
 
 
-def run_staged(dest, port):                             # start the staged server the way the image's CMD does
+def run_staged(dest, port, extra=None):                 # start the staged server the way the image's CMD does
     cmd = [sys.executable, "-I", f"{WEEK}/day177_exercise.py", "--serve", "--host", "127.0.0.1", "--port", str(port)]  # the image's CMD, with this machine's Python
-    return subprocess.Popen(cmd, cwd=os.path.join(dest, "app"), env=clean_env(), stdout=subprocess.PIPE,  # started from the build folder only
-                            stderr=subprocess.PIPE, text=True)                        # started from the build folder only
+    return subprocess.Popen(cmd, cwd=os.path.join(dest, "app"), env=dict(clean_env(), **(extra or {})),  # a clean environment, plus any extra
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)  # started from the build folder only
+
+
+def ask_golden(port, G):                                # send the golden requests; compare with the golden answers
+    c = http.client.HTTPConnection("127.0.0.1", port)                                 # a client
+    s, r, _ = d176.call(c, "POST", "/predict", G["batch"])                            # the 300-row request
+    single = [d176.call(c, "POST", "/predict", q)[1]["probabilities"][0] for q in G["singles"]]  # the 20 one-row requests
+    c.close()                                                                         # done
+    out = [s]                                                                         # the status, then per group: same, largest difference, same labels
+    for got, exp in ((r["probabilities"], G["batch_expected"]), (single, G["singles_expected"])):  # batch, then singles
+        out += [sum(a == b for a, b in zip(got, exp)), max(abs(a - b) for a, b in zip(got, exp)),  # identical, largest difference,
+                sum((a > 0.5) == (b > 0.5) for a, b in zip(got, exp))]                # the three numbers
+    return out                                                                        # [status, same, diff, labels, same, diff, labels]
 
 
 def demo_staged(G):                                     # section 4
@@ -181,21 +214,40 @@ def demo_staged(G):                                     # section 4
     dest = tempfile.mkdtemp(); stage(dest); port = free_port(); url = f"http://127.0.0.1:{port}"  # a fresh build folder
     t0 = time.time(); proc = run_staged(dest, port)                                   # started
     up = wait_healthy(url, t0)                                                        # until /health answers
-    c = http.client.HTTPConnection("127.0.0.1", port)                                 # a client
-    s, r, _ = d176.call(c, "POST", "/predict", G["batch"])                            # the 300-row request
-    same_b = sum(a == b for a, b in zip(r["probabilities"], G["batch_expected"]))     # identical to the bit
-    same_s = sum(d176.call(c, "POST", "/predict", q)[1]["probabilities"][0] == e for q, e in zip(G["singles"], G["singles_expected"]))  # the singles
-    c.close(); proc.terminate(); out, err = proc.communicate(timeout=10)              # stopped
+    s, sb, db, lb, ss, ds, ls = ask_golden(port, G)                                   # the golden requests
+    proc.terminate(); out, err = proc.communicate(timeout=10)                         # stopped
     print(f"  healthy {up:.2f} s after start; first log line: {out.splitlines()[0]!r}")
-    print(f"  300-row request: status {s}, identical to the golden answers {same_b} of 300; single rows {same_s} of 20")
+    print(f"  300-row request: status {s}, identical to the golden answers {sb} of 300; single rows {ss} of 20")
     print(f"  stopped with terminate(): exit code {proc.returncode} (on Windows this kills at once; SIGTERM cannot be "
           f"caught here, so the graceful stop is tested on GitHub's Linux runner)")
     shutil.rmtree(dest)                                                               # tidy up
     print("Actual output from this lesson's run.")
 
 
-def demo_missing():                                     # section 5
-    head("5. THE SAME WITH ONE FILE LEFT OUT")                                         # section 5
+def demo_kernels(G):                                    # section 5
+    head("5. THE SAME FILES AND THE SAME CPU, WITH OTHER OPENBLAS KERNELS")            # section 5
+    dest = tempfile.mkdtemp(); stage(dest)                                            # one build folder for all
+    print(f"  this machine: {blas_line()}")
+    for core in (None, "Haswell", "Sandybridge", "Nehalem", "SkylakeX"):              # the choice OpenBLAS makes, then forced ones
+        extra = {"OPENBLAS_CORETYPE": core} if core else {}                           # OpenBLAS reads this when it loads
+        port = free_port(); t0 = time.time(); proc = run_staged(dest, port, extra)    # started
+        try:                                                                          # it may not start at all
+            wait_healthy(f"http://127.0.0.1:{port}", t0, limit=15)                    # until /health answers
+            s, sb, db, lb, ss, ds, ls = ask_golden(port, G)                           # the golden requests
+            print(f"  {core or 'its own choice':15s}: 300 rows identical {sb:3d} of 300 (largest difference {db:.2e}, "
+                  f"same label {lb}); single rows identical {ss:2d} of 20 ({ds:.2e}, same label {ls})")
+            proc.terminate(); proc.communicate(timeout=10)                            # stopped
+        except TimeoutError:                                                          # never answered
+            proc.kill(); out, err = proc.communicate(timeout=10)                      # make sure it is gone
+            print(f"  {core:15s}: never answered; the process ended with exit code {proc.returncode} "
+                  f"(0x{proc.returncode & 0xFFFFFFFF:X}, Windows' code for an illegal instruction: this CPU "
+                  f"lacks the AVX-512 instructions these kernels use)")
+    shutil.rmtree(dest)                                                               # tidy up
+    print("Actual output from this lesson's run.")
+
+
+def demo_missing():                                     # section 6
+    head("6. THE SAME WITH ONE FILE LEFT OUT")                                         # section 6
     dest = tempfile.mkdtemp(); left = NEEDED[1]                                       # Day 161's exercise
     stage(dest, [f for f in NEEDED if f != left]); port = free_port()                 # staged without it
     t0 = time.time(); proc = run_staged(dest, port); out, err = proc.communicate(timeout=30)  # it stops by itself
@@ -277,8 +329,9 @@ def main():                                             # every section in order
     demo_context()                                                                    # 2
     G = demo_golden(model, te)                                                        # 3
     demo_staged(G)                                                                    # 4
-    demo_missing()                                                                    # 5
-    head("6. THE CONTAINER RUN ON GITHUB")                                            # 6
+    demo_kernels(G)                                                                   # 5
+    demo_missing()                                                                    # 6
+    head("7. THE CONTAINER RUN ON GITHUB")                                            # 7
     if os.path.exists(CI_OUT):                                                        # fetched after the push
         print(f"  {os.path.basename(CI_OUT)} present: {len(open(CI_OUT, encoding='utf-8').read().splitlines())} lines; figures drawn from it")
         plot_ci()                                                                     # its figure
