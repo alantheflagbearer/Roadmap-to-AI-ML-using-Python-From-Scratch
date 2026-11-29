@@ -1,0 +1,65 @@
+
+======================================================================
+1. TWO MODELS, AND WHAT A PICKLE SAVES WITHOUT BEING ASKED
+======================================================================
+  network retrained from Day 174's log (lr 2.9746e-03, patience 20, batch 33): weights 770840edcfac, logged 770840edcfac; data 11757a2d7e5c, logged 11757a2d7e5c
+  network: 3 layers, 7745 numbers (5632 + 2080 + 33), float32: 30980 bytes of weights
+  boosted trees: 100 trees, 1358 nodes, 729 leaves; flat arrays 38424 bytes
+  pickle of Day 109's model as returned: 7307408 bytes; without its 3000 training predictions 7283383; also without the row numbers every node keeps 38451
+Actual output from this lesson's run.
+
+======================================================================
+2. FIVE FORMATS: SIZE, SAVE TIME, LOAD TIME, AND WHETHER EVERY BIT COMES BACK
+======================================================================
+  pickle                   7340024 bytes   save    6.11 ms   load    5.99 ms   exact: True
+  npz                        80888 bytes   save    0.71 ms   load    0.61 ms   exact: True
+  json                      217815 bytes   save    8.09 ms   load    2.08 ms   exact: True
+  safetensors                72316 bytes   save    0.64 ms   load    0.12 ms   exact: True
+  safetensors (library)      72316 bytes   save    0.64 ms   load    0.10 ms   exact: True
+  today's reader on the library's file: identical True; the library on today's file: identical True
+Actual output from this lesson's run.
+
+======================================================================
+3. A FRESH PYTHON PROCESS: LOAD EACH FILE AND PREDICT THE TEST FILE
+======================================================================
+  in the training process: test predictions 10cbae7130f7; preprocessing rebuilt from the saved state gives the same matrix: True; flat trees match Day 109's: True
+  pickle                 new process: 10cbae7130f7  same: True
+  npz                    new process: 10cbae7130f7  same: True
+  json                   new process: 10cbae7130f7  same: True
+  safetensors            new process: 10cbae7130f7  same: True
+  safetensors (library)  new process: 10cbae7130f7  same: True
+  network test log loss 0.3331 (Day 174 logged 0.3331); trees 0.3112
+Actual output from this lesson's run.
+
+======================================================================
+4. LOSSY SAVING: 16-BIT FLOATS AND ROUNDED TEXT
+======================================================================
+  16-bit floats: 40530 bytes against 72316
+  4-digit JSON: 203626 bytes against 217815
+  16-bit floats network: largest probability change 3.72e-04; decisions changed 1 of 15060; test log loss 0.333060 -> 0.333062
+  16-bit floats trees  : largest probability change 1.20e-01; decisions changed 0 of 15060; test log loss 0.311223 -> 0.311274
+  4 digits      network: largest probability change 1.97e-04; decisions changed 0 of 15060; test log loss 0.333060 -> 0.333059
+  4 digits      trees  : largest probability change 1.20e-01; decisions changed 0 of 15060; test log loss 0.311223 -> 0.311240
+  4 digits changed 398 of 1358 tree thresholds; 16 bits cannot hold 398 of them exactly
+Actual output from this lesson's run.
+
+======================================================================
+5. WHAT ELSE MUST BE SAVED: PREPROCESSING, A CHECKSUM, AND WHAT A PICKLE CAN DO
+======================================================================
+  categories learned from the test file: 81 category columns against 82; the first layer refuses: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 87 is different from 86)
+  scaling learned from the test file, saved categories: largest probability change 0.013, decisions changed 12 of 15060, accuracy 0.8420 against 0.8421
+  one request scaled by its own numbers: 5 of its 12 values are not numbers (a spread of 0); the saved state gives 0.0032
+  adult_model_v1.safetensors: 72348 bytes, checksum 9083714234a4a755, loads and checks: True
+  one bit flipped in the data: read without a check it loads, and the largest probability change is 1.14e-02; load_bundle: refused (checksum mismatch in flipped.safetensors: the arrays changed after saving)
+  loading a pickle in a new process printed: 'this line was printed by pickle.load: loading ran code'; np.load(allow_pickle=False) and safetensors read only numbers and text
+Actual output from this lesson's run.
+
+saved serialization_results.png
+saved serialization_diagram.png
+total time 8 s
+
+======================================================================
+WHAT COMES NEXT
+======================================================================
+Day 176: a REST endpoint. A small web server, from Python's standard library, that loads
+adult_model_v1.safetensors once and answers prediction requests sent as JSON over HTTP.

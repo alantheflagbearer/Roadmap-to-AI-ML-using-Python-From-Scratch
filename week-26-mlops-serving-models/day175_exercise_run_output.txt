@@ -1,0 +1,6 @@
+one float32 1.0: header 88 bytes (a multiple of 8: True), file 100 bytes = 8 + 88 + 4: True; last four bytes 0000803f (by hand 0000803f: 1.0 in float32, little-endian)
+four types back bit for bit: True; metadata {'rows': '3'} (by hand True; 3 comes back as the text '3')
+network names ['net.0.W', 'net.0.b', 'net.1.W', 'net.1.b']; rebuilt equal: True (by hand True)
+two trees flat: features [0, -1, -1, -1], roots [0, 3]; predictions [0.6, 1.6] (by hand [0, -1, -1, -1], [0, 3]; 0.1 + 0.5 x (-1 + 2) = 0.6, 0.1 + 0.5 x (1 + 2) = 1.6)
+coding from the saved state: 26 columns, equal to Day 161's: True; age mean 35.0, spread 11.1803; an unseen 'sex' codes as [0.0, 0.0, 0.0] (by hand 5 + 7 x 3 = 26 columns, True, 35.0, 11.1803, [0, 0, 0])
+bundle checksum 38054a18a58df82c; after one flipped bit: refused; read without the check, the last value [[0.375]] (by hand refused; 1.5 is 3fc00000, its top byte 3f becomes 3e: 3ec00000 = 0.375)
