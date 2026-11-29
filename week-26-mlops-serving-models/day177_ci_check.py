@@ -60,10 +60,16 @@ def check(url, golden, start):                          # every comparison with 
     sys.exit(0 if ok else 1)                                                          # CI fails otherwise
 
 
-def annotate(path):                                     # print a file as one ::notice so it shows on the run's page
-    t = open(path, encoding="utf-8", errors="replace").read()                         # the whole output
-    t = t.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")              # GitHub's escapes for one line
-    print(f"::notice title=Day 177 container output::{t}")                            # one annotation
+def annotate(path, limit=3500):                         # print a file as ::notice lines so it shows on the run's page
+    parts, cur = [], ""                                                               # GitHub cuts a notice at 4096 characters
+    for ln in open(path, encoding="utf-8", errors="replace").read().splitlines(keepends=True):  # line by line
+        if len(cur) + len(ln) > limit:                                                # this part is full
+            parts.append(cur); cur = ""                                               # start the next
+        cur += ln[:limit]                                                             # one line, cut if absurdly long
+    parts.append(cur)                                                                 # the last part
+    for i, t in enumerate(parts, 1):                                                  # one notice each
+        t = t.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")          # GitHub's escapes for one line
+        print(f"::notice title=Day 177 container output, part {i} of {len(parts)}::{t}")  # in order
 
 
 if __name__ == "__main__":                              # run by day177_ci.sh and the workflow

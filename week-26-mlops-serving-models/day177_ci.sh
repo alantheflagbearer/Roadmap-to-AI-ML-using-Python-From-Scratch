@@ -18,9 +18,10 @@ echo "== a cold build (nothing cached)"                           # section bann
 t0=$(now)                                                         # the clock starts
 docker build --no-cache --progress=plain -t "$IMG" "$B" > build1.log 2>&1 || status=1  # the whole build, logged
 t1=$(now)                                                         # the clock stops
-grep -E '^#[0-9]+ \[[0-9]+/[0-9]+\]|Successfully installed' build1.log | sort -u  # the steps, and what pip installed
+grep -E '^#[0-9]+ \[[0-9]+/[0-9]+\]|Successfully installed' build1.log | awk '!seen[$0]++'  # the steps, once each, and what pip installed
 echo "cold build: $(el "$t0" "$t1") s"                            # how long it took
-BASE=$(grep -m1 '^FROM' "$B/Dockerfile" | cut -d' ' -f2)          # the base image, as the Dockerfile names it
+BASE=$(grep -m1 '^FROM' "$B/Dockerfile" | cut -d' ' -f2)          # the base image, as the Dockerfile names it (name:tag@digest)
+BASE="${BASE%%:*}@${BASE##*@}"                                   # name@digest: how Docker stores an image pulled by digest
 echo "image size: $(docker image inspect "$IMG" --format '{{.Size}}') bytes; base image $(docker image inspect "$BASE" --format '{{.Size}}') bytes"  # both sizes
 docker history --human=false --no-trunc --format '{{.Size}}|{{.CreatedBy}}' "$IMG" | cut -c1-150 | sed 's/^/layer /'  # every layer, newest first
 docker run --rm "$IMG" python -c "import sys, numpy; print('inside the image: Python', sys.version.split()[0], 'numpy', numpy.__version__)"  # versions
@@ -30,8 +31,12 @@ echo "== run it and send the golden requests"                     # section bann
 start=$(now)                                                      # docker run starts here
 docker run -d --name m1 -p 8000:8000 "$IMG" > /dev/null           # in the background, port 8000 published
 python3 "$W/day177_ci_check.py" http://127.0.0.1:8000 "$W/day177_golden.json" "$start" || status=1  # the comparisons
-sleep 3                                                           # long enough for one more health check
-echo "docker's health status: $(docker inspect --format '{{.State.Health.Status}}' m1)"  # from the HEALTHCHECK
+last=""                                                           # the last health status printed
+for i in $(seq 1 60); do                                          # up to 30 s, every half second
+  h=$(docker inspect --format '{{.State.Health.Status}}' m1)       # docker's own view, from the HEALTHCHECK
+  [ "$h" != "$last" ] && echo "docker's health status: $h at $(el "$start" "$(now)") s after docker run"  # each change
+  last=$h; [ "$h" = healthy ] && break; sleep 0.5                 # stop once healthy
+done                                                              # the loop ends
 
 echo "== docker stop, with the SIGTERM handler"                   # section banner
 t0=$(now); docker stop m1 > /dev/null; t1=$(now)                  # SIGTERM, then SIGKILL after 10 s if still running
