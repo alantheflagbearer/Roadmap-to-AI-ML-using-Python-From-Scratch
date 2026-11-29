@@ -47,3 +47,21 @@ Exercise: [`day177_exercise.py`](day177_exercise.py) holds `NEEDED`, `stage`, `s
 
 ![From the repository to a running container](container_diagram.png)
 ![Layers, build times, docker stop, and the golden answers by OpenBLAS kernels](container_results.png)
+
+## Day 178 — Batch against real-time inference
+[`day178_batch_vs_realtime.py`](day178_batch_vs_realtime.py) uses Day 175's model three ways: a batch job that scores a whole CSV file in chunks, a server that answers each request as it comes (Day 176's handler), and a micro-batching server that holds requests for 2 ms and scores those that arrived together in one call. Each server runs in its own process, started from the exercise with `python -I`; the load test's 32 clients send requests on a random (Poisson) schedule and measure latency from each request's due time.
+
+- **Cost per row:** one row scored alone took 41.50 microseconds; in the whole file, 2.55 per row: 16 times less. For one row, turning the fields into numbers took 33.04 microseconds and the network 7.48.
+- **The batch job:** chunks of one row ran at 17,746 rows a second, chunks of 100 at 96,203, and chunks of 10,000 at 93,337 with 32.5 MB of peak memory. Chunks of 1,000 against 10,000 gave probabilities identical 11845 of 15060 and labels the same 15060 of 15060. A first draft scored the whole file as one chunk and was refused by the server's own 10,000-row limit.
+- **Real-time:** one row per request over HTTP, median 0.527 ms and 1,658 rows a second; 1,000 rows in one request, 83,746 rows a second.
+- **A 2 ms wait:** `queue.get(timeout=0.002)` really waited 10.51 ms on this PC, `time.sleep(0.002)` 2.63 ms, so the batcher sleeps and then takes what is queued.
+- **Under load:** at 250 requests a second the plain server's median was 1.99 ms against 4.69 ms for micro-batching. At 5,000 a second (past capacity) the plain server answered 3,774 a second with a median of 524.34 ms, the micro-batching one 4,283 with 219.34 ms. Every label matched (plain 47250 of 47250, micro-batch 47250 of 47250); batching changed only last bits. Results near capacity moved between runs.
+- **The listen backlog:** with Python's default of 5, each round had slow requests ([21, 14, 16, 19] over 400 ms, slowest [2047, 1524, 1514, 1025] ms); with 128, [0, 0, 0, 0].
+- **Stale answers:** with 1506 of 15060 records changed (simulated), 205 stored decisions were wrong for today, and one probability moved by 0.832.
+
+Study guide: [`day178_batch_vs_realtime_complete_guide.pdf`](day178_batch_vs_realtime_complete_guide.pdf) · Syntax walkthrough: [`day178_syntax_line_by_line.pdf`](day178_syntax_line_by_line.pdf) · [Run output](day178_run_output.txt)
+
+Exercise: [`day178_exercise.py`](day178_exercise.py) holds `score_file`, `MicroBatcher`, `serve` and `load_test`, and starts the servers (`--serve --max-batch --wait-ms --backlog`). Its hand checks score a 3-row file, send two requests at once to a batcher that waits 200 ms (one batch of 2, each request getting its own row's answer), and put a light load on a plain server (50 requests, 50 answered with 200). [Exercise output](day178_exercise_run_output.txt)
+
+![One model, three ways to use it](batch_realtime_diagram.png)
+![Cost per row, the batch job, latency and throughput under load](batch_realtime_results.png)

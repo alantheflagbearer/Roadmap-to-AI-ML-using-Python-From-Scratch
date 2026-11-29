@@ -1,0 +1,90 @@
+
+======================================================================
+1. WHAT ONE ROW COSTS, BY HOW MANY ROWS ARE SCORED TOGETHER (THE MODEL ALONE)
+======================================================================
+  rows scored together   microseconds per row (median of 7)   rows per second
+                     1                                41.50            24,096
+                     4                                11.75            85,076
+                    16                                 5.00           200,023
+                    64                                 2.63           380,056
+                   256                                 4.34           230,492
+                  1024                                 2.66           375,814
+                 15060                                 2.55           392,257
+  one row alone costs 16 times as much per row as the whole file at once
+  the same, split: turning the 12 fields into numbers, then the network (microseconds per row, median of 7)
+                     1   fields to numbers  33.04   network   7.48
+                    64   fields to numbers   2.34   network   0.44
+                 15060   fields to numbers   2.05   network   0.40
+Actual output from this lesson's run.
+
+======================================================================
+2. A BATCH JOB OVER THE TEST FILE: CHUNK SIZE AGAINST SPEED AND MEMORY
+======================================================================
+  input: 1,330,876 bytes, 15060 rows
+  chunk     1:   0.85 s,    17,746 rows per second, peak memory    0.5 MB
+  chunk    10:   0.23 s,    64,249 rows per second, peak memory    0.6 MB
+  chunk   100:   0.16 s,    96,203 rows per second, peak memory    1.5 MB
+  chunk  1000:   0.16 s,    91,395 rows per second, peak memory    4.0 MB
+  chunk 10000:   0.16 s,    93,337 rows per second, peak memory   32.5 MB
+  chunks of 1000 against chunks of 10000: probabilities identical 11845 of 15060, labels the same 15060 of 15060
+  first output line: 0,0.003195258157312364,0,9083714234a4a755
+Actual output from this lesson's run.
+
+======================================================================
+3. REAL-TIME OVER HTTP, ONE REQUEST AT A TIME
+======================================================================
+  one row per request, one client, kept alive: median 0.527 ms, 99th percentile 1.386 ms; 1,658 rows per second
+  1000 rows in one request: median 11.9 ms, 83,746 rows per second
+Actual output from this lesson's run.
+
+======================================================================
+4a. HOW LONG A 2 MS WAIT REALLY WAITS ON THIS MACHINE
+======================================================================
+  time.sleep(0.002)          median   2.63 ms, 90th percentile   3.26 ms
+  queue.get(timeout=0.002)   median  10.51 ms, 90th percentile  16.58 ms
+  Event.wait(0.002)          median  10.38 ms, 90th percentile  16.61 ms
+Actual output from this lesson's run.
+
+======================================================================
+4b. AN OPEN-LOOP LOAD TEST: PLAIN SERVER AGAINST MICRO-BATCHING
+======================================================================
+  server       offered/s  answered/s   p50 ms   p99 ms   max ms  errors  identical to alone  mean batch
+  plain             250         254     1.99     4.47      6.6       0       750 of 750        1.00
+  plain             500         511     1.75     4.67      6.4       0      1500 of 1500       1.00
+  plain            1000         976     1.45     5.23     10.2       0      3000 of 3000       1.00
+  plain            2000       2,006     1.39     8.45     39.4       0      6000 of 6000       1.00
+  plain            3000       3,002     1.93    18.26    111.8       0      9000 of 9000       1.00
+  plain            4000       3,953    69.66   108.21    198.9       0     12000 of 12000      1.00
+  plain            5000       3,774   524.34   946.45    965.1       0     15000 of 15000      1.00
+  micro-batch       250         254     4.69     7.23      9.4       0       457 of 750        1.75
+  micro-batch       500         510     4.33     7.88     10.2       0       716 of 1500       2.49
+  micro-batch      1000         975     4.11     9.42     13.1       0      1351 of 3000       3.90
+  micro-batch      2000       2,004     3.92     8.79     40.1       0      2602 of 6000       7.03
+  micro-batch      3000       3,006     4.80    16.89     69.9       0      3878 of 9000      10.59
+  micro-batch      4000       3,965    47.37    84.77    124.4       0      5187 of 12000     16.42
+  micro-batch      5000       4,283   219.34   476.03    483.7       0      6478 of 15000     18.05
+  labels the same as the row scored alone: plain 47250 of 47250, micro-batch 47250 of 47250
+Actual output from this lesson's run.
+
+======================================================================
+4c. THE LISTEN BACKLOG: 32 CLIENTS CONNECTING AT ONCE
+======================================================================
+  backlog   5: requests over 400 ms per round [21, 14, 16, 19], slowest [2047, 1524, 1514, 1025] ms
+  backlog 128: requests over 400 ms per round [0, 0, 0, 0], slowest [137, 32, 193, 166] ms
+Actual output from this lesson's run.
+
+======================================================================
+5. WHAT BATCH ANSWERS MISS: SCORES COMPUTED LAST NIGHT, ASKED ABOUT TODAY
+======================================================================
+  records changed (simulated): 1506 of 15060; decisions that differ between last night's score and today's: 205 (205 among the changed records)
+  among the changed records, the largest change in probability: 0.832
+Actual output from this lesson's run.
+saved batch_realtime_results.png
+saved batch_realtime_diagram.png
+total time 114 s
+
+======================================================================
+WHAT COMES NEXT
+======================================================================
+Day 179: model versioning. Two versions of the model side by side, how a request says
+which one it wants, and how to roll forward and back without stopping the server.

@@ -1,0 +1,3 @@
+batch job: 3 rows; identical to the model on the same chunks: True (by hand 3, True)
+two requests at once: batches {2: 1} (by hand {2: 1}); answers 0.310584 and 0.370907, each its own row: True (by hand True)
+light load: 50 requests, 50 answered with 200 (by hand all)
