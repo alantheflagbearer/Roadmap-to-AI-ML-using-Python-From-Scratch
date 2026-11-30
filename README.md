@@ -2,11 +2,11 @@
 
 A daily-practice log following a 52-week (365-day) roadmap from Python fundamentals through classical ML, deep learning, and into applied AI. Most lessons don't just call a library function — they build the underlying idea (gradient descent, backprop, convolution, dropout...) from scratch in NumPy first, then show the framework equivalent. Each day is a self-contained script; from Week 1 onward, most days add a paired study guide (a concept walkthrough and a line-by-line syntax breakdown, both PDF).
 
-**Currently on Day 188** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
+**Currently on Day 189** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
 
 ## How this repo is organized
 
-- **One folder per week** (`week-01-python-foundations/` … `week-27-mlops-pipelines-scaling/`) — each holds that week's scripts, study-guide PDFs, diagrams, and run outputs, plus its own `README.md` with a day-by-day index. Open a week's `README.md` first; it links to everything inside.
+- **One folder per week** (`week-01-python-foundations/` … `week-28-computer-vision-beyond-classification/`) — each holds that week's scripts, study-guide PDFs, diagrams, and run outputs, plus its own `README.md` with a day-by-day index. Open a week's `README.md` first; it links to everything inside.
 - **`practice-drills/`** — short standalone Python-fundamentals exercises (`pfdsNN.py`), numbered independently of the daily roadmap.
 - Root-level `titanic.csv`, `titanic.db`, and `students.csv` are the shared datasets several early weeks use; each is also copied into every week folder whose scripts need it, so any single week folder runs standalone without reaching outside itself.
 
@@ -41,8 +41,9 @@ A daily-practice log following a 52-week (365-day) roadmap from Python fundament
 | 25 | 168–174 | Hyperparameter Tuning & Experimentation | [→ folder](week-25-hyperparameter-tuning-experimentation) |
 | 26 | 175–181 | MLOps I — Serving Models | [→ folder](week-26-mlops-serving-models) |
 | 27 | 182–188 | MLOps II — Pipelines & Scaling | [→ folder](week-27-mlops-pipelines-scaling) |
+| 28 | 189 (of 189–195) | Computer Vision Beyond Classification — in progress | [→ folder](week-28-computer-vision-beyond-classification) |
 
-Weeks 28 onward (computer vision beyond classification, and much further — see the full syllabus) haven't been built yet. Starting Week 9, weeks whose theme is one major model get built with a new two-track structure: Days 1–6 each add a short, lightweight exercise script alongside the usual full lesson, and Day 7 combines the six exercises into one final trained model.
+Weeks 29 onward (advanced computer vision, and much further — see the full syllabus) haven't been built yet. Starting Week 9, weeks whose theme is one major model get built with a new two-track structure: Days 1–6 each add a short, lightweight exercise script alongside the usual full lesson, and Day 7 combines the six exercises into one final trained model.
 
 Starting with Week 6, the same small neural-network library — written entirely in NumPy, no framework — is extended week over week: the `net.forward()` / `net.backward()` core built on Day 36 is still what every later script, all the way through Day 62, trains against; Week 10 starts a new cell, the LSTM.
 
@@ -121,7 +122,7 @@ Starting with Week 6, the same small neural-network library — written entirely
 | ![Data pipeline](week-27-mlops-pipelines-scaling/data_pipeline_results.png) Data pipelines: an ETL load that survives resends, crashes and bad files — Day 182 | ![Feature store](week-27-mlops-pipelines-scaling/feature_store_results.png) Feature stores: point-in-time joins, versioned views, and what leakage, staleness and skew cost — Day 183 |
 | ![Data parallelism](week-27-mlops-pipelines-scaling/data_parallel_results.png) Data parallelism: a ring all-reduce, real speedup on 12 processes, large-batch learning rates and local SGD — Day 184 | ![Mixed precision](week-27-mlops-pipelines-scaling/mixed_precision_results.png) Mixed precision: 16-bit formats, master weights, loss scaling and real CPU timings — Day 185 |
 | ![Quantization](week-27-mlops-pipelines-scaling/quantization_results.png) Quantization: error by bit width, post-training against quantization-aware, size and int8 speed — Day 186 | ![Pruning](week-27-mlops-pipelines-scaling/pruning_results.png) Pruning: one-shot against gradual, the mask against the weights, structured pruning and sparse timings — Day 187 |
-| ![Distillation](week-27-mlops-pipelines-scaling/distillation_results.png) Knowledge distillation and the week's build: teacher, students, temperature, few labels, compression and the test file — Day 188 | |
+| ![Distillation](week-27-mlops-pipelines-scaling/distillation_results.png) Knowledge distillation and the week's build: teacher, students, temperature, few labels, compression and the test file — Day 188 | ![Object detection](week-28-computer-vision-beyond-classification/detection_results.png) Object detection: scenes of real digits, what and where, and sliding windows — Day 189 |
 
 ## Featured project: Titanic EDA (Day 13)
 
