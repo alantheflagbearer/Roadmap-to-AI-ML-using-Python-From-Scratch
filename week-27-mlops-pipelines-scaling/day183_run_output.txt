@@ -1,0 +1,44 @@
+
+======================================================================
+1. REGISTERING AND MATERIALIZING TWO FEATURE VIEWS
+======================================================================
+user_stars:v1: code fceeed1fe716, 100,000 values for 943 entities in 0.54 s
+film_stars:v1: code fceeed1fe716, 100,000 values for 1,682 entities in 0.58 s
+online rows 2,625 (one per user and per film); online equals the last offline value: True; database 15.6 MB
+register user_stars v1 with k=20: refused: user_stars:v1: code changed (fceeed1fe716 -> da99934cf67b); register it as version 2
+registry now: [('film_stars:v1', 'fceeed1fe716'), ('user_stars:v1', 'fceeed1fe716'), ('user_stars:v2', 'da99934cf67b')]
+ratings that share their second with an earlier rating by the same user: 50,561 of 100,000
+
+======================================================================
+2. POINT-IN-TIME JOINS: WHICH VALUES MAY A TRAINING ROW SEE?
+======================================================================
+train: ratings before 1998-03-07 (79,999); test: after (20,001); share with 4+ stars: train 0.5509, test 0.5651
+strictly before (t' < t)      offline test: acc 0.6849, log loss 0.5952, AUC 0.7372  |  served honest features: acc 0.6849, log loss 0.5952, AUC 0.7372
+same second too (t' <= t)     offline test: acc 0.7080, log loss 0.5661, AUC 0.7710  |  served honest features: acc 0.6850, log loss 0.6018, AUC 0.7377
+latest values (end of data)   offline test: acc 0.7036, log loss 0.5704, AUC 0.7654  |  served honest features: acc 0.6820, log loss 0.5989, AUC 0.7374
+no features (training share 0.5509 for everyone): test log loss 0.6851, accuracy 0.5651
+
+======================================================================
+3. FRESHNESS: THE SAME MODEL, SERVED OLDER FEATURES
+======================================================================
+fresh        acc 0.6849  log loss 0.5952  AUC 0.7372  users with no history yet 0.023
+1 hour old   acc 0.6604  log loss 0.6176  AUC 0.7067  users with no history yet 0.615
+1 day old    acc 0.6566  log loss 0.6202  AUC 0.7035  users with no history yet 0.751
+7 days old   acc 0.6520  log loss 0.6246  AUC 0.6983  users with no history yet 0.812
+30 days old  acc 0.6499  log loss 0.6286  AUC 0.6937  users with no history yet 0.874
+
+======================================================================
+4. TRAINING/SERVING SKEW AND LATENCY
+======================================================================
+2,000 test requests: feature vectors differing 1.000, largest difference 2.083 stars; decisions changed 0.014
+accuracy on these requests: features from the store 0.6895, recomputed by hand 0.6895
+online store (2 lookups)    median    113.3 microseconds per request
+recompute from raw ratings  median    305.3 microseconds per request
+point-in-time join of all 100,000 ratings (2 views): 1.99 s, 50,276 rows a second
+
+======================================================================
+5. ADULT'S MODEL FEATURES IN THE STORE (FOR DAY 188)
+======================================================================
+adult_onehot:v1: 30,162 rows x 87 columns in 0.49 s; store equals direct computation: True; validation accuracy 0.8408
+
+total time 27 s

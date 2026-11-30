@@ -16,3 +16,20 @@ Exercise: [`day182_exercise.py`](day182_exercise.py) holds `file_hash`, `extract
 
 ![The pipeline: ledger, extract, transform, load, quarantine and file checks](data_pipeline_diagram.png)
 ![The label bug, quarantine reasons, the table after each delivery, and memory](data_pipeline_results.png)
+
+## Day 183 — Feature stores: one definition, two stores, and the point-in-time join
+[`day183_feature_store.py`](day183_feature_store.py) builds a toy feature store on SQLite. A feature view (a name, a version, the code and its settings) is registered once; materializing it writes an offline store (every value with the time it became true, for training) and an online store (the latest value per entity, for serving) in one transaction. The data is MovieLens 100k: predict whether a rating is 4 stars or more from the user's and the film's smoothed mean rating so far.
+
+- **The registry:** both views hash to fceeed1fe716 and write 100,000 values each; online equals the last offline value: True. Changing the smoothing from k=5 to k=20 under the same version is refused (fceeed1fe716 -> da99934cf67b) and must become version 2.
+- **Leakage in the join:** reading features strictly before each rating gives a test AUC of 0.7372. Letting a row also see values from its own second raises the offline AUC to 0.7710, yet the same model served honest features scores 0.7377; the latest values give 0.7654 offline and 0.7374 served. The leaky joins promise more than serving delivers. 50,561 of 100,000 ratings share their second with an earlier rating by the same user (a likely reason is that the site saved a user's ratings in batches, not tested here).
+- **Freshness:** the same model served features 1 hour old has a log loss of 0.6176 instead of 0.5952 (30 days: 0.6286; no features at all: 0.6851). Users rate in bursts: with 1-hour-old features, 0.615 of test ratings come from a user with no history yet, against 0.023 when fresh.
+- **Training/serving skew:** recomputing the user mean by hand without the smoothing changed every feature vector (1.000, up to 2.083 stars) but only 0.014 of decisions, and accuracy stayed 0.6895 both ways: skew can hide behind an unchanged accuracy.
+- **Latency:** two online lookups took a median of 113.3 microseconds a request, recomputing from raw ratings 305.3. The point-in-time join of all ratings ran at 50,276 rows a second.
+- **For Day 188:** Adult's one-hot features are stored as `adult_onehot:v1`; the store equals direct computation: True, and a logistic model on them reaches a validation accuracy of 0.8408.
+
+Study guide: [`day183_feature_store_complete_guide.pdf`](day183_feature_store_complete_guide.pdf) · Syntax walkthrough: [`day183_syntax_line_by_line.pdf`](day183_syntax_line_by_line.pdf) · [Run output](day183_run_output.txt)
+
+Exercise: [`day183_exercise.py`](day183_exercise.py) holds `FeatureStoreError`, `FeatureView`, `FeatureStore` and `running_mean`. Its hand checks: one user with three ratings read strictly before 20 (3.5833, log 2 = 0.6931) and inclusively at 20 (3.5625, 1.3863), the default for an unknown user, a view refused before registering, and k=20 refused under version 1. [Exercise output](day183_exercise_run_output.txt)
+
+![One feature definition feeding an offline store for training and an online store for serving](feature_store_diagram.png)
+![Three joins, freshness, serving latency, and skew between the store and a hand recomputation](feature_store_results.png)
