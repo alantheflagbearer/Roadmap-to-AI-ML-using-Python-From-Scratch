@@ -1,0 +1,81 @@
+
+======================================================================
+1. ONE ARRAY IN FEWER BITS
+======================================================================
+the first trained weight matrix: 87 x 64, values from -0.565 to 0.569
+8 bits: 255 levels; relative error with one scale 8.50e-03, with one scale per column 6.27e-03
+6 bits:  63 levels; relative error with one scale 3.49e-02, with one scale per column 2.55e-02
+4 bits:  15 levels; relative error with one scale 1.53e-01, with one scale per column 1.12e-01
+3 bits:   7 levels; relative error with one scale 3.62e-01, with one scale per column 2.63e-01
+2 bits:   3 levels; relative error with one scale 9.11e-01, with one scale per column 7.50e-01
+8 bits per column: largest error 2.24e-03, half the largest scale 2.24e-03 (rounding moves a value at most half a step)
+one weight set to 5.69: 8-bit error on the other weights, one scale            8.60e-02
+one weight set to 5.69: 8-bit error on the other weights, one scale per column 1.25e-02
+ReLU outputs (0 to 4.43) in 8 bits, symmetric : relative error 1.67e-02, step 0.0349
+ReLU outputs (0 to 4.43) in 8 bits, asymmetric: relative error 8.34e-03, step 0.0174
+layer 1 in 8 bits: 5,568 bytes packed against 22,272 in float32; unpacks to the same integers: True
+layer 1 in 4 bits: 2,784 bytes packed against 22,272 in float32; unpacks to the same integers: True
+layer 1 in 3 bits: 2,088 bytes packed against 22,272 in float32; unpacks to the same integers: True
+
+======================================================================
+2. POST-TRAINING QUANTIZATION OF THE WEIGHTS
+======================================================================
+float32: validation log loss 0.3305, accuracy 0.8466 (mean of 3 networks); 7,745 numbers = 30,980 bytes
+weights quantized, biases kept in float32; mean of 3 networks; decisions changed out of 6,032 validation rows
+  8 bits, one scale : log loss 0.3306, accuracy 0.8467, decisions changed   5.3; 8,048 bytes (3.8x smaller)
+  8 bits, per column: log loss 0.3304, accuracy 0.8464, decisions changed   6.0; 8,424 bytes (3.7x smaller)
+  6 bits, one scale : log loss 0.3305, accuracy 0.8472, decisions changed  25.0; 6,136 bytes (5.0x smaller)
+  6 bits, per column: log loss 0.3301, accuracy 0.8464, decisions changed  30.0; 6,512 bytes (4.8x smaller)
+  4 bits, one scale : log loss 0.3380, accuracy 0.8420, decisions changed 136.3; 4,224 bytes (7.3x smaller)
+  4 bits, per column: log loss 0.3322, accuracy 0.8440, decisions changed  99.0; 4,600 bytes (6.7x smaller)
+  3 bits, one scale : log loss 0.3459, accuracy 0.8388, decisions changed 327.7; 3,268 bytes (9.5x smaller)
+  3 bits, per column: log loss 0.3394, accuracy 0.8379, decisions changed 332.3; 3,644 bytes (8.5x smaller)
+  2 bits, one scale : log loss 0.5350, accuracy 0.7671, decisions changed 1065.3; 2,312 bytes (13.4x smaller)
+  2 bits, per column: log loss 0.4806, accuracy 0.7867, decisions changed 856.3; 2,688 bytes (11.5x smaller)
+
+======================================================================
+3. INTEGER INFERENCE: INT8 WEIGHTS AND ACTIVATIONS
+======================================================================
+input range of each layer on 2,048 calibration rows: [-3.56, 4.89], [0.00, 3.59], [0.00, 3.88]
+layer 1: integer sums x (activation scale x weight scale) against the float64 product of the dequantized values: largest relative difference 5.2e-08
+int32 holds sums up to 2,147,483,647; int16 only up to 32,767
+  layer 1: largest integer sum 39,119; share beyond int16 0.0000 (6 sums)
+  layer 2: largest integer sum 83,136; share beyond int16 0.0263 (5,081 sums)
+  layer 3: largest integer sum 111,927; share beyond int16 0.4156 (2,507 sums)
+network 1 in int8 with int32 sums: log loss 0.3281, accuracy 0.8488, decisions changed 3
+network 1 in int8 with int16 sums: log loss 0.9556, accuracy 0.4977, decisions changed 2,357
+calibration (mean of 3 networks; decisions changed against each float32 network):
+     64 rows, min to max           : log loss 0.3304, accuracy 0.8462, decisions changed 12.0
+     64 rows, 0.1% clipped each end: log loss 0.3308, accuracy 0.8459, decisions changed 21.7
+  2,048 rows, min to max           : log loss 0.3303, accuracy 0.8464, decisions changed 11.7
+  2,048 rows, 0.1% clipped each end: log loss 0.3321, accuracy 0.8467, decisions changed 28.7
+layer 1's input range on 2,048 rows: min to max [-3.56, 4.87], clipped [-1.93, 3.32]
+validation rows with some input above the clipped maximum: 0.078
+
+======================================================================
+4. QUANTIZATION-AWARE TRAINING
+======================================================================
+float32: trained 0.3305; after 2 more epochs at learning rate 0.01: 0.3275 (the fair reference for anything fine-tuned)
+quantized weights per column, mean of 3 networks (validation log loss):
+  4 bits: quantized after training 0.3322; fine-tuned, then quantized 0.3308; quantization-aware 0.3280 (its float weights alone: 0.3286)
+  3 bits: quantized after training 0.3394; fine-tuned, then quantized 0.3424; quantization-aware 0.3289 (its float weights alone: 0.3341)
+  2 bits: quantized after training 0.4806; fine-tuned, then quantized 0.4594; quantization-aware 0.3553 (its float weights alone: 0.3621)
+
+======================================================================
+5. SIZE AND SPEED IN PYTORCH
+======================================================================
+numpy, 256 x 1,024 @ 1,024 x 1,024: float32 5.22 ms, int8 (summed in int32) 370.08 ms (71x slower: numpy has no fast integer matrix product)
+PyTorch 2.15.0+cpu, engine onednn: torch.ao.quantization.quantize_dynamic (this version warns it is deprecated in favour of the torchao library)
+network 1 float32 in PyTorch equals numpy's: largest difference 9.5e-07
+int8, ours against float32     : largest difference in a probability 2.2e-02; decisions that differ 8
+int8, PyTorch's against float32: largest difference in a probability 4.3e-02; decisions that differ 18
+int8, PyTorch's against ours   : largest difference in a probability 3.6e-02; decisions that differ 22
+weight scale of layer 1: ours 0.004482, PyTorch's 0.004465
+PyTorch float32: log loss 0.3280; int8: log loss 0.3282, decisions changed 18
+network 1: saved state_dict 33,685 bytes in float32, 12,671 in int8 (2.7x smaller)
+wide model: saved state_dict 12,597,909 bytes in float32, 3,162,751 in int8 (4.0x smaller)
+network 1, 6,032 rows   : float32   0.627 ms, int8   0.679 ms (speedup 0.92x)
+wide model, 256 rows    : float32   6.349 ms, int8   2.025 ms (speedup 3.14x)
+wide model, 1 row       : float32   0.148 ms, int8   0.226 ms (speedup 0.65x)
+
+total time 11 s

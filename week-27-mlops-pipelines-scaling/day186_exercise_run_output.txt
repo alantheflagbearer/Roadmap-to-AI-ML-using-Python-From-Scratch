@@ -1,0 +1,6 @@
+[-1, 2] in 8 bits: asymmetric scale 0.0117647, zero point 85 (by hand 3 / 255 = 0.0117647 and round(1 / 0.0117647) = 85); symmetric scale 0.0157480 (by hand 2 / 127 = 0.0157480)
+quantized [-1.0, 0.0, 0.25, 2.0, 3.0]: [0, 85, 106, 255, 255] (by hand 0, 85, 21 + 85 = 106, 170 + 85 = 255, and 3 clipped to 255); back: [-1.0, 0.0, 0.24706, 2.0, 2.0] (0.25 -> 21 x 0.0117647 = 0.24706)
+4-bit pack of [-7, 0, 7]: bytes [24, 240] (by hand shifted by 8: 1, 8, 15 = 0001 1000 1111, padded: 00011000 = 24, 11110000 = 240); unpacked [-7, 0, 7]
+one dot product: weights as [127, -127, 64] (scale 0.01), inputs as [0, 100, 200] (scale 0.01); integer sum 100 (by hand 0 - 12,700 + 12,800 = 100), result 0.0100 (by hand 100 x 0.01 x 0.01 = 0.01; in float 0 - 1.27 + 1.28 = 0.01)
+2 bits per column: scales [0.9, 0.6] (by hand 0.9 and 0.6); integers [[1, 0, 0], [0, 1, 0]] (by hand column 1: 0.9 / 0.9 = 1, -0.3 / 0.9 = -0.33 -> 0, 0.2 / 0.9 = 0.22 -> 0; column 2: -0.33 -> 0, 1, 0.17 -> 0)
+one 2-bit aware step at learning rate 0.01: float weights changed 11 of 15, their 2-bit integers 0 (small steps pile up in the float copy until one crosses a rounding boundary)

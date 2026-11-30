@@ -65,3 +65,19 @@ Exercise: [`day185_exercise.py`](day185_exercise.py) holds `to_bf16`, `round_to`
 
 ![One mixed-precision step: 16-bit compute, float32 master weights, loss scaling](mixed_precision_diagram.png)
 ![Training in 16 bits, loss scales, a dynamic scaler, and real speed on this CPU](mixed_precision_results.png)
+
+## Day 186 — Quantization: fewer bits per weight, and what that does to size, speed and accuracy
+[`day186_quantization.py`](day186_quantization.py) quantizes Day 184's Adult network from scratch: weights stored as small integers with a float scale, from 8 bits down to 2, per tensor or per column. It then runs the network entirely in integers (uint8 activations, int8 weights, int32 sums), fine-tunes through the rounding (quantization-aware training), and times PyTorch's int8 layers on this CPU.
+
+- **Bits and error:** each bit removed roughly doubled the rounding error, from 6.27e-03 at 8 bits to 7.50e-01 at 2 bits on the first weight matrix (one scale per column). With one outlier weight, a single scale's error on the other weights rose to 8.60e-02; per column kept it at 1.25e-02.
+- **Post-training quantization:** at 8 bits per column the network was 8,424 bytes instead of 30,980 (3.7x smaller, not 4x: scales and biases stay float32) with no change in log loss (0.3304 against 0.3305). 4 bits cost a little (0.3322); 2 bits broke it (0.4806).
+- **Integer inference:** the integer sums were exact (5.2e-08 against float64), and network 1 in int8 scored 0.3281. Summing in int16 instead would overflow on 0.4156 of the last layer's sums and flipped 2,357 decisions. Clipping 0.1% of the activation range at calibration hurt (0.3321 against 0.3303).
+- **Quantization-aware training:** at 4 bits QAT matched the float network given the same 2 extra epochs (0.3280 against 0.3275). A first comparison against the original float network made QAT look better than float; that was the extra training. At 2 bits QAT reached 0.3553 where post-training quantization gave 0.4806.
+- **Speed:** numpy has no fast integer matrix product (71x slower than float32). PyTorch's int8 layers were 3.14x faster on a wide model with 256 rows, about even on the small Adult network, and slower on a single row (0.65x).
+
+Study guide: [`day186_quantization_complete_guide.pdf`](day186_quantization_complete_guide.pdf) · Syntax walkthrough: [`day186_syntax_line_by_line.pdf`](day186_syntax_line_by_line.pdf) · [Run output](day186_run_output.txt)
+
+Exercise: [`day186_exercise.py`](day186_exercise.py) holds `qparams`, `quantize`, `dequantize`, `quantize_net`, `dq_net`, `pack_bits`, `unpack_bits`, `net_bytes`, `calibrate`, `forward_int` and `train_qat`. Its hand checks: the scale and zero point of [-1, 2], five values quantized and clipped ([0, 85, 106, 255, 255]), 4-bit packing to the exact bytes ([24, 240]), one integer dot product (sum 100), 2-bit levels, and one aware step that moves the float weights but not the integers. [Exercise output](day186_exercise_run_output.txt)
+
+![One layer in integers: quantized activations, int8 weights, int32 sums, rescaled](quantization_diagram.png)
+![Error by bit width, accuracy after post-training and quantization-aware training, size, and int8 speed](quantization_results.png)
