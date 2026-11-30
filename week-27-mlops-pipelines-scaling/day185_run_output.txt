@@ -1,0 +1,71 @@
+
+======================================================================
+1. THREE FORMATS: DIGITS AND RANGE
+======================================================================
+fp32: 32 bits (sign 1, exponent 8, fraction 23); spacing above 1 1.19e-07; largest 3.403e+38; smallest normal 1.18e-38; smallest 1.4e-45
+fp16: 16 bits (sign 1, exponent 5, fraction 10); spacing above 1 0.000977; largest 6.55e+04; smallest normal 6.1e-05; smallest 5.96e-08
+bf16: 16 bits (sign 1, exponent 8, fraction 7); spacing above 1 0.00781; largest 3.39e+38; smallest normal 1.18e-38; smallest 9.18e-41
+                   0.1 stored as  fp32 0.1  fp16 0.099975586  bf16 0.10009766
+               70000.0 stored as  fp32 70000  fp16 inf  bf16 70144
+                 1e-06 stored as  fp32 1e-06  fp16 1.013279e-06  bf16 9.983778e-07
+                 1e-08 stored as  fp32 9.9999999e-09  fp16 0  bf16 1.0011718e-08
+           1.001953125 stored as  fp32 1.0019531  fp16 1.0019531  bf16 1
+adding 0.1 thirty thousand times in fp32: 3,000.5764 (true 3,000)
+adding 0.1 thirty thousand times in fp16: 256.0000 (true 3,000)
+adding 0.1 thirty thousand times in bf16: 32.0000 (true 3,000)
+Day 126's first weight matrix stored in fp16: median relative error 1.7e-04, largest 7.4e-04
+Day 126's first weight matrix stored in bf16: median relative error 1.3e-03, largest 3.9e-03
+
+======================================================================
+2. MEMORY, AND A TRAINED NETWORK RUN IN 16 BITS
+======================================================================
+Adult's 87 columns: 2,624,094 values = 10.50 MB in float32, 5.25 MB in 16 bits (numpy float16 array: 5,248,188 bytes); network 7,745 weights = 30,980 / 15,490 bytes
+run in fp32: validation log loss 0.32799, accuracy 0.8490; largest change in a probability 0.0e+00; decisions changed 0 of 6,032
+run in fp16: validation log loss 0.32799, accuracy 0.8490; largest change in a probability 4.9e-04; decisions changed 0 of 6,032
+run in bf16: validation log loss 0.32800, accuracy 0.8490; largest change in a probability 6.0e-03; decisions changed 0 of 6,032
+
+======================================================================
+3. TRAINING IN 16 BITS
+======================================================================
+
+learning rate 0.1, batch 128, 10 epochs; mean over seeds (0, 1, 2) (updates lost: share of weights with a nonzero gradient that did not change)
+  fp32 master fp32               log loss 0.3305 (0.0022), accuracy 0.8466; updates lost 0.001; gradients flushed to 0 0.00000
+  fp16 pure                      log loss 0.3304 (0.0024), accuracy 0.8467; updates lost 0.384; gradients flushed to 0 0.00056
+  fp16 master fp32               log loss 0.3303 (0.0024), accuracy 0.8469; updates lost 0.001; gradients flushed to 0 0.00060
+  fp16 master fp32 + loss scaling log loss 0.3305 (0.0024), accuracy 0.8468; updates lost 0.001; gradients flushed to 0 0.00003
+  bf16 pure                      log loss 0.3329 (0.0036), accuracy 0.8446; updates lost 0.756; gradients flushed to 0 0.00014
+  bf16 master fp32               log loss 0.3304 (0.0022), accuracy 0.8470; updates lost 0.001; gradients flushed to 0 0.00026
+
+learning rate 0.003, batch 128, 10 epochs; mean over seeds (0, 1, 2) (updates lost: share of weights with a nonzero gradient that did not change)
+  fp32 master fp32               log loss 0.3747 (0.0055), accuracy 0.8249; updates lost 0.005; gradients flushed to 0 0.00000
+  fp16 pure                      log loss 0.4096 (0.0127), accuracy 0.8043; updates lost 0.912; gradients flushed to 0 0.00011
+  fp16 master fp32               log loss 0.3747 (0.0055), accuracy 0.8249; updates lost 0.005; gradients flushed to 0 0.00013
+  fp16 master fp32 + loss scaling log loss 0.3747 (0.0055), accuracy 0.8249; updates lost 0.005; gradients flushed to 0 0.00004
+  bf16 pure                      log loss 0.5680 (0.0111), accuracy 0.7487; updates lost 0.991; gradients flushed to 0 0.00019
+  bf16 master fp32               log loss 0.3747 (0.0055), accuracy 0.8249; updates lost 0.005; gradients flushed to 0 0.00027
+
+======================================================================
+4. LOSS SCALING: GRADIENTS THAT UNDERFLOW
+======================================================================
+one gradient over all 24,130 fitting rows of section 2's trained network: the loss gradient per row is (p - y) / 24,130; median |value| 3.7e-06; below fp16's smallest normal (6.1e-05): 1.000; below half its smallest number: 0.059
+scale 2^0 : loss gradients rounded to 0 0.059; gradient error 2.67e-02
+scale 2^4 : loss gradients rounded to 0 0.001; gradient error 1.13e-02
+scale 2^8 : loss gradients rounded to 0 0.000; gradient error 1.13e-02
+scale 2^12: loss gradients rounded to 0 0.000; gradient error 1.13e-02
+scale 2^16: loss gradients rounded to 0 0.000; gradient error 1.13e-02
+scale 2^20: loss gradients rounded to 0 0.000; gradient error 1.13e-02
+scale 2^24: loss gradients rounded to 0 0.000; gradient error 1.13e-02
+scale 2^28: loss gradients rounded to 0 0.000; overflow: inf in the gradient (the step would be skipped)
+bf16, no scale: loss gradients rounded to 0 0.000; gradient error 3.46e-02
+dynamic scale, fp16 with master weights, batch 4,096, lr 1.0: started at 2^24, steps 60, skipped 6, final scale 2^20; validation log loss 0.3342
+
+======================================================================
+5. SPEED ON THIS CPU
+======================================================================
+numpy matmul  (8,192 x 87 @ 87 x 256): float32     3.00 ms, float16   341.40 ms (114.0x)
+numpy add     (50M elements + itself): float32    52.33 ms, float16   226.88 ms (4.3x)
+torch 2.15.0+cpu float32 : 2,048 x 2,048 matmul   47.32 ms; add of 50M elements (200 MB)  10.59 ms
+torch 2.15.0+cpu bfloat16: 2,048 x 2,048 matmul   42.70 ms; add of 50M elements (100 MB)   6.51 ms
+torch 2.15.0+cpu float16 : 2,048 x 2,048 matmul   46.50 ms; add of 50M elements (100 MB)   7.08 ms
+
+total time 99 s

@@ -1,0 +1,8 @@
+to_bf16 of 1 + 2^-8, 1 + 3 x 2^-8, 1 + 2^-8 + 2^-20: [1.0, 1.015625, 1.0078125] (by hand: ties go to the even neighbour, 1.0 and 1.015625; just above a tie rounds up, 1.0078125)
+fp16: spacing above 1 0.0009765625, largest 65504.0, smallest normal 6.10352e-05, smallest 5.96046e-08
+bf16: spacing above 1 0.0078125, largest 3.3895313892515355e+38, smallest normal 1.17549e-38, smallest 9.18355e-41
+  (by hand fp16: 2^-10 = 0.0009765625, 65504, 2^-14 = 6.10352e-05, 2^-24 = 5.96046e-08; bf16: 2^-7 = 0.0078125, about 3.39e+38, 2^-126 = 1.17549e-38, 2^-133 = 9.18355e-41)
+fp16 of 65,519 and 65,520: [65504.0, inf] (by hand 65504, then a tie between 65504 and 65536 goes to the even 65536, which is too large: inf)
+loss scaler from 8: overflow -> None (skipped 1, scale 4); next step's gradients [[2.0], [1.0]] (by hand 8 / 4 = 2 and 4 / 4 = 1); after 2 good steps scale 8.0 (by hand 8)
+w = 1 minus 0.0001: stored in fp16 [1.0], in bf16 [1.0], in a float32 master [0.9998999834060669] (by hand: fp16's spacing just below 1 is 2^-11 = 0.000488, so a step of 0.0001 rounds back to 1)
+forward_lp in fp32 equals Day 126's forward: True; in fp16 the outputs move by 2.1e-03 (about fp16's spacing times their size, 3.84)

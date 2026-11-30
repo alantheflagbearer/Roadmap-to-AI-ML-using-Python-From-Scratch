@@ -49,3 +49,19 @@ Exercise: [`day184_exercise.py`](day184_exercise.py) holds `shard_sizes`, `flatt
 
 ![One data-parallel step: shards, replicas, ring all-reduce, the same step everywhere](data_parallel_diagram.png)
 ![Bytes per all-reduce, real speedup, large-batch learning rates, and local SGD](data_parallel_results.png)
+
+## Day 185 — Mixed precision: float16 and bfloat16, emulated on a CPU
+[`day185_mixed_precision.py`](day185_mixed_precision.py) emulates 16-bit arithmetic by rounding every result to float16 or bfloat16 (bfloat16 by rounding the bit pattern, ties to even), then trains Day 126's network on Adult with and without the three pieces of mixed precision training: float32 master weights, loss scaling and a dynamic loss scaler. A last section times real 16-bit arithmetic on this CPU.
+
+- **Three formats:** float16 keeps more digits (spacing above 1 of 0.000977) but tops out at 6.55e+04; bfloat16 keeps float32's range with fewer digits (0.00781). Adding 0.1 thirty thousand times stalled at 256.0000 in float16 and 32.0000 in bfloat16, against 3,000.5764 in float32.
+- **Inference is easy:** a trained network run in 16 bits changed 0 of 6,032 validation decisions; the log loss moved from 0.32799 to 0.32800 in bfloat16. Storage halves: 10.50 MB of data becomes 5.25 MB.
+- **Training needs master weights:** at learning rate 0.1 every variant reached about the same log loss (pure bfloat16 0.3329, the rest 0.330). At 0.003 the steps are smaller than a 16-bit weight's spacing: pure float16 lost 0.912 of its updates (log loss 0.4096) and pure bfloat16 0.991 (0.5680), while float32 master weights matched float32 exactly (0.3747).
+- **Loss scaling:** on one full-batch gradient, 0.059 of the loss gradients underflowed to 0 in float16 and the gradient error was 2.67e-02; a scale of 2^4 brought it to 1.13e-02, and 2^28 overflowed. bfloat16 needs no scale but its error was 3.46e-02. A dynamic scaler started at 2^24 skipped 6 steps and settled at 2^20.
+- **Speed:** numpy has no fast float16 path here: a float16 matmul was 114.0x slower than float32. In PyTorch on this CPU a 2,048 x 2,048 matmul took 47.32 ms in float32 and 42.70 ms in bfloat16; adding 50M elements took 10.59 ms against 6.51 ms, where halving the bytes moved matters most.
+
+Study guide: [`day185_mixed_precision_complete_guide.pdf`](day185_mixed_precision_complete_guide.pdf) · Syntax walkthrough: [`day185_syntax_line_by_line.pdf`](day185_syntax_line_by_line.pdf) · [Run output](day185_run_output.txt)
+
+Exercise: [`day185_exercise.py`](day185_exercise.py) holds `to_bf16`, `round_to`, `from_bits`, `format_info`, `forward_lp`, `backward_lp`, `LossScaler` and `train_lp`. Its hand checks: bfloat16's ties to even ([1.0, 1.015625, 1.0078125]), the limits of both formats from their bits, float16's overflow at 65,520, a loss scaler that skips an overflowing step, and a step of 0.0001 that a 16-bit weight of 1 loses and a float32 master keeps. [Exercise output](day185_exercise_run_output.txt)
+
+![One mixed-precision step: 16-bit compute, float32 master weights, loss scaling](mixed_precision_diagram.png)
+![Training in 16 bits, loss scales, a dynamic scaler, and real speed on this CPU](mixed_precision_results.png)
