@@ -1,0 +1,77 @@
+
+======================================================================
+1. WHAT IS IN THE RAW FILES, AND A SILENT LABEL BUG
+======================================================================
+adult.data: 3,974,305 bytes, 32,562 lines, 32,561 with 15 fields; first line '39, State-gov, 77516, Ba'
+  label spellings {'<=50K': 24720, '>50K': 7841}; rows with a '?' 2,399; repeated rows 24
+  '?' by column: {'native-country': 583, 'workclass': 1836, 'occupation': 1843}
+adult.test: 2,003,153 bytes, 16,283 lines, 16,281 with 15 fields; first line '|1x3 Cross validator'
+  label spellings {'<=50K.': 12435, '>50K.': 3846}; rows with a '?' 1,221; repeated rows 5
+  '?' by column: {'workclass': 963, 'occupation': 966, 'native-country': 274}
+test rows 15,060; share above $50K: true labels 0.2457, naive labels 0.0000
+accuracy against the true labels 0.8421; against the naive labels 0.8000 (= 1 - the share predicted above $50K, 0.8000)
+
+======================================================================
+2. THE CONTRACT AND THE QUARANTINE
+======================================================================
+adult.data: accepted 30,162, quarantined 2,400 (7.37%)
+   1,836  missing: workclass
+     556  missing: native-country
+       7  missing: occupation
+       1  blank line
+adult.test: accepted 15,060, quarantined 1,223 (7.51%)
+     963  missing: workclass
+     255  missing: native-country
+       3  missing: occupation
+       1  1 fields, not 15
+       1  blank line
+  check_row(... '40, United-States, >50K') -> accepted
+  check_row(... '8.0, United-States, >50K') -> not a whole number: hours-per-week
+  check_row(... '400, United-States, >50K') -> out of range: hours-per-week
+  check_row(... '40, United-States, >50k') -> unknown label
+
+======================================================================
+3. LOADING TWICE: THE LEDGER KEEPS THE TABLE THE SAME
+======================================================================
+run 1 adult.data: loaded , accepted 30,162, quarantined 2,400, 0.16 s
+run 1 adult.test: loaded , accepted 15,060, quarantined 1,223, 0.09 s
+  after run 1: rows 45,222, quarantined 3,623, table fingerprint 9dfe730816dda32c
+run 2 adult.data: skipped already loaded, accepted 0, quarantined 0, 0.00 s
+run 2 adult.test: skipped already loaded, accepted 0, quarantined 0, 0.00 s
+  after run 2: rows 45,222, quarantined 3,623, table fingerprint 9dfe730816dda32c
+adult.data: the pipeline's 30,162 rows equal Day 161's 30,162 rows, column by column: True
+adult.test: the pipeline's 15,060 rows equal Day 161's 15,060 rows, column by column: True
+ledger line deleted, file run again: refused by the table's key (UNIQUE constraint failed: adult.source, adult.line); rows still 45,222
+rows that repeat an earlier row exactly: 47 (within adult.data 23, within adult.test 5, the rest across the two files) -- a key made from a row's content would have merged them
+
+======================================================================
+4. FILES ARRIVING ONE BY ONE
+======================================================================
+drop_01                            loaded    accepted  3735, quarantined   336; table  3,735  
+drop_02                            loaded    accepted  3773, quarantined   298; table  7,508  
+drop_02 sent again, new name       skipped   accepted     0, quarantined     0; table  7,508  already loaded
+drop_03, process killed (exit 3)   crashed   accepted     -, quarantined     -; table  7,508  
+  after the crash: undo journal left on disk True; ledger lines 2; drop_03 rows in the table 0
+drop_03 run again                  loaded    accepted  3785, quarantined   285; table 11,293  
+drop_04, hours sent per day        rejected  accepted  3782, quarantined   288; table 11,293  hours-per-week PSI 9.015
+drop_05, fnlwgt column missing     rejected  accepted     0, quarantined  4070; table 11,293  100.0% of rows quarantined
+  drop_05 reasons: {'14 fields, not 15': 4070}
+drop_06                            loaded    accepted  3781, quarantined   289; table 15,074  
+drop_07                            loaded    accepted  3767, quarantined   303; table 18,841  
+drop_08                            loaded    accepted  3755, quarantined   315; table 22,596  
+drop_04 sent again, fixed          loaded    accepted  3784, quarantined   286; table 26,380  
+drop_05 sent again, fixed          loaded    accepted  3782, quarantined   288; table 30,162  
+largest PSI of any column in a loaded file: 0.0085 (limit 0.1); drop_04 as sent: hours-per-week PSI 9.015
+drop_06 with every age +1: age PSI 0.0047 -> passes the check
+  mean age: drop_01 38.76; drop_06 38.46 (z -1.01); drop_06 +1 39.46 (z 2.27)
+after the fixes: rows 30,162 against 30,162 from one load of adult.data; table fingerprints 2358d286f049a5ba and 2358d286f049a5ba: equal True
+
+======================================================================
+5. CHUNKS AGAINST THE WHOLE FILE: PEAK MEMORY AND TIME
+======================================================================
+chunk 100       peak Python memory    2.1 MB   time 0.34 s   (medians of 3)
+chunk 2,000     peak Python memory    2.2 MB   time 0.41 s   (medians of 3)
+chunk 50,000    peak Python memory   28.0 MB   time 0.36 s   (medians of 3)
+Day 161 loader  peak Python memory   53.9 MB   time 0.23 s   (medians of 3)
+
+total time 26 s

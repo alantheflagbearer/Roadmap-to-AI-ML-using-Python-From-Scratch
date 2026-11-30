@@ -1,0 +1,7 @@
+check_row(... '40, United-States, >50K.'): accepted (by hand accepted)
+check_row(... '40, ?, <=50K'): missing: native-country (by hand missing: native-country)
+check_row(... '-1, United-States, >50K'): not a whole number: hours-per-week (by hand not a whole number: hours-per-week)
+check_row(... '40, United-States'): 14 fields, not 15 (by hand 14 fields, not 15)
+max_bad 0.25: first run loaded (8 accepted, 2 quarantined), second run skipped; table rows 8 (by hand loaded 8 and 2, skipped, 8)
+max_bad 0.10: rejected, 20.0% of rows quarantined (by hand 2 of 10 = 20.0%, over 10%: rejected)
+PSI: identical 0.0000 (by hand 0); all in one bin 8.2831 (by hand 0.9 ln(1/0.1) + 9 (0.0001 - 0.1) ln(0.0001/0.1) = 2.0723 + 6.2108 = 8.2831)
