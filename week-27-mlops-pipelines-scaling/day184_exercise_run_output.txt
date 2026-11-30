@@ -1,0 +1,6 @@
+shard_sizes(10, 3) = [4, 3, 3] (by hand 4, 3, 3); shard_sizes(2, 4) = [1, 1, 0, 0] (1, 1, 0, 0)
+ring of 3: every worker holds [111.0, 222.0, 333.0, 444.0] (by hand 111, 222, 333, 444): True; bytes sent [20, 20, 24] (by hand 20, 20, 24: four chunks each, the chunks holding 1, 1 and 2 numbers)
+shards of 4 and 6 rows: 0.4 g1 + 0.6 g2 vs the whole batch, largest difference 1.5e-08; the plain mean (g1 + g2) / 2: 2.1e-02
+one step, 2 workers vs 1: largest weight difference 3.0e-08; replicas differ by 0.0
+local SGD every 2 steps: apart after step 1 (True), identical after step 2 (True); all-reduces 1
+rates for k = 4, base 0.1, step 0 of a 4-step warm-up and after it: same 0.025/0.100, sqrt 0.050/0.200, linear 0.100/0.400 (by hand same 0.025/0.100, sqrt 0.050/0.200, linear 0.100/0.400)

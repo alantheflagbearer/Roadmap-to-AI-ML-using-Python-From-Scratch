@@ -33,3 +33,19 @@ Exercise: [`day183_exercise.py`](day183_exercise.py) holds `FeatureStoreError`, 
 
 ![One feature definition feeding an offline store for training and an online store for serving](feature_store_diagram.png)
 ![Three joins, freshness, serving latency, and skew between the store and a hand recomputation](feature_store_results.png)
+
+## Day 184 — Distributed training basics: data parallelism, simulated and real
+[`day184_data_parallel.py`](day184_data_parallel.py) trains Day 126's network on Adult with K workers, each holding a full copy of the network and taking its own shard of every batch; a ring all-reduce adds their gradients so every copy takes the same step. The workers are simulated in one process first, so every message can be counted, and then run as real processes on this machine.
+
+- **Same answer:** the all-reduced gradient matched one worker's gradient on the whole batch to 3.0e-08. With uneven shards the gradients must be weighted by rows: a plain mean of the workers' means was off by 3.2e-03 against 1.4e-07. After 3 epochs one worker and four scored the same log loss (0.336005), and the four replicas stayed bit-identical.
+- **Ring against parameter server:** with 64 workers each ring worker sent 60,992 bytes per all-reduce, under twice the 30,980-byte vector; a parameter server's link would carry 3,965,440. The ring pays in rounds: 126 messages one after another, against 2.
+- **Real processes:** a step of 8,192 rows on a wider network got 1.87x faster with 2 workers, 3.78x with 8 and only 3.82x with 12. The non-compute part grew from 0.98 ms to 3.89 ms, and the slowest of 12 workers took about twice its share.
+- **Large batches:** K workers make the batch K times larger. Keeping one worker's learning rate, the validation log loss rose to 0.5281 at 256 workers (no skill: 0.5611). The linear rule with warm-up held up to 32 workers (0.3288) and diverged in 1 of 3 runs at 256; the square-root rule degraded slowest (0.3505 at 256).
+- **Local SGD:** averaging weights every 64 steps instead of gradients every step cut the traffic from 51.51 MB to 0.81 MB at no loss (0.3286). Replicas trained apart from the same start averaged to 0.3287; from different starts, to 0.6110, worse than no model.
+
+Study guide: [`day184_data_parallel_complete_guide.pdf`](day184_data_parallel_complete_guide.pdf) · Syntax walkthrough: [`day184_syntax_line_by_line.pdf`](day184_syntax_line_by_line.pdf) · [Run output](day184_run_output.txt)
+
+Exercise: [`day184_exercise.py`](day184_exercise.py) holds `shard_sizes`, `flatten`, `unflatten`, `worker_grads`, `ring_allreduce`, `DataParallel`, `scaled_lr` and `train_dp`. Its hand checks: a ring of three workers (bytes sent [20, 20, 24]), uneven shards of 4 and 6 rows weighted (1.5e-08) and not (2.1e-02), one 2-worker step against one whole-batch step, local SGD's averaging, and the three learning-rate rules. [Exercise output](day184_exercise_run_output.txt)
+
+![One data-parallel step: shards, replicas, ring all-reduce, the same step everywhere](data_parallel_diagram.png)
+![Bytes per all-reduce, real speedup, large-batch learning rates, and local SGD](data_parallel_results.png)

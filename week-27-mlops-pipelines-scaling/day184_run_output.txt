@@ -1,0 +1,70 @@
+Adult: 24,130 fitting rows, 6,032 validation rows, 87 columns; network [87, 64, 32, 1]: 7,745 weights; predicting the base rate: log loss 0.5611
+
+======================================================================
+1. ONE STEP, K WORKERS
+======================================================================
+K= 2: all-reduced gradient vs one worker on all 256 rows: largest difference 1.5e-08 (largest gradient 0.218); all 2 workers hold the same vector: True
+K= 4: all-reduced gradient vs one worker on all 256 rows: largest difference 3.0e-08 (largest gradient 0.218); all 4 workers hold the same vector: True
+K= 8: all-reduced gradient vs one worker on all 256 rows: largest difference 3.0e-08 (largest gradient 0.218); all 8 workers hold the same vector: True
+K=16: all-reduced gradient vs one worker on all 256 rows: largest difference 3.0e-08 (largest gradient 0.218); all 16 workers hold the same vector: True
+250 rows over 8 workers (shards [32, 32, 31, 31, 31, 31, 31, 31]): weighted by rows, error 1.4e-07; a plain mean of the 8 means, error 3.2e-03
+3 epochs, global batch 128: 1 worker log loss 0.336005, 4 workers 0.336005; largest weight difference 1.5e-05; replicas differ by 0.0 after 567 steps; worker 0 sent 26.3 MB
+
+======================================================================
+2. ALL-REDUCE: A RING AGAINST A PARAMETER SERVER
+======================================================================
+one gradient vector: 7,745 float32 values = 30,980 bytes
+K= 2: ring error 2.4e-07 (server 2.4e-07); identical on every worker True; bytes per worker: ring 30,980 (2(K-1)/K x 30,980 = 30,980), server's link 123,920; rounds: ring 2, server 2
+K= 3: ring error 4.8e-07 (server 4.8e-07); identical on every worker True; bytes per worker: ring 41,308 (2(K-1)/K x 30,980 = 41,307), server's link 185,880; rounds: ring 4, server 2
+K= 4: ring error 5.4e-07 (server 5.1e-07); identical on every worker True; bytes per worker: ring 46,472 (2(K-1)/K x 30,980 = 46,470), server's link 247,840; rounds: ring 6, server 2
+K= 8: ring error 1.1e-06 (server 1.1e-06); identical on every worker True; bytes per worker: ring 54,216 (2(K-1)/K x 30,980 = 54,215), server's link 495,680; rounds: ring 14, server 2
+K=16: ring error 2.2e-06 (server 2.1e-06); identical on every worker True; bytes per worker: ring 58,088 (2(K-1)/K x 30,980 = 58,088), server's link 991,360; rounds: ring 30, server 2
+K=64: ring error 8.6e-06 (server 9.6e-06); identical on every worker True; bytes per worker: ring 60,992 (2(K-1)/K x 30,980 = 60,992), server's link 3,965,440; rounds: ring 126, server 2
+section 3's wider network [87, 256, 128, 1]: 55,553 weights = 0.22 MB per vector
+
+======================================================================
+3. REAL PROCESSES: 1 TO 12 WORKERS ON THIS MACHINE
+======================================================================
+20 steps with 4 worker processes against the simulation: largest weight difference 3.0e-08
+network [87, 256, 128, 1], global batch 8,192 rows, 30 steps per run (first 5 not timed), each worker count run 3 times, interleaved; median of the 3 runs' medians
+K= 1: step  43.81 ms = slowest worker  42.84 ms + the rest  0.98 ms; fastest worker  42.84 ms; speedup 1.00x (ideal 1x)
+K= 2: step  23.40 ms = slowest worker  22.15 ms + the rest  1.25 ms; fastest worker  21.40 ms; speedup 1.87x (ideal 2x)
+K= 4: step  14.09 ms = slowest worker  11.81 ms + the rest  2.28 ms; fastest worker  11.19 ms; speedup 3.11x (ideal 4x)
+K= 8: step  11.60 ms = slowest worker   8.06 ms + the rest  3.55 ms; fastest worker   6.37 ms; speedup 3.78x (ideal 8x)
+K=12: step  11.46 ms = slowest worker   7.57 ms + the rest  3.89 ms; fastest worker   4.74 ms; speedup 3.82x (ideal 12x)
+
+======================================================================
+4. LARGE BATCHES: THE LEARNING RATE AS WORKERS ARE ADDED
+======================================================================
+one worker, batch 32, 10 epochs, seed 0, five learning rates:
+  lr 0.01 : validation log loss 0.3302
+  lr 0.03 : validation log loss 0.3276
+  lr 0.1  : validation log loss 0.3229
+  lr 0.3  : validation log loss 0.3213
+  lr 1.0  : validation log loss 0.3261
+
+base rate 0.03 at batch 32; K workers each take 32 rows: global batch 32K; 10 epochs; validation log loss, mean (spread) over seeds (0, 1, 2)
+K=  1 (batch    32, 7,550 steps):  same 0.3322 (0.0035)  sqrt+w 0.3327 (0.0038)  K+w 0.3329 (0.0040)  K 0.3322 (0.0035)   peak rates 0.03 / 0.03
+K=  2 (batch    64, 3,780 steps):  same 0.3348 (0.0042)  sqrt+w 0.3411 (0.0091)  K+w 0.3440 (0.0113)  K 0.3430 (0.0112)   peak rates 0.04 / 0.06
+K=  4 (batch   128, 1,890 steps):  same 0.3323 (0.0008)  sqrt+w 0.3300 (0.0010)  K+w 0.3306 (0.0028)  K 0.3304 (0.0024)   peak rates 0.06 / 0.12
+K=  8 (batch   256,   950 steps):  same 0.3392 (0.0003)  sqrt+w 0.3316 (0.0012)  K+w 0.3349 (0.0070)  K 0.3349 (0.0069)   peak rates 0.08 / 0.24
+K= 16 (batch   512,   480 steps):  same 0.3499 (0.0016)  sqrt+w 0.3341 (0.0016)  K+w 0.3473 (0.0201)  K 0.3478 (0.0214)   peak rates 0.12 / 0.48
+K= 32 (batch 1,024,   240 steps):  same 0.3655 (0.0042)  sqrt+w 0.3353 (0.0007)  K+w 0.3288 (0.0007)  K 0.3284 (0.0006)   peak rates 0.17 / 0.96
+K= 64 (batch 2,048,   120 steps):  same 0.4039 (0.0095)  sqrt+w 0.3396 (0.0003)  K+w 0.3400 (0.0091)  K 0.3485 (0.0184)   peak rates 0.24 / 1.92
+K=128 (batch 4,096,    60 steps):  same 0.4672 (0.0131)  sqrt+w 0.3445 (0.0007)  K+w 0.3574 (0.0054)  K 0.4142 (0.0354)   peak rates 0.34 / 3.84
+K=256 (batch 8,192,    30 steps):  same 0.5281 (0.0111)  sqrt+w 0.3505 (0.0017)  K+w diverged 1/3  K diverged 1/3   peak rates 0.48 / 7.68
+
+======================================================================
+5. SYNCING LESS OFTEN: LOCAL SGD
+======================================================================
+K=8 workers, each stepping on its own 32 rows at lr 0.3; 10 epochs; mean over seeds (0, 1, 2)
+gradients every step      : validation log loss 0.3353 (0.0082); all-reduces 950; worker 0 sent 51.51 MB
+weights every 4 steps     : validation log loss 0.3298 (0.0017); all-reduces 238; worker 0 sent 12.90 MB
+weights every 16 steps    : validation log loss 0.3289 (0.0013); all-reduces 60; worker 0 sent 3.25 MB
+weights every 64 steps    : validation log loss 0.3286 (0.0006); all-reduces 15; worker 0 sent 0.81 MB
+weights every 256 steps   : validation log loss 0.3287 (0.0004); all-reduces 4; worker 0 sent 0.22 MB
+weights once, at the end  : validation log loss 0.3294 (0.0007); all-reduces 1; worker 0 sent 0.05 MB
+same start: each replica alone 0.3468, their average 0.3287; replicas' largest weight difference before averaging 0.31
+different starts: each replica alone 0.3465, their average 0.6110; replicas' largest weight difference before averaging 1.24
+
+total time 121 s
