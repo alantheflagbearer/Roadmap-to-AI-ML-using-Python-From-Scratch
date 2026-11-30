@@ -97,3 +97,18 @@ Exercise: [`day187_exercise.py`](day187_exercise.py) holds `drop_smallest`, `pru
 
 ![Gradual magnitude pruning: rank, mask, fine-tune, repeat; then store and run](pruning_diagram.png)
 ![One-shot pruning, recovery with retraining, structured against unstructured, and sparse timings](pruning_results.png)
+
+## Day 188 — Knowledge distillation, and the week's build: a small student taught by a large teacher, then compressed
+[`day188_distillation_build.py`](day188_distillation_build.py) trains small networks (the students) on a larger model's probabilities (the teacher's) instead of, or as well as, the true labels. It is also the week's build, with no exercise file: the data comes through Day 182's pipeline and Day 183's feature store, the teacher's networks are trained data-parallel (Day 184), and the chosen student is trained in bfloat16 (Day 185), pruned (Day 187) and run in int8 (Day 186). The test file is read once, at the end.
+
+- **The teacher:** five [87, 64, 32, 1] networks, each on 4 simulated workers, with their probabilities averaged. A first draft used Day 185's recipe untuned (log loss 0.3268) and a student trained on the labels alone beat it. Tuned on validation, the teacher reached 0.3160 while one network stayed near 0.3263; the spread between the networks rose with the gain (0.0206 to 0.0388).
+- **Distillation by size:** with each method's learning rate tuned, the [87, 8, 4, 1] student went from 0.3343 on the labels to 0.3266 distilled, and [87, 16, 8, 1] from 0.3252 to 0.3201. The gradient matched finite differences (8.1e-11), and at T=1 it equals plain log loss against a blended label (1.9e-08), so earlier days' trainers can train a student unchanged.
+- **The temperature:** T=4 made the soft gradient 2.87x larger, so at one shared learning rate it was mostly a larger step. At lr 0.1, T=4 looked best for [87, 8, 4, 1] (0.3359); at tuned rates T=1 reached 0.3266.
+- **Few labels:** with 500 labelled rows, a student trained on them scored 0.3754; trained on the teacher's probabilities for all 24,130 rows, 0.3646, level with the teacher (0.3640). The teacher's answers rounded to 0 or 1 gave log loss 1.2406: the probabilities mattered, not just the extra rows.
+- **The build:** bfloat16 training matched float32 over 3 seeds (0.3229 against 0.3222). Pruning 70% scored 0.3235 against 0.3216 for the unpruned student given the same extra epochs, and int8 kept 0.3235. The student took 849 bytes against the teacher's 154,900, and the float32 student ran 28.1x faster than the teacher on 256 rows; the int8 path was slower in numpy (0.246 against 0.024 ms).
+- **The test file, once:** teacher 0.3186; student from the labels 0.3265; distilled 0.3240; final pruned int8 student 0.3252, against 0.3225 for the unpruned control.
+
+Study guide: [`day188_distillation_build_complete_guide.pdf`](day188_distillation_build_complete_guide.pdf) · Syntax walkthrough: [`day188_syntax_line_by_line.pdf`](day188_syntax_line_by_line.pdf) · [Run output](day188_run_output.txt)
+
+![The week's build: pipeline, feature store, data-parallel teacher, distilled student, bfloat16, pruning, int8, the test file once](distillation_diagram.png)
+![The teacher's settings, students of three sizes, temperature against learning rate, few labels, the build's sizes, and the test file](distillation_results.png)

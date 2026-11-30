@@ -1,0 +1,107 @@
+
+======================================================================
+1. THE DATA: DAY 182'S PIPELINE, DAY 183'S FEATURE STORE
+======================================================================
+adult.data: loaded, 30,162 rows accepted, 2,400 quarantined (missing: native-country: 556, missing: workclass: 1,836, missing: occupation: 7, blank line: 1)
+adult.test: loaded, 15,060 rows accepted, 1,223 quarantined (1 fields, not 15: 1, missing: workclass: 963, missing: native-country: 255, missing: occupation: 3, blank line: 1)
+adult_onehot:v1: 30,162 rows x 87 columns; equal to Day 161's columns computed directly: True
+adult_onehot_test:v1: 15,060 rows x 87 columns; equal to Day 161's columns computed directly: True
+24,130 fitting rows, 6,032 validation rows; the 15,060 test rows are not used until section 7
+
+======================================================================
+2. THE TEACHER: FIVE NETWORKS TRAINED DATA-PARALLEL (DAY 184)
+======================================================================
+each network [87, 64, 32, 1] (7,648 weights): 4 simulated workers x 32 rows = batches of 128, SGD; gradients summed by Day 184's ring all-reduce; the teacher = the mean of the 5 networks' probabilities
+  lr 0.1, 10 epochs: teacher log loss 0.3268; one network 0.3297; spread between the networks (mean std of their probabilities) 0.0206
+  lr 0.1, 20 epochs: teacher log loss 0.3229; one network 0.3280; spread between the networks (mean std of their probabilities) 0.0291
+  lr 0.3, 10 epochs: teacher log loss 0.3243; one network 0.3287; spread between the networks (mean std of their probabilities) 0.0250
+  lr 0.3, 20 epochs: teacher log loss 0.3191; one network 0.3259; spread between the networks (mean std of their probabilities) 0.0324
+  lr 1.0, 10 epochs: teacher log loss 0.3206; one network 0.3274; spread between the networks (mean std of their probabilities) 0.0304
+  lr 1.0, 20 epochs: teacher log loss 0.3160; one network 0.3263; spread between the networks (mean std of their probabilities) 0.0388
+chosen: lr 1.0, 20 epochs: log loss 0.3160, AUC 0.9112, accuracy 0.8506; 38,240 weights; replicas differ by 0.0 after training; all 30 networks in 37 s
+
+======================================================================
+3. DISTILLATION: STUDENTS OF THREE SIZES, LEARNING RATE TUNED FOR EACH
+======================================================================
+gradient check, T=1, a=0.5: largest difference from finite differences 8.1e-11
+gradient check, T=4, a=0.7: largest difference from finite differences 1.3e-09
+at T=1 the distillation gradient equals plain log loss against the blended label a p_teacher + (1 - a) y: largest difference 1.9e-08
+validation log loss, mean of 3 seeds, 10 epochs; every method at each learning rate; a = the teacher's weight in the loss (a = 1: the labels are not used)
+student [87, 4, 1] (352 weights):
+  labels      lr 0.03: 0.3455  lr 0.1: 0.3360  lr 0.3: 0.3335  lr 1.0: 0.3346   best 0.3335 (lr 0.3)
+  T=1, a=0.5  lr 0.03: 0.3459  lr 0.1: 0.3364  lr 0.3: 0.3341  lr 1.0: 0.3312   best 0.3312 (lr 1.0)
+  T=1, a=1    lr 0.03: 0.3475  lr 0.1: 0.3378  lr 0.3: 0.3343  lr 1.0: 0.3338   best 0.3338 (lr 1.0)
+  T=4, a=0.5  lr 0.03: 0.3446  lr 0.1: 0.3395  lr 0.3: 0.3335  lr 1.0: 0.3349   best 0.3335 (lr 0.3)
+  T=4, a=1    lr 0.03: 0.3473  lr 0.1: 0.3429  lr 0.3: 0.3340  lr 1.0: 0.3370   best 0.3340 (lr 0.3)
+student [87, 8, 4, 1] (732 weights):
+  labels      lr 0.03: 0.3509  lr 0.1: 0.3368  lr 0.3: 0.3343  lr 1.0: 0.3343   best 0.3343 (lr 1.0)
+  T=1, a=0.5  lr 0.03: 0.3513  lr 0.1: 0.3363  lr 0.3: 0.3314  lr 1.0: 0.3335   best 0.3314 (lr 0.3)
+  T=1, a=1    lr 0.03: 0.3530  lr 0.1: 0.3372  lr 0.3: 0.3313  lr 1.0: 0.3266   best 0.3266 (lr 1.0)
+  T=4, a=0.5  lr 0.03: 0.3435  lr 0.1: 0.3365  lr 0.3: 0.3333  lr 1.0: 0.3590   best 0.3333 (lr 0.3)
+  T=4, a=1    lr 0.03: 0.3439  lr 0.1: 0.3359  lr 0.3: 0.3403  lr 1.0: 0.3661   best 0.3359 (lr 0.1)
+student [87, 16, 8, 1] (1,528 weights):
+  labels      lr 0.03: 0.3389  lr 0.1: 0.3304  lr 0.3: 0.3266  lr 1.0: 0.3252   best 0.3252 (lr 1.0)
+  T=1, a=0.5  lr 0.03: 0.3401  lr 0.1: 0.3298  lr 0.3: 0.3268  lr 1.0: 0.3245   best 0.3245 (lr 1.0)
+  T=1, a=1    lr 0.03: 0.3425  lr 0.1: 0.3309  lr 0.3: 0.3267  lr 1.0: 0.3222   best 0.3222 (lr 1.0)
+  T=4, a=0.5  lr 0.03: 0.3354  lr 0.1: 0.3281  lr 0.3: 0.3281  lr 1.0: 0.3201   best 0.3201 (lr 1.0)
+  T=4, a=1    lr 0.03: 0.3366  lr 0.1: 0.3299  lr 0.3: 0.3229  lr 1.0: 0.3410   best 0.3229 (lr 0.3)
+
+======================================================================
+4. THE TEMPERATURE, AND WHAT IT WAS CONFOUNDED WITH
+======================================================================
+T=1: teacher's probabilities on the fitting rows below 0.05 or above 0.95: 0.461; mean distance from 0.5: 0.361
+T=2: teacher's probabilities on the fitting rows below 0.05 or above 0.95: 0.167; mean distance from 0.5: 0.273
+T=4: teacher's probabilities on the fitting rows below 0.05 or above 0.95: 0.004; mean distance from 0.5: 0.175
+gradient size for that student [87, 8, 4, 1], a=1: mean |gradient| at T=1 0.0497, at T=4 0.1428 (2.87x): at the same learning rate, T=4 takes larger steps
+  labels   : at lr 0.1 0.3368; at its best rate (1.0) 0.3343
+  T=1, a=1 : at lr 0.1 0.3372; at its best rate (1.0) 0.3266
+  T=4, a=1 : at lr 0.1 0.3359; at its best rate (0.1) 0.3359
+
+======================================================================
+5. FEW LABELS: THE TEACHER LABELS ROWS THAT HAVE NONE
+======================================================================
+student [87, 16, 8, 1]; mean of 3 seeds; every setting chosen by validation log loss; the teacher is 5 networks trained data-parallel on the labelled rows only
+500 labelled rows: teacher (lr 0.3, 20 epochs) log loss 0.3640, AUC 0.8843, accuracy 0.8319
+  labels, the n rows                       log loss 0.3754, AUC 0.8772, accuracy 0.8274 (lr 0.1, 60 epochs); all settings: 0.1/20 0.4149, 0.1/60 0.3754, 0.3/20 0.3772, 0.3/60 0.4212
+  teacher + labels, the n rows (a=0.5)     log loss 0.3728, AUC 0.8774, accuracy 0.8271 (lr 0.1, 60 epochs); all settings: 0.1/20 0.4136, 0.1/60 0.3728, 0.3/20 0.3736, 0.3/60 0.3808
+  teacher's probabilities, all rows (a=1)  log loss 0.3646, AUC 0.8842, accuracy 0.8307 (lr 0.3, 10 epochs); all settings: 0.1/10 0.3663, 0.3/10 0.3646
+  teacher's 0/1 answers, all rows          log loss 1.2406, AUC 0.8758, accuracy 0.8302 (lr 0.1, 10 epochs); all settings: 0.1/10 1.2406, 0.3/10 1.6360
+2,000 labelled rows: teacher (lr 0.3, 20 epochs) log loss 0.3405, AUC 0.8977, accuracy 0.8432
+  labels, the n rows                       log loss 0.3444, AUC 0.8956, accuracy 0.8391 (lr 0.3, 20 epochs); all settings: 0.1/20 0.3551, 0.1/60 0.3465, 0.3/20 0.3444, 0.3/60 0.3773
+  teacher + labels, the n rows (a=0.5)     log loss 0.3424, AUC 0.8967, accuracy 0.8399 (lr 0.1, 60 epochs); all settings: 0.1/20 0.3558, 0.1/60 0.3424, 0.3/20 0.3430, 0.3/60 0.3461
+  teacher's probabilities, all rows (a=1)  log loss 0.3403, AUC 0.8979, accuracy 0.8413 (lr 0.3, 10 epochs); all settings: 0.1/10 0.3411, 0.3/10 0.3403
+  teacher's 0/1 answers, all rows          log loss 0.9436, AUC 0.8911, accuracy 0.8415 (lr 0.1, 10 epochs); all settings: 0.1/10 0.9436, 0.3/10 1.2341
+
+======================================================================
+6. THE BUILD: THE STUDENT IN BFLOAT16 (DAY 185), PRUNED (DAY 187), IN INT8 (DAY 186)
+======================================================================
+student [87, 16, 8, 1]: the best T=1 setting in section 3 was T=1, a=1, lr 1.0 (0.3222); at T=1 the teacher's part is a blended label, so Days 185-187's trainers take it unchanged
+seed 0: float32 training 0.3230; bfloat16 training with float32 master weights 0.3247 (run in bfloat16: 0.3247, decisions changed 5)
+mean of 3 seeds: float32 0.3222, bfloat16 0.3229; the seed-0 bfloat16 student goes on
+pruning the bfloat16-trained student; reference: unpruned, 4 more epochs on the blended labels at lr 0.1: 0.3216
+  50% pruned gradually: 0.3234 (sparsity 0.500)
+  70% pruned gradually: 0.3235 (sparsity 0.700)
+  80% pruned gradually: 0.3248 (sparsity 0.800)
+  90% pruned gradually: 0.3320 (sparsity 0.900)
+kept 70%: the largest sparsity within 0.002 of the reference
+int8 weights (one scale per column), uint8 activations, int32 sums: log loss 0.3235; decisions changed against the float pruned student 8; weights still 0: 0.700
+bytes to store the weights and biases, and validation log loss:
+  teacher, 5 networks, float32                154,900 bytes (100.0% of the teacher)  log loss 0.3160
+  student, float32                              6,212 bytes (  4.0% of the teacher)  log loss 0.3230
+  student, bfloat16-trained, 2-byte values      3,156 bytes (  2.0% of the teacher)  log loss 0.3247
+  pruned 70%, bitmask, float32                  2,123 bytes (  1.4% of the teacher)  log loss 0.3235
+  pruned 70%, bitmask, int8                       849 bytes (  0.5% of the teacher)  log loss 0.3235
+256 rows, median ms: teacher (5 networks) 0.678; student, float32 0.024; pruned student, int8 path 0.246; student 28.1x faster than the teacher
+1 row, median ms: teacher (5 networks) 0.045; student, float32 0.006; pruned student, int8 path 0.037; student 8.0x faster than the teacher
+
+======================================================================
+7. THE TEST FILE, ONCE
+======================================================================
+15,060 rows; every choice was made on the validation rows
+  teacher (5 networks)                     log loss 0.3186, AUC 0.9079, accuracy 0.8515
+  student from the labels (lr 1.0)         log loss 0.3265, AUC 0.9046, accuracy 0.8488
+  student distilled, float32               log loss 0.3240, AUC 0.9058, accuracy 0.8476
+  control: bfloat16 student, 4 more epochs log loss 0.3225, AUC 0.9060, accuracy 0.8497
+  final: bfloat16-trained, pruned, int8    log loss 0.3252, AUC 0.9039, accuracy 0.8486
+
+total time 95 s
