@@ -1,0 +1,60 @@
+
+======================================================================
+1. ONE-SHOT PRUNING, NO RETRAINING
+======================================================================
+trained networks: validation log loss 0.3305 (mean of 3); 7,648 weights; predicting the base rate 0.249 for everyone scores 0.5611
+validation log loss after pruning (mean of 3 networks); global = one ranking of all weights by size, layer = each layer ranked alone, random = random weights
+  50% of weights set to 0: global 0.3415, layer 0.3415, random 0.5121
+  70% of weights set to 0: global 0.3784, layer 0.4054, random 0.5932
+  80% of weights set to 0: global 0.3952, layer 0.4344, random 0.6475
+  90% of weights set to 0: global 0.4578, layer 0.4940, random 0.6539
+  95% of weights set to 0: global 0.4909, layer 0.5540, random 0.6525
+  98% of weights set to 0: global 0.5627, layer 0.6030, random 0.6521
+global pruning at 90%, share kept in each layer of network 1: layer 1 (5,568 weights) 0.082, layer 2 (2,048 weights) 0.142, layer 3 (32 weights) 0.500
+
+======================================================================
+2. FINE-TUNING AFTER PRUNING, AND PRUNING GRADUALLY
+======================================================================
+each pruned network gets 4 epochs: one-shot pruning then 4 epochs of fine-tuning, or 4 steps of (prune more, 1 epoch); both learning rates tried are shown
+learning rate 0.01: unpruned, 4 more epochs: 0.3272
+  90%: one-shot + fine-tune 0.3696; gradual 0.3579 (sparsity reached 0.900)
+  95%: one-shot + fine-tune 0.4087; gradual 0.3883 (sparsity reached 0.950)
+  98%: one-shot + fine-tune 0.5242; gradual 0.4602 (sparsity reached 0.980)
+learning rate 0.05: unpruned, 4 more epochs: 0.3275
+  90%: one-shot + fine-tune 0.3416; gradual 0.3388 (sparsity reached 0.900)
+  95%: one-shot + fine-tune 0.3555; gradual 0.3450 (sparsity reached 0.950)
+  98%: one-shot + fine-tune 0.4894; gradual 0.3595 (sparsity reached 0.980)
+
+======================================================================
+3. THE MASK OR THE WEIGHTS: RETRAINING FROM THE START
+======================================================================
+each mask is trained from a fresh start (10 epochs, learning rate 0.1), pruned weights held at 0; mean of 3
+  90%: magnitude mask, the network's own start 0.3336; same mask, another start 0.3408; random mask with the same count per layer 0.3520; random mask, same share in every layer 0.4106
+  98%: magnitude mask, the network's own start 0.4546; same mask, another start 0.4877; random mask with the same count per layer 0.5445; random mask, same share in every layer 0.5611
+
+======================================================================
+4. STRUCTURED PRUNING: REMOVING HIDDEN UNITS
+======================================================================
+fine-tuning: 4 epochs at learning rate 0.05; small networks from scratch: 10 epochs at 0.1; mean of 3
+  keep 0.500 of units -> [87, 32, 16, 1], 3,312 weights (43.3%): pruned 0.3585; fine-tuned 0.3277; unstructured with the same weight count, fine-tuned 0.3278; this size from scratch 0.3289
+  keep 0.250 of units -> [87, 16, 8, 1], 1,528 weights (20.0%): pruned 0.4662; fine-tuned 0.3327; unstructured with the same weight count, fine-tuned 0.3339; this size from scratch 0.3308
+  keep 0.125 of units -> [87, 8, 4, 1], 732 weights (9.6%): pruned 0.4671; fine-tuned 0.3405; unstructured with the same weight count, fine-tuned 0.3423; this size from scratch 0.3364
+
+======================================================================
+5. STORAGE AND SPEED
+======================================================================
+network 1 pruned gradually to 90% (validation log loss 0.3371):
+  our CSR of layer 1 equals scipy's: values True, columns True, row starts True
+  int8 values: still 90% zeros; validation log loss 0.3371
+  dense float32, unpruned           30,980 bytes (100% of the unpruned network)
+  dense float32                     30,980 bytes (100% of the unpruned network)
+  CSR float32                        7,252 bytes (23% of the unpruned network)
+  bitmask float32                    4,404 bytes (14% of the unpruned network)
+  bitmask int8                       2,497 bytes (8% of the unpruned network)
+  units kept 0.25, dense float32     6,212 bytes (20% of the unpruned network)
+one 1,024 x 1,024 layer, 256 rows; median ms (speedup over numpy dense):
+  50% zeros: numpy dense 2.74 (1.00x); scipy CSR 16.74 (0.16x); numpy, units removed 1.57 (1.75x); torch dense 2.02 (1.36x); torch CSR 2.61 (1.05x)
+  90% zeros: numpy dense 3.03 (1.00x); scipy CSR 4.20 (0.72x); numpy, units removed 0.68 (4.48x); torch dense 1.80 (1.69x); torch CSR 0.84 (3.63x)
+  99% zeros: numpy dense 2.60 (1.00x); scipy CSR 1.11 (2.34x); numpy, units removed 0.26 (9.81x); torch dense 1.93 (1.35x); torch CSR 0.40 (6.50x)
+
+total time 42 s

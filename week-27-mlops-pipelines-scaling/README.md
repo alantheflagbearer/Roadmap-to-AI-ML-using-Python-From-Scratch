@@ -81,3 +81,19 @@ Exercise: [`day186_exercise.py`](day186_exercise.py) holds `qparams`, `quantize`
 
 ![One layer in integers: quantized activations, int8 weights, int32 sums, rescaled](quantization_diagram.png)
 ![Error by bit width, accuracy after post-training and quantization-aware training, size, and int8 speed](quantization_results.png)
+
+## Day 187 — Pruning: setting weights to zero, how many, which ones, and what it buys
+[`day187_pruning.py`](day187_pruning.py) prunes Day 184's Adult network from scratch: weights set to zero by size, across all layers at once or layer by layer, against random choices; fine-tuning with the pruned weights held at zero; gradual pruning on a cubic schedule; a lottery-ticket style test of the mask against the weights; removing whole hidden units; and what the zeros save in storage and time.
+
+- **One-shot pruning:** half the weights were nearly free (log loss 0.3305 to 0.3415). At 90% without retraining, one global ranking of all weights scored 0.4578, ranking each layer alone 0.4940, and random weights 0.6539, worse than predicting the base rate (0.5611). Global pruning at 90% kept 0.082 of the first layer and 0.500 of the 32-weight output layer.
+- **Retraining:** with 4 epochs at learning rate 0.05, one-shot pruning then fine-tuning reached 0.3416 at 90% and gradual pruning 0.3388, against 0.3275 for the unpruned network given the same epochs. At 98% gradual pruning held 0.3595 where one cut gave 0.4894. At learning rate 0.01 the same 98% gradual run reached only 0.4602.
+- **The mask or the weights:** retrained from a fresh start at 90%, the magnitude mask scored 0.3336 from the network's own start and 0.3408 from another start; a random mask with the same count per layer 0.3520, a random mask with the same share in every layer 0.4106. A first draft had only the last; most of the random mask's deficit was where it pruned, not what.
+- **Structured pruning:** keeping a quarter of the hidden units (1,528 weights) scored 0.4662 before and 0.3327 after fine-tuning, against 0.3339 for unstructured pruning to the same count and 0.3308 for a network of that size trained from scratch. On this problem a small network trained directly was as good as a pruned large one.
+- **Storage and speed:** stored dense, the 90%-pruned network still took 30,980 bytes; as CSR 7,252 (23%), as a bitmask plus values 4,404 (14%), with int8 values 2,497 (8%) at the same log loss (0.3371). On one 1,024 × 1,024 layer, scipy's CSR product was slower than dense at 50% (0.16x) and 90% (0.72x) zeros and faster at 99% (2.34x); PyTorch's CSR was faster from 90% (3.63x); removing whole units was 4.48x faster at 90%.
+
+Study guide: [`day187_pruning_complete_guide.pdf`](day187_pruning_complete_guide.pdf) · Syntax walkthrough: [`day187_syntax_line_by_line.pdf`](day187_syntax_line_by_line.pdf) · [Run output](day187_run_output.txt)
+
+Exercise: [`day187_exercise.py`](day187_exercise.py) holds `drop_smallest`, `prune_masks`, `random_like`, `apply_masks`, `sparsity_of`, `train_masked`, `prune_gradual`, `prune_units`, `to_csr` and `storage_bytes`. Its hand checks: dropping the two smallest of five scores, global against per-layer masks on six weights, pruned weights staying at 0 through 3 epochs of training, choosing which hidden unit to remove, and a 3 × 3 matrix's CSR arrays (row starts [0, 1, 1, 3]) and bytes (dense 48, CSR 52, bitmask 26). [Exercise output](day187_exercise_run_output.txt)
+
+![Gradual magnitude pruning: rank, mask, fine-tune, repeat; then store and run](pruning_diagram.png)
+![One-shot pruning, recovery with retraining, structured against unstructured, and sparse timings](pruning_results.png)

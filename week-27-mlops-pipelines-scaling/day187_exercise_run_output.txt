@@ -1,0 +1,6 @@
+drop 40% of scores [3, 1, 2] and [0.5, 4]: keep [[True, False, True], [False, True]] (by hand 2 of 5 go: the two smallest, 0.5 and 1)
+50% global: [[[0, 1], [0, 0]], [[1], [1]]] (by hand the 3 smallest of all six, 0.1, 0.2 and 0.8, go; layer 2 keeps both); 50% per layer: [[[0, 1], [0, 1]], [[0], [1]]] (by hand 0.1 and 0.2 go in layer 1, 0.85 in layer 2)
+after 3 epochs of masked training: pruned weights not 0: 0 (by hand 0: their gradient is multiplied by 0); sparsity 0.600 (by hand round(0.6 x 15) = 9 of 15 = 0.600)
+prune_units keeps 1 of 2 hidden units: layer 1 [1.0, 0.0, 0.0], layer 2 [0.5] (by hand scores: unit 1 = 1.0 x 0.5 = 0.5, unit 2 = 0.141 x 2.0 = 0.283, so unit 1 stays)
+CSR of [[0, 2, 0], [0, 0, 0], [3, 0, 4]]: values [2.0, 3.0, 4.0], columns [1, 0, 2], row starts [0, 1, 1, 3] (by hand [2, 3, 4], [1, 0, 2], [0, 1, 1, 3])
+bytes: dense 48, CSR 52, bitmask 26 (by hand with 12 bytes of bias: 9 x 4 + 12 = 48; 3 x 8 + 4 x 4 + 12 = 52; 2 + 3 x 4 + 12 = 26)
