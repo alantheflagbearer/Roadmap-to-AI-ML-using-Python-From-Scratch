@@ -1,0 +1,8 @@
+IoU of [0, 0, 10, 10] with four boxes: [0.3333, 1.0, 0.0, 0.36] (by hand 50/150 = 0.3333, 1, 0, 36/100 = 0.36)
+NMS at 0.5 keeps [0, 2] (by hand box 1 overlaps box 0 by 90/110 = 0.82: dropped; box 2 is apart: kept)
+NMS within each class keeps [0, 1, 2] (by hand a 5 never removes a 3: all three, best first)
+soft-NMS (sigma 0.5): order [0, 2, 1], scores [0.9, 0.7, 0.2097] (by hand box 1: IoU 90/110 = 0.8182, 0.8 x exp(-0.8182^2 / 0.5) = 0.8 x 0.2621 = 0.2097)
+match at 0.5: [True, False, True] (by hand box 0 claims the first, box 1 finds it taken, box 2 claims the second)
+AP for hit, miss, hit with 2 true boxes: 0.8333 (by hand 0.5 x 1 + 0.5 x 2/3 = 0.8333)
+AP for miss, hit, hit with 2 true boxes: 0.6667 (by hand recall 0.5 at precision 1/2, then 1 at 2/3: the envelope gives 0.5 x 2/3 + 0.5 x 2/3 = 0.6667)
+mean AP over the digits present: 1.0000; digit 3: 1.0000, digit 5: 1.0000 (by hand digit 3: hit then a miss, AP 1; digit 5: one hit, AP 1)

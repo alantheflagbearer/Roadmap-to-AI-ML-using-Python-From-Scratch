@@ -1,0 +1,58 @@
+Day 189's crop classifier, retrained with the same seeds in 33 s: crop accuracy 0.928
+windows scoring above 0.05 in 500 validation scenes: 160 per scene (34 s); scenes 0-249 choose settings, 250-499 report
+
+==============================================================================
+1. IoU: how much two boxes agree
+==============================================================================
+[0, 0, 10, 10] against [5, 0, 15, 10], itself, [20, 20, 30, 30], [2, 2, 8, 8]: [0.3333, 1.0, 0.0, 0.36] (by hand 50/150 = 0.3333, 1, 0, 36/100 = 0.36)
+  a 8 x 8 box against itself moved 2 pixels right: IoU 0.600
+  a 16 x 16 box against itself moved 2 pixels right: IoU 0.778
+  a 32 x 32 box against itself moved 2 pixels right: IoU 0.882
+The same 2-pixel error costs a small box far more IoU than a large one: IoU is a relative measure.
+the best IoU any of the 1,109 square windows reaches with each validation digit (1,240 digits): median 0.705; share >= 0.5: 0.873; share >= 0.75: 0.378
+  height / width 0.0-1.3:   516 digits, median best IoU 0.800
+  height / width 1.3-2.0:   542 digits, median best IoU 0.658
+  height / width 2.0-more:   182 digits, median best IoU 0.407
+Square windows cannot fit tall, narrow digits such as 1s: this caps what IoU 0.75 can find.
+
+==============================================================================
+2. NMS: one box per digit
+==============================================================================
+no NMS: boxes above 0.5 per scene 108.9; correct boxes (IoU >= 0.5) per digit 6.64; mAP@0.5 0.147
+NMS within each class on scenes 0-249, mAP@0.5 by threshold: 0.1: 0.153, 0.2: 0.153, 0.3: 0.157, 0.4: 0.190, 0.5: 0.206, 0.6: 0.207, 0.7: 0.212, 0.8: 0.155, 0.9: 0.154
+NMS across classes   on scenes 0-249, mAP@0.5 by threshold: 0.1: 0.148, 0.2: 0.158, 0.3: 0.153, 0.4: 0.183, 0.5: 0.203, 0.6: 0.208, 0.7: 0.213, 0.8: 0.155, 0.9: 0.154
+best on scenes 0-249: across classes, threshold 0.7
+on scenes 250-499 with that choice: boxes above 0.5 per scene 45.3; correct boxes per digit 2.81; digits with exactly one 0.142; mAP@0.5 0.218
+for comparison, threshold 0.3 across classes: boxes above 0.5 per scene 5.7; correct boxes per digit 0.31; digits with exactly one 0.308; mAP@0.5 0.184
+per digit, among windows of its class overlapping it (IoU > 0.3): the most confident window's IoU, median 0.450; the best-placed window's IoU, median 0.692; the most confident is the best placed for 0.064 of digits
+
+==============================================================================
+3. Average precision: precision against recall
+==============================================================================
+hand case: scores 0.9 (hit), 0.8 (miss), 0.7 (hit), 2 true boxes: AP 0.8333 (by hand recall 0.5 at precision 1, then recall 1 at precision 2/3: 0.5 x 1 + 0.5 x 0.6667 = 0.8333)
+mAP@0.5 on scenes 250-499: 0.218; per digit 0:0.41 1:0.01 2:0.30 3:0.21 4:0.28 5:0.28 6:0.15 7:0.18 8:0.25 9:0.12
+mAP@0.75 on scenes 250-499: 0.007; per digit 0:0.01 1:0.00 2:0.02 3:0.01 4:0.00 5:0.01 6:0.00 7:0.00 8:0.01 9:0.00
+pooled over digits at IoU 0.5: highest recall reached 0.832
+pooled over digits at IoU 0.75: highest recall reached 0.209
+
+==============================================================================
+4. Soft-NMS: lower the scores of overlapping boxes instead of deleting them
+==============================================================================
+soft-NMS within each class on scenes 0-249, mAP@0.5 by sigma: 0.1: 0.174, 0.3: 0.189, 1: 0.200, 4: 0.212, 16: 0.223, 64: 0.236, 256: 0.243, 1024: 0.243, 10000: 0.239, 1e+06: 0.200
+no NMS on scenes 0-249: mAP@0.5 0.154; raw windows scoring >= 0.999: 0.157 of 79,921
+  sigma 10000: a box with IoU 0.9 keeps 0.9999190 of its score
+  sigma 1e+06: a box with IoU 0.9 keeps 0.9999992 of its score
+A cut too small to see still moves a duplicate below another digit's untouched score: AP depends only on the order.
+best sigma 1024 (0.243) against the best hard NMS (0.213) on scenes 0-249
+scenes 250-499, mAP@0.5: hard NMS 0.218, soft-NMS 0.265
+scenes 250-499, mAP@0.75: hard NMS 0.007, soft-NMS 0.008
+
+==============================================================================
+5. The cost of NMS
+==============================================================================
+  100 random boxes: NMS kept 78 in 1.9 ms (median of 5); the full 100 x 100 IoU matrix takes 0.2 ms and 0.0 MB
+ 1000 random boxes: NMS kept 291 in 7.5 ms (median of 5); the full 1000 x 1000 IoU matrix takes 17.2 ms and 4.0 MB
+ 3000 random boxes: NMS kept 444 in 16.2 ms (median of 5); the full 3000 x 3000 IoU matrix takes 130.6 ms and 36.0 MB
+Greedy NMS computes one row of IoU per kept box, so its cost grows with boxes x kept boxes; throwing away low scores first (here, below 0.05) keeps it small.
+
+total time 93 s
