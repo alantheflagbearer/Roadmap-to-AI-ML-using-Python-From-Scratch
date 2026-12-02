@@ -1,0 +1,6 @@
+sig(0) = 0.5000, sig(2) = 0.8808 (by hand 1 / (1 + e^-2) = 1 / 1.1353 = 0.8808)
+box [10, 20, 30, 50], digit 7 -> cell (4, 2), targets [0.5, 0.375, 0.0, 0.405, 7.0] (by hand cell (35 // 8, 20 // 8) = (4, 2); tx 0.5, ty 0.375, tw ln 1 = 0, th ln 1.5 = 0.405, digit 7)
+two boxes centred in the same cell: lost 1, the cell keeps digit 2 (by hand both centres fall in cell (2, 2); the 16 x 16 box beats the 8 x 8 one)
+decoded: [10.0, 20.0, 30.0, 50.0], digit 7, score 1.000, boxes 1 (by hand centre ((2 + 0.5) x 8, (4 + 0.375) x 8) = (20, 35), size 20 x 30: [10, 20, 30, 50])
+yolo_loss gradient against finite differences at 7 entries: largest relative error 4.5e-09 (by hand: should be near 0)
+yolo_net on 2 scenes: output shape (2, 15, 8, 8) (by hand 64 / 2 / 2 / 2 = 8: (2, 15, 8, 8))

@@ -33,3 +33,19 @@ Exercise: [`day190_exercise.py`](day190_exercise.py) holds `iou`, `nms`, `nms_by
 
 ![IoU, greedy non-max suppression and average precision](iou_nms_diagram.png)
 ![Best window IoU by digit shape, before and after NMS, the threshold sweep, precision-recall, and soft-NMS by sigma](iou_nms_results.png)
+
+## Day 191 — A simplified YOLO-style detector: every object in one pass
+[`day191_yolo_detector.py`](day191_yolo_detector.py) divides each 64 x 64 scene into an 8 x 8 grid. The cell holding a digit's centre answers for it with an objectness score, a box of any shape (centre offset, and log width and height relative to 20 pixels) and the digit, all from one network pass; Day 190's NMS and mAP clean up and score the result. Settings are chosen on validation scenes 0–249 and reported on 250–499, the scenes Day 190 reported on.
+
+- **The grid:** only 0.039 of cells hold a digit (so empty cells are weighted 0.5), and only 3 of 19,888 training digits lost their cell to a larger one. Encoding and decoding round-trip exactly (smallest IoU 1.0000).
+- **Training while watching:** mAP@0.5 on scenes 0–249 peaked at 0.885 after pass 10 and ended at 0.858, so the network from pass 10 is kept.
+- **Against the sliding windows, same scenes:** mAP@0.5 0.860 (Day 190: 0.218) and mAP@0.75 0.607 (Day 190: 0.007). The NMS threshold barely mattered, because the grid leaves only 4.6 candidates per scene. The training data differ (8,000 scenes against crops from 4,000), so part of the gap may come from that.
+- **Day 190's two problems, gone:** the most confident box is the best placed for 0.881 of digits (windows: 0.064), and digits more than twice as tall as wide get a median IoU of 0.749 (best square window: 0.410).
+- **Crowding, three causes separated:** more digits than training showed lowered mAP@0.5 to 0.701. In overlapping scenes, digits whose centre shares a cell were found 0.273 of the time, against 0.374 for equally close digits in another cell: that difference is the grid's own limit of one digit per cell.
+
+Study guide: [`day191_yolo_detector_complete_guide.pdf`](day191_yolo_detector_complete_guide.pdf) · Syntax walkthrough: [`day191_syntax_line_by_line.pdf`](day191_syntax_line_by_line.pdf) · [Run output](day191_run_output.txt)
+
+Exercise: [`day191_exercise.py`](day191_exercise.py) holds `sig`, `yolo_net`, `encode`, `yolo_loss`, `decode` and `detect`. Its hand checks: one box's targets, a collision, decoding a box back to [10, 20, 30, 50], the loss's gradient against finite differences (largest relative error 4.5e-09) and the network's output shape. [Exercise output](day191_exercise_run_output.txt)
+
+![The YOLO-style detector end to end](yolo_diagram.png)
+![The grid, training, detections, IoU by digit shape, an overlapping scene, and digits found by neighbourhood](yolo_results.png)
