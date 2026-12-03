@@ -2,7 +2,7 @@
 
 A daily-practice log following a 52-week (365-day) roadmap from Python fundamentals through classical ML, deep learning, and into applied AI. Most lessons don't just call a library function — they build the underlying idea (gradient descent, backprop, convolution, dropout...) from scratch in NumPy first, then show the framework equivalent. Each day is a self-contained script; from Week 1 onward, most days add a paired study guide (a concept walkthrough and a line-by-line syntax breakdown, both PDF).
 
-**Currently on Day 191** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
+**Currently on Day 192** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
 
 ## How this repo is organized
 
@@ -41,7 +41,7 @@ A daily-practice log following a 52-week (365-day) roadmap from Python fundament
 | 25 | 168–174 | Hyperparameter Tuning & Experimentation | [→ folder](week-25-hyperparameter-tuning-experimentation) |
 | 26 | 175–181 | MLOps I — Serving Models | [→ folder](week-26-mlops-serving-models) |
 | 27 | 182–188 | MLOps II — Pipelines & Scaling | [→ folder](week-27-mlops-pipelines-scaling) |
-| 28 | 189–191 (of 189–195) | Computer Vision Beyond Classification — in progress | [→ folder](week-28-computer-vision-beyond-classification) |
+| 28 | 189–192 (of 189–195) | Computer Vision Beyond Classification — in progress | [→ folder](week-28-computer-vision-beyond-classification) |
 
 Weeks 29 onward (advanced computer vision, and much further — see the full syllabus) haven't been built yet. Starting Week 9, weeks whose theme is one major model get built with a new two-track structure: Days 1–6 each add a short, lightweight exercise script alongside the usual full lesson, and Day 7 combines the six exercises into one final trained model.
 
@@ -124,6 +124,7 @@ Starting with Week 6, the same small neural-network library — written entirely
 | ![Quantization](week-27-mlops-pipelines-scaling/quantization_results.png) Quantization: error by bit width, post-training against quantization-aware, size and int8 speed — Day 186 | ![Pruning](week-27-mlops-pipelines-scaling/pruning_results.png) Pruning: one-shot against gradual, the mask against the weights, structured pruning and sparse timings — Day 187 |
 | ![Distillation](week-27-mlops-pipelines-scaling/distillation_results.png) Knowledge distillation and the week's build: teacher, students, temperature, few labels, compression and the test file — Day 188 | ![Object detection](week-28-computer-vision-beyond-classification/detection_results.png) Object detection: scenes of real digits, what and where, and sliding windows — Day 189 |
 | ![IoU and NMS](week-28-computer-vision-beyond-classification/iou_nms_results.png) IoU, non-max suppression and average precision on sliding-window hits — Day 190 | ![YOLO-style detector](week-28-computer-vision-beyond-classification/yolo_results.png) A YOLO-style grid detector: one pass, boxes of any shape, and where a grid fails — Day 191 |
+| ![Semantic segmentation](week-28-computer-vision-beyond-classification/segmentation_results.png) Semantic segmentation: patch classifiers against an FCN, the imbalance trap, and the cost of a coarse map — Day 192 | |
 
 ## Featured project: Titanic EDA (Day 13)
 

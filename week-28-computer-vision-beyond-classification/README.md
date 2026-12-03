@@ -49,3 +49,19 @@ Exercise: [`day191_exercise.py`](day191_exercise.py) holds `sig`, `yolo_net`, `e
 
 ![The YOLO-style detector end to end](yolo_diagram.png)
 ![The grid, training, detections, IoU by digit shape, an overlapping scene, and digits found by neighbourhood](yolo_results.png)
+
+## Day 192 — Semantic segmentation: a class for every pixel
+[`day192_semantic_segmentation.py`](day192_semantic_segmentation.py) gives every pixel of each 64 x 64 scene one of 11 classes (background, or one of the ten digits). It scores the maps by mean IoU over the classes, compares classifiers of single k x k patches with a small fully convolutional network (FCN), and measures what the FCN's coarse 8 x 8 map costs. Settings are chosen on validation scenes 0–249 and reported on 250–499.
+
+- **Pixel accuracy misleads:** 0.9342 of training pixels are background, so answering "background" everywhere scores pixel accuracy 0.9367 but mean IoU only 0.0852.
+- **Context is the whole story for a patch classifier:** mean IoU on scenes 0–249 rose from 0.0945 for single pixels to 0.3037 for 33 x 33 patches.
+- **The imbalance trap:** with plain pixel cross-entropy the FCN first learned all-background (mean IoU 0.086 after one pass). Weighting classes by 1 / sqrt(share) gave, on the reported scenes, mean IoU 0.4120 against 0.3433, at lower pixel accuracy (0.9217 against 0.9455).
+- **FCN against patches:** mean IoU 0.4120 against 0.3087, and it names digits far better (wrong digit 0.105 of digit pixels, against 0.422). The patch classifier draws sharper outlines: 0.646 of edge pixels right, against 0.515.
+- **The coarse map is the limit:** 8 x 8 maps fitted to the answers themselves reached only mean IoU 0.5088 after 300 steps; 16 x 16 maps 0.6973 and 32 x 32 maps 0.9441. These are estimates, since the fit was still improving. Day 193's U-Net brings the finer maps back.
+
+Study guide: [`day192_semantic_segmentation_complete_guide.pdf`](day192_semantic_segmentation_complete_guide.pdf) · Syntax walkthrough: [`day192_syntax_line_by_line.pdf`](day192_syntax_line_by_line.pdf) · [Run output](day192_run_output.txt)
+
+Exercise: [`day192_exercise.py`](day192_exercise.py) holds `Upsample`, `fcn_net`, `class_weights`, `pixel_ce`, `segment`, `confusion` and `seg_metrics`. Its hand checks: a 2 x 2 upsample, backward as the transpose of forward, a confusion table's accuracy and IoU, class weights, the loss's gradient against finite differences (largest relative error 1.7e-08) and the network's output shape. [Exercise output](day192_exercise_run_output.txt)
+
+![The FCN end to end](segmentation_diagram.png)
+![Answer and two predicted maps, mean IoU by patch size, the imbalance trap, and maps fitted to the answers](segmentation_results.png)
