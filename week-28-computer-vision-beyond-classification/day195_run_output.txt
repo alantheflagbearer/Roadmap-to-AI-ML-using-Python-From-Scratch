@@ -1,0 +1,62 @@
+U-Net: after each pass, mean IoU on scenes 0-249: 0.208, 0.382, 0.513, 0.603, 0.633, 0.665, 0.671, 0.682, 0.678, 0.716
+U-Net: 10 passes in 714 s; best 0.716
+detector: after each pass, mAP@0.5 on scenes 0-249: 0.255, 0.603, 0.728, 0.757, 0.812, 0.835, 0.855, 0.868, 0.850, 0.885, 0.881, 0.875, 0.884, 0.869, 0.858
+detector: 15 passes in 287 s; best 0.885
+crop classifier: after each pass, crop accuracy (11 classes): 0.901, 0.911, 0.926, 0.926, 0.926, 0.920, 0.922, 0.928
+crop classifier: 8 passes in 58 s; best 0.928
+
+==============================================================================
+1. Four embeddings of a digit crop: do the nearest neighbours show the same digit?
+==============================================================================
+crops: 633 digits in scenes 0-249, 607 in scenes 250-499; each searches the others of its half
+  pixels               : 784 numbers; scenes 0-249 P@1 0.828, P@10 0.646, mAP 0.365; scenes 250-499 P@1 0.776, P@10 0.636, mAP 0.364
+  random network       :  64 numbers; scenes 0-249 P@1 0.643, P@10 0.482, mAP 0.272; scenes 250-499 P@1 0.639, P@10 0.466, mAP 0.268
+  trained, 64 features :  64 numbers; scenes 0-249 P@1 0.940, P@10 0.918, mAP 0.779; scenes 250-499 P@1 0.909, P@10 0.874, mAP 0.734
+  trained, 11 scores   :  11 numbers; scenes 0-249 P@1 0.943, P@10 0.923, mAP 0.829; scenes 250-499 P@1 0.909, P@10 0.890, mAP 0.798
+chosen on scenes 0-249 (mAP): 'trained, 11 scores'
+
+==============================================================================
+2. What 'similar' means: the same handwritten digit, drawn twice
+==============================================================================
+500 validation digits, each drawn twice (sizes 20-36, crop 1.2-1.6 x the box); each of the 1000 searches the rest for its twin
+  shift up to 0.00, pixels               : twin first 0.698, in the top 10 0.900, median rank 0
+  shift up to 0.00, random network       : twin first 0.622, in the top 10 0.855, median rank 0
+  shift up to 0.00, trained, 64 features : twin first 0.679, in the top 10 0.913, median rank 0
+  shift up to 0.00, trained, 11 scores   : twin first 0.610, in the top 10 0.883, median rank 0
+  shift up to 0.06, pixels               : twin first 0.267, in the top 10 0.487, median rank 10
+  shift up to 0.06, random network       : twin first 0.206, in the top 10 0.391, median rank 32
+  shift up to 0.06, trained, 64 features : twin first 0.271, in the top 10 0.568, median rank 6
+  shift up to 0.06, trained, 11 scores   : twin first 0.239, in the top 10 0.578, median rank 7
+  shift up to 0.12, pixels               : twin first 0.090, in the top 10 0.207, median rank 247
+  shift up to 0.12, random network       : twin first 0.058, in the top 10 0.141, median rank 293
+  shift up to 0.12, trained, 64 features : twin first 0.115, in the top 10 0.319, median rank 30
+  shift up to 0.12, trained, 11 scores   : twin first 0.118, in the top 10 0.354, median rank 19
+
+==============================================================================
+3. Week 28's build: every part once on test scenes
+==============================================================================
+settings fixed before the test scenes were made: NMS 0.4, box score 0.5, smallest region 40, embedding 'trained, 11 scores'
+validation scenes 250-499: 250 scenes, 607 digits; retrieval searches within groups of 250 scenes
+  detector (Day 191)   : mAP@0.5 0.860, mAP@0.75 0.607
+  U-Net (Day 193)      : pixel accuracy 0.9798, mean IoU 0.6869
+  objects (Day 194)    : PQ 0.6837 boxes x U-Net, 0.6779 regions of the U-Net's map
+  retrieval (Day 195)  : true digits P@1 0.909, P@10 0.890, mAP 0.798; 567 objects found (0.937 on a digit): P@1 0.896, P@10 0.869, mAP 0.786
+validation crowded scenes (Day 194): 500 scenes, 1529 digits; retrieval searches within groups of 250 scenes
+  detector (Day 191)   : mAP@0.5 0.763, mAP@0.75 0.405
+  U-Net (Day 193)      : pixel accuracy 0.9742, mean IoU 0.6885
+  objects (Day 194)    : PQ 0.5624 boxes x U-Net, 0.4516 regions of the U-Net's map
+  retrieval (Day 195)  : true digits P@1 0.836, P@10 0.808, mAP 0.669; 1242 objects found (0.932 on a digit): P@1 0.825, P@10 0.805, mAP 0.688
+TEST scenes: 500 scenes, 1215 digits; retrieval searches within groups of 250 scenes
+  detector (Day 191)   : mAP@0.5 0.868, mAP@0.75 0.564
+  U-Net (Day 193)      : pixel accuracy 0.9811, mean IoU 0.7158
+  objects (Day 194)    : PQ 0.6994 boxes x U-Net, 0.6953 regions of the U-Net's map
+  retrieval (Day 195)  : true digits P@1 0.934, P@10 0.906, mAP 0.819; 1140 objects found (0.933 on a digit): P@1 0.912, P@10 0.883, mAP 0.797
+TEST crowded scenes: 500 scenes, 1530 digits; retrieval searches within groups of 250 scenes
+  detector (Day 191)   : mAP@0.5 0.742, mAP@0.75 0.406
+  U-Net (Day 193)      : pixel accuracy 0.9729, mean IoU 0.6711
+  objects (Day 194)    : PQ 0.5649 boxes x U-Net, 0.4754 regions of the U-Net's map
+  retrieval (Day 195)  : true digits P@1 0.831, P@10 0.807, mAP 0.678; 1228 objects found (0.928 on a digit): P@1 0.832, P@10 0.796, mAP 0.673
+test minus validation, ordinary: mAP@0.5 +0.008, mean IoU +0.0289, PQ boxes x U-Net +0.0157, PQ regions +0.0173, retrieval mAP +0.021
+test minus validation, crowded : mAP@0.5 -0.021, mean IoU -0.0175, PQ boxes x U-Net +0.0025, PQ regions +0.0238, retrieval mAP +0.008
+
+total time 1128 s

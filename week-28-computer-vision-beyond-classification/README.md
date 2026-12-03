@@ -96,3 +96,15 @@ Exercise: [`day194_exercise.py`](day194_exercise.py) holds `components`, `from_s
 
 ![Two routes from pixels to separate objects](instance_diagram.png)
 ![One crowded scene's objects by three methods, settings chosen on scenes 0-249, PQ on ordinary and crowded scenes, and right, extra and missed objects](instance_results.png)
+
+## Day 195 — Image retrieval with embeddings, and the week's build on test scenes
+[`day195_retrieval_build.py`](day195_retrieval_build.py) adds the week's last idea, finding images that look alike by comparing embeddings (vectors) with cosine similarity, and then uses every part of Days 189–194 once on test scenes made from MNIST's test digits. It has no exercise file: it imports the six parts rather than pasting them. Settings were chosen on validation scenes 0–249 and fixed before the test scenes were made.
+
+- **Which embedding finds the same digit:** each digit crop searches the other crops of its half for the same digit. On scenes 250–499 the raw pixels reached mAP 0.364, an untrained network 0.268, the Day 189 classifier's 64 hidden features 0.734 and its 11 scores 0.798. The 11 scores were chosen on scenes 0–249 (mAP 0.829 against 0.779).
+- **What "similar" means:** a second test draws each of 500 digits twice and asks whether its twin comes first. Framed alike, pixels found the twin first most often (0.698 against 0.679 for the 64 features). With crops shifted by up to 0.12 of their side, the twin's median rank was 247 for pixels and 19 for the 11 scores, though even then the twin was in the top ten only 0.354 of the time. A trained embedding keeps what it was trained to keep, the digit, not the exact drawing.
+- **The build:** on validation scenes the build reproduced Days 191, 193 and 194 exactly. On the test scenes the detector reached mAP@0.5 0.868, the U-Net mean IoU 0.7158, boxes x U-Net PQ 0.6994 and retrieval mAP 0.819 (0.797 among the 1140 objects the detector found). On test crowded scenes boxes x U-Net reached PQ 0.5649 and regions 0.4754, so Day 194's crowded-scene limit appeared again on new scenes. No test number differed from its validation number by more than 0.043.
+
+Study guide: [`day195_retrieval_build_complete_guide.pdf`](day195_retrieval_build_complete_guide.pdf) · Syntax walkthrough: [`day195_syntax_line_by_line.pdf`](day195_syntax_line_by_line.pdf) · [Run output](day195_run_output.txt)
+
+![Week 28's parts end to end, on test scenes read once](retrieval_build_diagram.png)
+![Nearest neighbours by pixels and by the classifier's scores, retrieval by embedding, twin search under shifts, a test scene's boxes and objects, and every part on validation against test scenes](retrieval_build_results.png)
