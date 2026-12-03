@@ -81,3 +81,18 @@ Exercise: [`day193_exercise.py`](day193_exercise.py) holds `UNet` and `boundary_
 
 ![The U-Net end to end](unet_diagram.png)
 ![Answer and three networks' maps, training, accuracy by distance from a boundary, skips cut, and two seeds](unet_results.png)
+
+## Day 194 — Instance segmentation: which pixels, and which object
+[`day194_instance_segmentation.py`](day194_instance_segmentation.py) turns the week's networks into separate objects, a mask and a digit each, in two ways: group the Day 193 U-Net's class map into connected regions (semantic first), or take Day 191's boxes best first and fill each with the U-Net's digit pixels (detect first, the idea behind Mask R-CNN). Objects are scored by panoptic quality (PQ), which matches objects at IoU above 0.5. Settings are chosen on validation scenes 0–249 and reported on 250–499, and every method is run again on 500 crowded scenes where every digit is the same and digits often touch.
+
+- **What a class map cannot say:** grouping the *true* class map into regions scored PQ 0.9719 on ordinary scenes, where 0.020 of digits touch one of their own class. On the crowded scenes (0.481 touching) the same perfect map, grouped, fell to PQ 0.6744, with 545 digits missed: touching digits of one class become one region.
+- **Semantic first:** regions of the U-Net's map, dropping regions under 40 pixels (chosen on scenes 0–249 from 0 to 120), reached PQ 0.6779. Keeping every speck gave 842 extra objects on scenes 0–249.
+- **Detect first:** boxes filled with the U-Net's pixels reached PQ 0.6837; a box alone as the mask only 0.0227, because a digit's ink fills only part of its box.
+- **Crowded scenes:** boxes x U-Net PQ 0.5624 against 0.4516 for regions, with 998 objects right, more than the 984 that grouping a perfect class map found. With perfect parts, true boxes filled with the true class map reached PQ 0.8825. The detector's own boxes with the true map reached 0.6687: with a detector trained on ordinary scenes (mAP@0.5 0.763 on the crowded ones), the boxes are the limit.
+
+Study guide: [`day194_instance_segmentation_complete_guide.pdf`](day194_instance_segmentation_complete_guide.pdf) · Syntax walkthrough: [`day194_syntax_line_by_line.pdf`](day194_syntax_line_by_line.pdf) · [Run output](day194_run_output.txt)
+
+Exercise: [`day194_exercise.py`](day194_exercise.py) holds `components`, `from_semantic`, `from_boxes`, `pq_add` and `pq`. Its hand checks: regions of a 4 x 4 map with 8 and 4 neighbours (4 and 5), small regions dropped, two overlapping boxes (100 and 75 pixels), a box limited to the class map, and one scene's PQ (0.4167). [Exercise output](day194_exercise_run_output.txt)
+
+![Two routes from pixels to separate objects](instance_diagram.png)
+![One crowded scene's objects by three methods, settings chosen on scenes 0-249, PQ on ordinary and crowded scenes, and right, extra and missed objects](instance_results.png)

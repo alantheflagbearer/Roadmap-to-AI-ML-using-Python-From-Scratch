@@ -1,0 +1,63 @@
+U-Net: scenes 0-249 after each pass, mean IoU: 0.208, 0.382, 0.513, 0.603, 0.633, 0.665, 0.671, 0.682, 0.678, 0.716
+U-Net trained as on Day 193 in 750 s; best mean IoU on scenes 0-249 0.716
+detector: scenes 0-249 after each pass, mAP@0.5: 0.255, 0.603, 0.728, 0.757, 0.812, 0.835, 0.855, 0.868, 0.850, 0.885, 0.881, 0.875, 0.884, 0.869, 0.858
+detector trained as on Day 191 in 301 s; best mAP@0.5 on scenes 0-249 0.885
+
+==============================================================================
+1. What a class map cannot say
+==============================================================================
+ordinary scenes 250-499: 607 digits, 0.020 touch a digit of their own class, 17 lie in more than one piece; regions of the true class map:
+    (a perfect class map, grouped)  : PQ 0.9719 (SQ 0.991, RQ 0.980); objects right 601, extra 19, missed 6
+crowded same-digit scenes: 1529 digits, 0.481 touch a digit of their own class, 199 lie in more than one piece; regions of the true class map:
+    (a perfect class map, grouped)  : PQ 0.6744 (SQ 0.909, RQ 0.744); objects right 984, extra 132, missed 545
+Touching digits of one class become one region: no grouping of a class map can split them.
+
+==============================================================================
+2. Semantic first, then group: regions of the U-Net's map
+==============================================================================
+  smallest region  0 pixels, scenes 0-249: PQ 0.4465 (SQ 0.814, RQ 0.540); objects right 545, extra 842, missed 88
+  smallest region  5 pixels, scenes 0-249: PQ 0.5458 (SQ 0.814, RQ 0.668); objects right 545, extra 454, missed 88
+  smallest region 10 pixels, scenes 0-249: PQ 0.5972 (SQ 0.814, RQ 0.733); objects right 545, extra 310, missed 88
+  smallest region 20 pixels, scenes 0-249: PQ 0.6524 (SQ 0.814, RQ 0.802); objects right 545, extra 181, missed 88
+  smallest region 40 pixels, scenes 0-249: PQ 0.7028 (SQ 0.817, RQ 0.861); objects right 535, extra 75, missed 98
+  smallest region 60 pixels, scenes 0-249: PQ 0.6943 (SQ 0.825, RQ 0.844); objects right 494, extra 44, missed 139
+  smallest region 80 pixels, scenes 0-249: PQ 0.6349 (SQ 0.834, RQ 0.770); objects right 411, extra 23, missed 222
+  smallest region 120 pixels, scenes 0-249: PQ 0.4490 (SQ 0.852, RQ 0.538); objects right 235, extra 6, missed 398
+chosen on scenes 0-249: smallest region 40 pixels
+  scenes 250-499                    : PQ 0.6779 (SQ 0.821, RQ 0.825); objects right 498, extra 103, missed 109
+
+==============================================================================
+3. Detect first, then segment: boxes filled with the U-Net's pixels
+==============================================================================
+  box alone as the mask, score >= 0.1: PQ 0.0214 (SQ 0.546, RQ 0.040); objects right 29, extra 775, missed 604
+  box alone as the mask, score >= 0.3: PQ 0.0224 (SQ 0.548, RQ 0.042); objects right 28, extra 661, missed 605
+  box alone as the mask, score >= 0.5: PQ 0.0228 (SQ 0.544, RQ 0.044); objects right 27, extra 574, missed 606
+  box alone as the mask, score >= 0.7: PQ 0.0237 (SQ 0.545, RQ 0.046); objects right 26, extra 478, missed 607
+  box alone as the mask, score >= 0.9: PQ 0.0211 (SQ 0.551, RQ 0.042); objects right 20, extra 297, missed 613
+  box x U-Net, any digit, score >= 0.1: PQ 0.6587 (SQ 0.822, RQ 0.801); objects right 558, extra 202, missed 75
+  box x U-Net, any digit, score >= 0.3: PQ 0.6951 (SQ 0.822, RQ 0.845); objects right 552, extra 121, missed 81
+  box x U-Net, any digit, score >= 0.5: PQ 0.7043 (SQ 0.823, RQ 0.856); objects right 526, extra 70, missed 107
+  box x U-Net, any digit, score >= 0.7: PQ 0.6763 (SQ 0.827, RQ 0.820); objects right 466, extra 37, missed 167
+  box x U-Net, any digit, score >= 0.9: PQ 0.5399 (SQ 0.837, RQ 0.655); objects right 311, extra 6, missed 322
+  box x U-Net, the box's digit, score >= 0.1: PQ 0.6539 (SQ 0.804, RQ 0.814); objects right 532, extra 142, missed 101
+  box x U-Net, the box's digit, score >= 0.3: PQ 0.6700 (SQ 0.805, RQ 0.834); objects right 524, extra 100, missed 109
+  box x U-Net, the box's digit, score >= 0.5: PQ 0.6651 (SQ 0.807, RQ 0.827); objects right 495, extra 69, missed 138
+  box x U-Net, the box's digit, score >= 0.7: PQ 0.6401 (SQ 0.811, RQ 0.794); objects right 444, extra 41, missed 189
+  box x U-Net, the box's digit, score >= 0.9: PQ 0.5173 (SQ 0.823, RQ 0.641); objects right 303, extra 10, missed 330
+chosen on scenes 0-249: 'box x U-Net, any digit', score >= 0.5; boxes alone: score >= 0.7
+  box x U-Net, any digit, scenes 250-499: PQ 0.6837 (SQ 0.822, RQ 0.835); objects right 488, extra 74, missed 119
+  box alone as the mask, scenes 250-499: PQ 0.0227 (SQ 0.558, RQ 0.043); objects right 23, extra 447, missed 584
+
+==============================================================================
+4. The crowded scenes: every digit the same, digits touching
+==============================================================================
+U-Net on these scenes: pixel accuracy 0.9742, mean IoU 0.6885 (as a semantic map)
+detector on these scenes: mAP@0.5 0.763
+  regions of the true class map     : PQ 0.6744 (SQ 0.909, RQ 0.744); objects right 984, extra 132, missed 545
+  regions of the U-Net's map        : PQ 0.4516 (SQ 0.788, RQ 0.573); objects right 775, extra 401, missed 754
+  box x U-Net, any digit            : PQ 0.5624 (SQ 0.779, RQ 0.722); objects right 998, extra 239, missed 531
+  box alone as the mask             : PQ 0.0135 (SQ 0.555, RQ 0.024); objects right 30, extra 922, missed 1499
+  detector's boxes x true class map : PQ 0.6687 (SQ 0.891, RQ 0.750); objects right 1028, extra 186, missed 501
+  true boxes x true class map       : PQ 0.8825 (SQ 0.897, RQ 0.982); objects right 1502, extra 27, missed 27
+
+total time 1140 s

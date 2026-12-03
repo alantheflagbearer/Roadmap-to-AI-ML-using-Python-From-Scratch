@@ -1,0 +1,6 @@
+regions in [[1,1,0,2],[0,1,0,2],[3,0,0,0],[0,3,1,0]]: 4 with 8 neighbours, 5 with 4 (by hand the 1s at top left, the 2s, the diagonal 3s, the lone 1: 4; with 4 neighbours the 3s split: 5)
+from_semantic, smallest region 2: 3 objects, digits [0, 1, 2] (by hand the lone 1 is dropped; classes 1, 2, 3 are digits 0, 1, 2 in order of their first pixel: 3 objects, [0, 1, 2])
+two 10 x 10 boxes overlapping by 5 x 5: pixels 100 and 75, digits [3, 7] (by hand the better box keeps all 100, the other 100 - 25 = 75: 100 and 75, [3, 7])
+with score >= 0.85: 1 object (by hand the 0.8 box is dropped: 1)
+boxes limited to the class map: any digit [20, 0], the box's digit [16, 4] (by hand box 1, rows and columns 0-9, also covers the 4 '7' pixels at 8-9: taking any digit it gets all 20 and box 2 nothing, [20, 0]; taking only its own digit, [16, 4])
+one scene: PQ 0.4167, SQ 0.8333, RQ 0.5000, right 1, extra 1, missed 1 (by hand IoUs 10/12 = 0.8333, 2/(12 + 10 - 2) = 0.1 and 4/10 = 0.4: one match; PQ = 0.8333 / (1 + 0.5 + 0.5) = 0.4167, SQ 0.8333, RQ 0.5, 1 right, 1 extra, 1 missed)
