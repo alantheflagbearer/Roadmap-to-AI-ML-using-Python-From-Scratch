@@ -1,0 +1,5 @@
+UNet on 2 scenes: output shape (2, 11, 64, 64) (by hand 64 -> 32 -> 16 -> 8 -> 16 -> 32 -> 64, 11 classes: (2, 11, 64, 64))
+weights: U-Net 115,515, without skips 103,851 (by hand, (in x 16 + 1) x out per 4 x 4 conv, (in x 9 + 1) x out per 3 x 3, (in + 1) x out for the last 1 x 1: 272 + 8,224 + 32,832 + 36,928 + 27,680 + 6,928 + 2,464 + 187 = 115,515; without skips the decoder sees 64, 32, 16 channels instead of 96, 48, 17: 103,851)
+backward against finite differences, one weight in each of the 8 layers: largest relative error 3.7e-09 (by hand: near 0; the encoder's weights get gradient through the skips and the bottom, added)
+a cut skip: joined shape (1, 32, 32, 32), sum of the copied half 0 (by hand (1, 32, 32, 32) and 0: zeros take its place)
+distances in a 7 x 7 map with a 3 x 3 square: middle row [1, 0, 0, 1, 0, 0, 1], pixels at 0, 1, 2, 3+: [20, 17, 8, 4] (by hand the square's 8 border pixels and the 12 outside them are 0; the centre, 12 next to those and 4 diagonal are 1; 8 more are 2; the 4 corners 3+: [1, 0, 0, 1, 0, 0, 1] and [20, 17, 8, 4])

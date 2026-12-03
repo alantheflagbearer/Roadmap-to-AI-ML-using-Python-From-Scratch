@@ -1,0 +1,54 @@
+4,000 training scenes (the same as Day 192), 500 validation scenes (as on Days 189-192)
+
+==============================================================================
+1. The U-Net, level by level
+==============================================================================
+encoder: scene (2, 1, 64, 64) -> (2, 16, 32, 32) -> (2, 32, 16, 16) -> (2, 64, 8, 8)
+decoder: up and joined (2, 96, 16, 16) -> (2, 32, 16, 16); (2, 48, 32, 32) -> (2, 16, 32, 32); (2, 17, 64, 64) -> (2, 11, 64, 64)
+the same as UNet.forward: largest difference 0.0e+00
+  FCN     : 78,971 weights
+  no skips: 103,851 weights
+  U-Net   : 115,515 weights
+
+==============================================================================
+2. Three networks trained alike
+==============================================================================
+FCN     : scenes 0-249 after each pass, mean IoU: 0.236, 0.336, 0.363, 0.389, 0.367, 0.407, 0.392, 0.401, 0.423, 0.407
+          best pass 9 (0.423); 10 passes in 113 s (11 s per pass)
+no skips: scenes 0-249 after each pass, mean IoU: 0.106, 0.203, 0.320, 0.371, 0.379, 0.433, 0.454, 0.448, 0.457, 0.467
+          best pass 10 (0.467); 10 passes in 488 s (49 s per pass)
+U-Net   : scenes 0-249 after each pass, mean IoU: 0.208, 0.382, 0.513, 0.603, 0.633, 0.665, 0.671, 0.682, 0.678, 0.716
+          best pass 10 (0.716); 10 passes in 708 s (71 s per pass)
+scenes 250-499, FCN     : pixel accuracy 0.9217, mean IoU 0.4120; IoU background 0.924, digits 0.304 to 0.428
+scenes 250-499, no skips: pixel accuracy 0.9325, mean IoU 0.4553; IoU background 0.937, digits 0.335 to 0.495
+scenes 250-499, U-Net   : pixel accuracy 0.9798, mean IoU 0.6869; IoU background 0.987, digits 0.580 to 0.757
+
+==============================================================================
+3. Where the skips help
+==============================================================================
+share of reported pixels at each distance from a boundary: 0: 0.080, 1: 0.059, 2: 0.040, 3+: 0.821
+FCN     : accuracy by distance 0, 1, 2, 3+: 0.515, 0.630, 0.762, 0.990; IoU of digit 1 0.362; digit pixels called background 0.134, the wrong digit 0.105; background called a digit 0.0674; 0.8 ms per scene
+no skips: accuracy by distance 0, 1, 2, 3+: 0.534, 0.697, 0.841, 0.993; IoU of digit 1 0.428; digit pixels called background 0.053, the wrong digit 0.125; background called a digit 0.0601; 4.3 ms per scene
+U-Net   : accuracy by distance 0, 1, 2, 3+: 0.819, 0.958, 0.989, 0.997; IoU of digit 1 0.599; digit pixels called background 0.020, the wrong digit 0.122; background called a digit 0.0120; 5.2 ms per scene
+
+==============================================================================
+4. What each skip carries: the trained U-Net with skips cut
+==============================================================================
+  cut: none                       mean IoU 0.6869, pixel accuracy 0.9798, accuracy on edge pixels 0.819
+  cut: 16 x 16                    mean IoU 0.6300, pixel accuracy 0.9760, accuracy on edge pixels 0.802
+  cut: 32 x 32                    mean IoU 0.2048, pixel accuracy 0.9445, accuracy on edge pixels 0.544
+  cut: scene                      mean IoU 0.6931, pixel accuracy 0.9816, accuracy on edge pixels 0.822
+  cut: 32 x 32 + scene            mean IoU 0.0852, pixel accuracy 0.9367, accuracy on edge pixels 0.509
+  cut: 16 x 16 + 32 x 32 + scene  mean IoU 0.0852, pixel accuracy 0.9367, accuracy on edge pixels 0.509
+Cutting a skip the network was trained with feeds it inputs it never saw; the drop shows reliance, not value alone.
+
+==============================================================================
+5. Is it the seed? Both decoders trained again from other weights
+==============================================================================
+no skips, seed 0: best pass 10 (0.467 on scenes 0-249); scenes 250-499 mean IoU 0.4553
+no skips, seed 1: best pass 8 (0.475 on scenes 0-249); scenes 250-499 mean IoU 0.4594
+U-Net   , seed 0: best pass 10 (0.716 on scenes 0-249); scenes 250-499 mean IoU 0.6869
+U-Net   , seed 1: best pass 10 (0.719 on scenes 0-249); scenes 250-499 mean IoU 0.6978
+the skips' gain in mean IoU, seed 0: 0.2316; seed 1: 0.2384; spread between seeds: no skips 0.0041, U-Net 0.0109
+
+total time 3374 s

@@ -65,3 +65,19 @@ Exercise: [`day192_exercise.py`](day192_exercise.py) holds `Upsample`, `fcn_net`
 
 ![The FCN end to end](segmentation_diagram.png)
 ![Answer and two predicted maps, mean IoU by patch size, the imbalance trap, and maps fitted to the answers](segmentation_results.png)
+
+## Day 193 — A simplified U-Net: putting the detail back
+[`day193_unet.py`](day193_unet.py) builds a U-Net from scratch: an encoder that shrinks each 64 x 64 scene to 8 x 8, a decoder that grows it back with Day 192's bilinear upsampling and learned 3 x 3 convolutions, and skip connections that join a copy of the encoder's map at each size. It is trained exactly like Day 192's FCN (same scenes, weighted loss and settings) next to the FCN and the same encoder-decoder without skips. Settings are chosen on validation scenes 0–249 and reported on 250–499.
+
+- **The skips make the difference:** mean IoU 0.6869 for the U-Net, 0.4553 without skips and 0.4120 for the FCN, with pixel accuracy 0.9798. That is above Day 192's estimate for any 8 x 8 map (0.5088), because the U-Net does not answer from an 8 x 8 map.
+- **Where:** on edge pixels the U-Net was right 0.819 of the time, against 0.534 without skips and 0.515 for the FCN. Three or more pixels from a boundary all three were nearly perfect. The thinnest digit, 1, rose to IoU 0.599.
+- **Not what:** digit pixels given the wrong digit stayed at 0.122 (FCN 0.105). That is now the main error: the skips carry position, not identity.
+- **What each skip carries:** cutting the trained U-Net's 32 x 32 copy dropped mean IoU to 0.2048; cutting the 16 x 16 copy only to 0.6300. Cutting the scene's own copy changed little (0.6931).
+- **Not the seed:** the skips' gain was 0.2316 and 0.2384 over two seeds, against a seed-to-seed spread of at most 0.0109. Both decoders were still improving at their last pass, and the U-Net took 71 s per pass against the FCN's 11.
+
+Study guide: [`day193_unet_complete_guide.pdf`](day193_unet_complete_guide.pdf) · Syntax walkthrough: [`day193_syntax_line_by_line.pdf`](day193_syntax_line_by_line.pdf) · [Run output](day193_run_output.txt)
+
+Exercise: [`day193_exercise.py`](day193_exercise.py) holds `UNet` and `boundary_distance`. Its hand checks: the output shape, the number of weights with and without skips (115,515 and 103,851), the backward pass against finite differences in every layer (largest relative error 3.7e-09), a cut skip, and the distances on a 7 x 7 map. [Exercise output](day193_exercise_run_output.txt)
+
+![The U-Net end to end](unet_diagram.png)
+![Answer and three networks' maps, training, accuracy by distance from a boundary, skips cut, and two seeds](unet_results.png)
