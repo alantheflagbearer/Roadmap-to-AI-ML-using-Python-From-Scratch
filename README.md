@@ -2,11 +2,11 @@
 
 A daily-practice log following a 52-week (365-day) roadmap from Python fundamentals through classical ML, deep learning, and into applied AI. Most lessons don't just call a library function — they build the underlying idea (gradient descent, backprop, convolution, dropout...) from scratch in NumPy first, then show the framework equivalent. Each day is a self-contained script; from Week 1 onward, most days add a paired study guide (a concept walkthrough and a line-by-line syntax breakdown, both PDF).
 
-**Currently on Day 195** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
+**Currently on Day 196** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
 
 ## How this repo is organized
 
-- **One folder per week** (`week-01-python-foundations/` … `week-28-computer-vision-beyond-classification/`) — each holds that week's scripts, study-guide PDFs, diagrams, and run outputs, plus its own `README.md` with a day-by-day index. Open a week's `README.md` first; it links to everything inside.
+- **One folder per week** (`week-01-python-foundations/` … `week-29-advanced-computer-vision/`) — each holds that week's scripts, study-guide PDFs, diagrams, and run outputs, plus its own `README.md` with a day-by-day index. Open a week's `README.md` first; it links to everything inside.
 - **`practice-drills/`** — short standalone Python-fundamentals exercises (`pfdsNN.py`), numbered independently of the daily roadmap.
 - Root-level `titanic.csv`, `titanic.db`, and `students.csv` are the shared datasets several early weeks use; each is also copied into every week folder whose scripts need it, so any single week folder runs standalone without reaching outside itself.
 
@@ -42,8 +42,9 @@ A daily-practice log following a 52-week (365-day) roadmap from Python fundament
 | 26 | 175–181 | MLOps I — Serving Models | [→ folder](week-26-mlops-serving-models) |
 | 27 | 182–188 | MLOps II — Pipelines & Scaling | [→ folder](week-27-mlops-pipelines-scaling) |
 | 28 | 189–195 | Computer Vision Beyond Classification | [→ folder](week-28-computer-vision-beyond-classification) |
+| 29 | 196 (of 196–202) | Advanced Computer Vision — in progress | [→ folder](week-29-advanced-computer-vision) |
 
-Weeks 29 onward (advanced computer vision, and much further — see the full syllabus) haven't been built yet. Starting Week 9, weeks whose theme is one major model get built with a new two-track structure: Days 1–6 each add a short, lightweight exercise script alongside the usual full lesson, and Day 7 combines the six exercises into one final trained model.
+Weeks 30 onward (reinforcement learning, and much further — see the full syllabus) haven't been built yet. Starting Week 9, weeks whose theme is one major model get built with a new two-track structure: Days 1–6 each add a short, lightweight exercise script alongside the usual full lesson, and Day 7 combines the six exercises into one final trained model.
 
 Starting with Week 6, the same small neural-network library — written entirely in NumPy, no framework — is extended week over week: the `net.forward()` / `net.backward()` core built on Day 36 is still what every later script, all the way through Day 62, trains against; Week 10 starts a new cell, the LSTM.
 
@@ -126,6 +127,7 @@ Starting with Week 6, the same small neural-network library — written entirely
 | ![IoU and NMS](week-28-computer-vision-beyond-classification/iou_nms_results.png) IoU, non-max suppression and average precision on sliding-window hits — Day 190 | ![YOLO-style detector](week-28-computer-vision-beyond-classification/yolo_results.png) A YOLO-style grid detector: one pass, boxes of any shape, and where a grid fails — Day 191 |
 | ![Semantic segmentation](week-28-computer-vision-beyond-classification/segmentation_results.png) Semantic segmentation: patch classifiers against an FCN, the imbalance trap, and the cost of a coarse map — Day 192 | ![U-Net](week-28-computer-vision-beyond-classification/unet_results.png) A U-Net against the same network without skips and an FCN: where skip connections help — Day 193 |
 | ![Instance segmentation](week-28-computer-vision-beyond-classification/instance_results.png) Class maps grouped into regions against boxes filled with the U-Net's pixels, on ordinary and crowded scenes — Day 194 | ![Retrieval and the week's build](week-28-computer-vision-beyond-classification/retrieval_build_results.png) Retrieval by embeddings, and every Week 28 part once on test scenes — Day 195 |
+| ![Mixup and CutMix](week-29-advanced-computer-vision/mixup_cutmix_results.png) Mixup and CutMix: soft answers, calibration and occlusion on MNIST — Day 196 | |
 
 ## Featured project: Titanic EDA (Day 13)
 
