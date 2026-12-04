@@ -1,0 +1,5 @@
+4 x 4 image of 0..15 in 2 x 2 patches: [[0, 1, 4, 5], [2, 3, 6, 7], [8, 9, 12, 13], [10, 11, 14, 15]] (by hand [[0, 1, 4, 5], [2, 3, 6, 7], [8, 9, 12, 13], [10, 11, 14, 15]]); round trip exact: True
+patch embedding against a 4 x 4 convolution with stride 4 and the same weights: largest gap 0.0e+00 (should be tiny)
+tiny patch_net (8 x 8 images, 4 patches, learned positions): largest relative gradient gap 1.4e-07 (should be tiny)
+mean pooling of 5 tokens, reordered: largest change 2.8e-17 (by hand 0: a mean ignores order)
+fixed table, position (0, 0): [0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 1.0] (by hand sin 0 = 0, cos 0 = 1: [0, 0, 1, 1, 0, 0, 1, 1])

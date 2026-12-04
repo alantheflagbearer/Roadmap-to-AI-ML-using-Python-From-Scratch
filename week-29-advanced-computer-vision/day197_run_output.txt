@@ -1,0 +1,57 @@
+
+==============================================================================
+1. Patches and tokens: one 28 x 28 digit, cut four ways
+==============================================================================
+patch  2 x 2 : 196 tokens of   4 pixels; attention compares 38,416 pairs per layer; a 64-number embedding learns    320 numbers
+patch  4 x 4 :  49 tokens of  16 pixels; attention compares  2,401 pairs per layer; a 64-number embedding learns  1,088 numbers
+patch  7 x 7 :  16 tokens of  49 pixels; attention compares    256 pairs per layer; a 64-number embedding learns  3,200 numbers
+patch 14 x 14:   4 tokens of 196 pixels; attention compares     16 pairs per layer; a 64-number embedding learns 12,608 numbers
+100 digits at patch 4: tokens (100, 49, 16); back to images exactly: True
+share of 4 x 4 patches with no ink (every pixel < 0.1): 0.644
+
+==============================================================================
+2. A patch embedding is a convolution with kernel = stride = patch side
+==============================================================================
+500 digits: patch embedding (500, 49, 64) against a 4 x 4 convolution with stride 4, reshaped: largest gap 7.2e-07
+the convolution's output map is 7 x 7: one 64-number token per patch, read row by row
+
+==============================================================================
+3. A bag of patches: 10,000 digits, 15 passes, patch 4, three kinds of position
+==============================================================================
+positions none    : accuracy on R 0.6616, NLL 1.019; 18,314 numbers learned; 37 s (2.4 s a pass)
+                   accuracy on A after each pass: 0.361 0.457 0.507 0.502 0.526 0.539 0.576 0.575 0.588 0.626 0.604 0.623 0.600 0.630 0.653
+positions fixed   : accuracy on R 0.7728, NLL 0.716; 18,314 numbers learned; 37 s (2.5 s a pass)
+                   accuracy on A after each pass: 0.278 0.400 0.489 0.468 0.524 0.568 0.598 0.661 0.666 0.710 0.704 0.720 0.714 0.748 0.765
+positions learned : accuracy on R 0.9188, NLL 0.286; 21,450 numbers learned; 36 s (2.4 s a pass)
+                   accuracy on A after each pass: 0.399 0.567 0.698 0.738 0.760 0.816 0.820 0.844 0.866 0.864 0.878 0.886 0.893 0.890 0.898
+
+==============================================================================
+4. The shuffle tests
+==============================================================================
+(a) each R digit's patches put in a random order, networks trained on ordinary digits:
+  positions none    : accuracy 0.6616 -> 0.6616; largest change in any score 5.7e-06
+  positions fixed   : accuracy 0.7728 -> 0.4378; largest change in any score 1.2e+01
+  positions learned : accuracy 0.9188 -> 0.2456; largest change in any score 1.6e+01
+  Day 196's CNN       : accuracy 0.9756 -> 0.1046
+(b) one fixed scramble of the 49 patches, used for training AND testing (retrained from the same seeds):
+  learned positions : ordinary digits 0.9188; scrambled digits 0.9182 (difference -0.0006)
+  Day 196's CNN     : ordinary digits 0.9756; scrambled digits 0.9640 (difference -0.0116)
+
+==============================================================================
+5. What the learned positions learned
+==============================================================================
+ordinary digits: cosine similarity of grid neighbours 0.285, of positions 3+ apart 0.058
+before training (random start): neighbours -0.001, 3+ apart 0.002
+scrambled digits, rows in the scrambled order: neighbours 0.045, 3+ apart 0.079
+scrambled digits, rows put back where their patches came from: neighbours 0.299, 3+ apart 0.061
+fixed sine-cosine table: neighbours 0.979, 3+ apart 0.830
+
+==============================================================================
+6. The patch size (learned positions)
+==============================================================================
+patch  2: 196 tokens, accuracy on R 0.8922, 30,090 numbers learned, 11.1 s a pass
+patch  4:  49 tokens, accuracy on R 0.9188, 21,450 numbers learned
+patch  7:  16 tokens, accuracy on R 0.9482, 21,450 numbers learned, 1.0 s a pass
+patch 14:   4 tokens, accuracy on R 0.9672, 30,090 numbers learned, 0.6 s a pass
+
+total time 421 s

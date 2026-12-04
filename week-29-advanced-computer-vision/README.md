@@ -17,3 +17,19 @@ Exercise: [`day196_exercise.py`](day196_exercise.py) holds `onehot`, `soft_ce`, 
 
 ![One training step with mixup or CutMix](mixup_cutmix_diagram.png)
 ![Mixed pictures, choosing alpha, accuracy, reliability, occlusion and more data](mixup_cutmix_results.png)
+
+## Day 197 — ViT intuition: an image as a sequence of patches
+[`day197_patch_embeddings.py`](day197_patch_embeddings.py) builds the first stage of a vision transformer: cut a digit into p x p patches (`patchify`, no loops), turn each into 64 numbers with one shared matrix (`PatchEmbed`), and add a position vector (none, a fixed sine-cosine table, or a learned table). Before attention (Day 198), the tokens go through a small network one by one and are averaged: a bag of patches. 10,000 MNIST digits, 15 passes; choices on validation digits 0–4,999, results on 5,000–9,999.
+
+- **A patch embedding is a convolution** with kernel = stride = patch side: the largest gap between the two was 7.2e-07. And 0.644 of the 4 x 4 patches hold no ink at all.
+- **Positions matter:** no positions 0.6616, fixed sine-cosine 0.7728, learned 0.9188 (Day 196's CNN: 0.9756).
+- **Shuffle tests:** shuffling each digit's patches left the no-position network exactly where it was (0.6616, scores moved at most 5.7e-06) and sank the learned-position one to 0.2456 and the CNN to 0.1046. One fixed scramble used for training and testing cost the bag of patches almost nothing (0.9182) and the CNN a little (0.9640).
+- **The learned positions rebuilt the grid:** grid neighbours ended up 0.285 similar on average against 0.058 for positions three or more apart (random start: -0.001). Trained on scrambled digits, the table showed the real grid once its rows were put back where their patches came from (0.299).
+- **Patch size:** 2 → 0.8922, 4 → 0.9188, 7 → 0.9482, 14 → 0.9672. Bigger patches won because a bag of patches cannot combine patches; it says little about ViTs.
+
+Study guide: [`day197_patch_embeddings_complete_guide.pdf`](day197_patch_embeddings_complete_guide.pdf) · Syntax walkthrough: [`day197_syntax_line_by_line.pdf`](day197_syntax_line_by_line.pdf) · [Run output](day197_run_output.txt)
+
+Exercise: [`day197_exercise.py`](day197_exercise.py) holds `patchify`, `unpatchify`, `PatchEmbed`, `PosEmbed`, `FixedPos`, `sincos_2d`, `TokenDense`, `MeanPool`, `patch_net` and `shuffle_patches`. Its hand checks: a 4 x 4 image cut into 2 x 2 patches, the embedding against a convolution, a gradient check, mean pooling ignoring order, and the fixed table at position (0, 0). [Exercise output](day197_exercise_run_output.txt)
+
+![The first stage of a vision transformer](patch_embedding_diagram.png)
+![Patches, shuffles, positions learned and patch size](patch_embedding_results.png)
