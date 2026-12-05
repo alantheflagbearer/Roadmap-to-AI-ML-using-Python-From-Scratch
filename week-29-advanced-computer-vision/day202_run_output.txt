@@ -1,0 +1,43 @@
+
+==============================================================================
+1. Grad-CAM from scratch on Day 196's CNN (shift, 10,000 digits)
+==============================================================================
+the CNN on R: accuracy 0.9824 (Day 196 seed 0: 0.9824)
+maps: 32 feature maps of 7 x 7 after the second convolution; Grad-CAM map 7 x 7, upsampled to 28 x 28
+gradient of the score with respect to the maps, against finite differences: largest relative gap 4.7e-07
+1,000 R digits: map for the answer against the map for the runner-up class: correlation 0.268
+
+==============================================================================
+2. Is the map faithful? Erase pixels from 1,000 R digits
+==============================================================================
+untouched: accuracy 0.9830; confidence in the answer 0.982; ink pixels (> 0.1) 0.179 of all
+Grad-CAM            : accuracy after erasing 5% 0.8860, 10% 0.7560, 20% 0.5360; confidence in the old answer 0.874, 0.735, 0.514
+Grad-CAM, ink only  : accuracy after erasing 5% 0.7240, 10% 0.3330, 20% 0.0710; confidence in the old answer 0.682, 0.308, 0.102
+random ink pixels   : accuracy after erasing 5% 0.9030, 10% 0.6530, 20% 0.1550; confidence in the old answer 0.856, 0.592, 0.154
+random pixels       : accuracy after erasing 5% 0.9810, 10% 0.9800, 20% 0.9610; confidence in the old answer 0.978, 0.970, 0.945
+correlation of maps: trained with untrained network 0.430; trained with the ink 0.247; untrained with the ink 0.584
+
+==============================================================================
+3. Grad-CAM on Day 201's fine-tuned ResNet-18: 1,000 CIFAR-10 test pictures (Day 201's R)
+==============================================================================
+untouched: accuracy 0.8730
+Grad-CAM      : accuracy after erasing 5% 0.7220, 10% 0.5770, 20% 0.3840
+centre first  : accuracy after erasing 5% 0.7800, 10% 0.6670, 20% 0.4940
+random pixels : accuracy after erasing 5% 0.7540, 10% 0.6500, 20% 0.5040
+share of the map's weight in the middle 16 x 16 of the picture: 0.475 (even spread would give 0.250)
+
+==============================================================================
+4. Week 29's build: every part once on MNIST's 10,000 test digits (read once, here)
+==============================================================================
+CNN (Day 196)                           : test 0.9747   (R on its day 0.9768; difference -0.0021)
+CNN + shift (Day 196)                   : test 0.9808   (R on its day 0.9824; difference -0.0016)
+ViT + shift (Day 199)                   : test 0.9354   (R on its day 0.9450; difference -0.0096)
+SimCLR, 100 labels (Day 200)            : test 0.8783   (R on its day 0.8954; difference -0.0171)
+CNN from scratch, 100 labels (Day 200)  : test 0.7785   (R on its day 0.8142; difference -0.0357)
+CNN + shift  on test digits moved right 0, 2, 4 pixels: 0.9808, 0.9756, 0.9054
+ViT + shift  on test digits moved right 0, 2, 4 pixels: 0.9354, 0.9242, 0.8192
+Grad-CAM on test digits (CNN + shift), 5% of pixels erased: chosen by Grad-CAM among ink 0.7015, random ink 0.8863
+ResNet-18 fine-tuned, CIFAR-10 (Day 201): test 0.8730   (R on its day 0.8708)
+cost (Day 199): CNN 552,576 multiply-adds per digit, ViT 7,884,416; build time 1569 s
+
+total time 1754 s

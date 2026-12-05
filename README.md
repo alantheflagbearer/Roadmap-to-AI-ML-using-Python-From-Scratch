@@ -2,7 +2,7 @@
 
 A daily-practice log following a 52-week (365-day) roadmap from Python fundamentals through classical ML, deep learning, and into applied AI. Most lessons don't just call a library function — they build the underlying idea (gradient descent, backprop, convolution, dropout...) from scratch in NumPy first, then show the framework equivalent. Each day is a self-contained script; from Week 1 onward, most days add a paired study guide (a concept walkthrough and a line-by-line syntax breakdown, both PDF).
 
-**Currently on Day 201** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
+**Currently on Day 202** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
 
 ## How this repo is organized
 
@@ -42,7 +42,7 @@ A daily-practice log following a 52-week (365-day) roadmap from Python fundament
 | 26 | 175–181 | MLOps I — Serving Models | [→ folder](week-26-mlops-serving-models) |
 | 27 | 182–188 | MLOps II — Pipelines & Scaling | [→ folder](week-27-mlops-pipelines-scaling) |
 | 28 | 189–195 | Computer Vision Beyond Classification | [→ folder](week-28-computer-vision-beyond-classification) |
-| 29 | 196–201 (of 196–202) | Advanced Computer Vision — in progress | [→ folder](week-29-advanced-computer-vision) |
+| 29 | 196–202 | Advanced Computer Vision | [→ folder](week-29-advanced-computer-vision) |
 
 Weeks 30 onward (reinforcement learning, and much further — see the full syllabus) haven't been built yet. Starting Week 9, weeks whose theme is one major model get built with a new two-track structure: Days 1–6 each add a short, lightweight exercise script alongside the usual full lesson, and Day 7 combines the six exercises into one final trained model.
 
@@ -130,6 +130,7 @@ Starting with Week 6, the same small neural-network library — written entirely
 | ![Mixup and CutMix](week-29-advanced-computer-vision/mixup_cutmix_results.png) Mixup and CutMix: soft answers, calibration and occlusion on MNIST — Day 196 | ![Patch embeddings](week-29-advanced-computer-vision/patch_embedding_results.png) An image as a sequence of patches: positions, shuffles and patch size — Day 197 |
 | ![Vision transformer](week-29-advanced-computer-vision/vit_results.png) A vision transformer from scratch on junctions and MNIST: where attention looks — Day 198 | ![CNN vs ViT](week-29-advanced-computer-vision/cnn_vs_vit_results.png) Day 196's CNN against Day 198's ViT: cost, data, augmentation and moved digits — Day 199 |
 | ![SimCLR](week-29-advanced-computer-vision/simclr_results.png) SimCLR without labels, then 100 to 10,000 labels: probes, fine-tuning and ablations — Day 200 | ![Transfer learning](week-29-advanced-computer-vision/transfer_results.png) A pretrained ResNet-18 on CIFAR-10: input size, frozen against fine-tuned against scratch — Day 201 |
+| ![Grad-CAM and the build](week-29-advanced-computer-vision/gradcam_build_results.png) Grad-CAM by hand and on a ResNet, tested by erasing; the week's models once on test pictures — Day 202 | |
 
 ## Featured project: Titanic EDA (Day 13)
 

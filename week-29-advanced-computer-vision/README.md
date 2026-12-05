@@ -98,3 +98,29 @@ Exercise: [`day201_exercise.py`](day201_exercise.py) holds `cifar`, `norm_stats`
 
 ![What is reused and what is new](transfer_diagram.png)
 ![ImageNet's guesses, input size, few labels, training, how much to fine-tune, per class](transfer_results.png)
+
+## Day 202 — Grad-CAM, and the Week 29 build
+[`day202_gradcam_build.py`](day202_gradcam_build.py) adds Grad-CAM (written by hand in NumPy for Day 196's CNN, and with a PyTorch forward hook for Day 201's ResNet-18) and tests it by erasing what it points at. Then it imports the week's parts from `day196_exercise.py` to `day201_exercise.py`, rebuilds each day's model with its own settings, and runs them once on MNIST's 10,000 test digits and on CIFAR-10's test pictures 5,000–9,999, which no earlier day opened. No exercise file: this is the build.
+
+- **Grad-CAM by hand is right:** the rebuilt CNN scored 0.9824 on R, exactly Day 196's seed-0 result, and its gradient matched finite differences (largest relative gap 4.7e-07). Maps for the answer and the runner-up class correlated only 0.268: they are class-specific.
+- **Faithful among the ink:** erasing 10% of the pixels where Grad-CAM pointed inside the digit left 0.3330 accuracy, against 0.6530 for 10% of the ink chosen at random (1,000 R digits). Over all pixels its coarse 7 x 7 map also covers empty background, so it did less damage (0.7560).
+- **Looking right is not being right:** an untrained network's maps correlated 0.584 with the ink, more than the trained network's (0.247); the erasing test, not the picture, shows the map is about the network.
+- **On photos too:** on Day 201's ResNet-18, setting 10% of pixels to the average colour where Grad-CAM pointed left 0.5770, against 0.6500 at random and 0.6670 from the centre outwards (1,000 CIFAR-10 test pictures).
+- **The build, on test pictures read once:**
+
+| Model | R on its day | test |
+|---|---|---|
+| CNN (Day 196) | 0.9768 | 0.9747 |
+| CNN + shift (Day 196) | 0.9824 | 0.9808 |
+| ViT + shift (Day 199) | 0.9450 | 0.9354 |
+| SimCLR, 100 labels (Day 200) | 0.8954 | 0.8783 |
+| CNN from scratch, 100 labels (Day 200) | 0.8142 | 0.7785 |
+| ResNet-18 fine-tuned, CIFAR-10 (Day 201) | 0.8708 | 0.8730 |
+
+  Every MNIST model was a little lower on test (0.2 to 3.6 points) and the ranking did not change. Moved 4 pixels, the shift-trained CNN kept 0.9054 and the ViT 0.8192. Grad-CAM erasing held on test digits (0.7015 against 0.8863 at random, 5% of the ink).
+- **Caveats:** one seed; only the CNN was checked to reproduce its day exactly; erasing makes pictures the networks never saw, which the random-erasing comparison controls for only in part.
+
+Study guide: [`day202_gradcam_build_complete_guide.pdf`](day202_gradcam_build_complete_guide.pdf) · Syntax walkthrough: [`day202_syntax_line_by_line.pdf`](day202_syntax_line_by_line.pdf) · [Run output](day202_run_output.txt)
+
+![Grad-CAM: one forward and one backward pass](gradcam_diagram.png)
+![Grad-CAM maps, erasing tests on digits and photos, the build and moved digits](gradcam_build_results.png)
