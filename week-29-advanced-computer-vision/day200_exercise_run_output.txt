@@ -1,0 +1,5 @@
+NT-Xent gradient against finite differences: largest gap 1.7e-10 (should be tiny)
+perfect pairs, tau 0.1: loss 0.0001, twin nearest 1.00 (by hand -log(e^10 / (e^10 + 2 e^0)) = 0.0001, 1.00)
+all projections equal, 8 views: loss 1.9459 (by hand log 7 = 1.9459)
+a view covering the whole picture, no ink change, no noise: largest change 0.0e+00 (by hand 0)
+1-nearest neighbour of [0.9, 0.1] and [0.2, 0.8]: accuracy 1.00 (by hand 1.00)

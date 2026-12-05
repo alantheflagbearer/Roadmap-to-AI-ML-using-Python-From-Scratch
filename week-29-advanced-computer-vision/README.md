@@ -64,3 +64,19 @@ Exercise: [`day199_exercise.py`](day199_exercise.py) holds `n_params`, `macs`, `
 
 ![Two ways to read a digit](cnn_vs_vit_diagram.png)
 ![Accuracy against data, NLL, training curves, moved digits and cost](cnn_vs_vit_results.png)
+
+## Day 200 — SimCLR: learning without labels
+[`day200_simclr.py`](day200_simclr.py) pretrains Day 196's CNN (without its last layer, 64 features) on the 50,000 MNIST training digits with no labels: two random views of each digit (crop, ink, noise), a projection head, and the NT-Xent loss written by hand and gradient-checked. Then 100, 1,000 or 10,000 labelled digits are used four ways. Choices on validation digits 0–4,999, results on 5,000–9,999; one seed.
+
+- **Pretraining helped most when labels were few:** with 100 labels a linear layer on SimCLR features reached 0.8954, against 0.8142 for the CNN from scratch and 0.5824 for a linear layer on random features. With 10,000 labels, fine-tuned 0.9782 against scratch 0.9770: the advantage was gone.
+- **The pretext task was not a safe guide:** the lowest temperature (0.1) found twins best (0.885 against 0.716 at temperature 1) but its nearest-neighbour vote fell from 0.887 to 0.869. Temperature 1 was chosen by the vote (0.891 against 0.890 at 0.3, within noise).
+- **Before the head beats after it:** 0.9440 against 0.9296 (1,000 labels, linear layer), as the paper found.
+- **The views are the lesson:** without crops the twin task became trivial (twin nearest 0.997) and the features got worse (0.9262).
+- **Caveat:** the fine-tuned and from-scratch networks pick their best pass on 5,000 labelled validation digits, which a real 100-label project would not have.
+
+Study guide: [`day200_simclr_complete_guide.pdf`](day200_simclr_complete_guide.pdf) · Syntax walkthrough: [`day200_syntax_line_by_line.pdf`](day200_syntax_line_by_line.pdf) · [Run output](day200_run_output.txt)
+
+Exercise: [`day200_exercise.py`](day200_exercise.py) holds `views`, `nt_xent`, `encoder`, `proj_head`, `train_simclr`, `features`, `linear_probe` and `knn_acc`. Its hand checks: the NT-Xent gradient against finite differences (gap 1.7e-10), the loss for perfect pairs and for identical projections (log 7), an unchanged view, and a nearest-neighbour vote. [Exercise output](day200_exercise_run_output.txt)
+
+![One SimCLR step](simclr_diagram.png)
+![Views, pretraining at three temperatures, few labels, ablations and the features](simclr_results.png)
