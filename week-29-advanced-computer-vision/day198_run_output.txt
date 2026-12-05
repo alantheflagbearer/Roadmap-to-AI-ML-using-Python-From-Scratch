@@ -1,0 +1,56 @@
+
+==============================================================================
+1. The network: what each part learns, and a gradient check
+==============================================================================
+MNIST ViT: patch 4, 64 numbers per token, 4 blocks of 4 heads, MLP width 128: 49 patch tokens + 1 class token
+  patch embedding   :   1,088 numbers
+  class token       :      64 numbers
+  positions         :   3,200 numbers
+  attention blocks  :  66,048 numbers
+  MLP blocks        :  66,816 numbers
+  final norm        :     128 numbers
+  TakeCls           :       0 numbers
+  output layer      :     650 numbers
+  total             : 137,994 numbers (Day 196's CNN: 109,562)
+gradient check, a narrower ViT on 28 x 28 images (16 numbers per token, 2 blocks): largest relative gap 1.7e-06
+
+==============================================================================
+2. The junction dataset: how many arms? (Day 47's images)
+==============================================================================
+training 200 (Day 47's seed 42), validation 100 (new seed 7), test 80 (Day 47's seed 999); images (3, 30, 30)
+step size 0.0003: best validation accuracy 0.330 at pass 14; after the last pass 0.290; 36 s
+step size 0.001: best validation accuracy 0.360 at pass 15; after the last pass 0.320; 52 s
+step size 0.003: best validation accuracy 0.370 at pass 8; after the last pass 0.290; 53 s
+chosen on validation: step size 0.003, pass 8; 20,676 numbers learned
+ViT, 200 training images: training accuracy 0.9350, test accuracy 0.3250 (26 of 80)
+Day 47 (its run output): LeNet5Style test accuracy 0.7750, TwoBlockConvNetRGB 0.7750 (on these same 80 test images; one image is 1/80 = 0.0125)
+ViT, 2,000 training images (seed 43), 30 passes (the same number of steps): best validation 0.950 at pass 26; test accuracy 0.9125 (73 of 80); 44 s
+
+==============================================================================
+3. MNIST: 10,000 digits, 15 passes, step size 0.001 (as Day 197)
+==============================================================================
+pre-norm, class token           : accuracy on R 0.9306, NLL 0.248 (best pass on A: 13); 816 s (54.4 s a pass)
+                                  accuracy on A after each pass: 0.736 0.833 0.845 0.885 0.881 0.891 0.899 0.884 0.889 0.915 0.907 0.908 0.919 0.908 0.914
+post-norm (Day 78), class token : accuracy on R 0.9468, NLL 0.195 (best pass on A: 13); 2215 s (147.7 s a pass)
+                                  accuracy on A after each pass: 0.585 0.806 0.873 0.903 0.895 0.909 0.916 0.926 0.923 0.921 0.920 0.928 0.934 0.916 0.929
+pre-norm, mean of tokens        : accuracy on R 0.9326, NLL 0.229 (best pass on A: 13); 818 s (54.6 s a pass)
+                                  accuracy on A after each pass: 0.763 0.850 0.871 0.884 0.900 0.898 0.894 0.913 0.912 0.917 0.913 0.918 0.920 0.914 0.917
+Day 197's bag of patches (learned positions, same digits, passes and step size; its run output): accuracy on R 0.9188
+
+==============================================================================
+4. Where the class token looks (last block, heads averaged)
+==============================================================================
+junction test images: patches holding arm pixels 0.140 of all
+  ViT trained on 200 images: class-token attention on them 0.079
+  ViT trained on 2,000 images: class-token attention on them 0.409
+MNIST R digits (1,000): patches holding ink 0.328 of all; class-token attention on them 0.579
+
+==============================================================================
+5. How far each layer looks: mean attention distance (patches)
+==============================================================================
+MNIST ViT, layers 1-4: 3.49, 3.52, 3.49, 3.45 (7 x 7 grid; uniform attention would give 3.61)
+junction ViT (200 images), layers 1-2: 3.07, 3.08 (6 x 6 grid; uniform 3.08)
+junction ViT (2,000 images), layers 1-2: 2.95, 3.00 (6 x 6 grid; uniform 3.08)
+MNIST ViT before training, layers 1-4: 3.62, 3.62, 3.61, 3.58
+
+total time 4085 s

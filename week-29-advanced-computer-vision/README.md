@@ -33,3 +33,19 @@ Exercise: [`day197_exercise.py`](day197_exercise.py) holds `patchify`, `unpatchi
 
 ![The first stage of a vision transformer](patch_embedding_diagram.png)
 ![Patches, shuffles, positions learned and patch size](patch_embedding_results.png)
+
+## Day 198 — A vision transformer from scratch
+[`day198_vit.py`](day198_vit.py) puts Day 197's patch tokens through transformer blocks built from Week 12's parts: a class token in front, pre-norm blocks of multi-head self-attention and a GELU MLP, each with its skip, and the class token's output read out. The whole network's backward pass agrees with finite differences (largest relative gap 1.7e-06). It is trained on Day 47's junction pictures (count the arms) and on 10,000 MNIST digits; choices on validation digits 0–4,999, results on 5,000–9,999.
+
+- **Junctions, 200 training pictures:** the ViT memorised (training 0.9350, test 0.3250) against 0.7750 for both of Day 47's CNNs. **With 2,000 pictures** and the same number of steps it reached 0.9125 on test. The CNNs were not retrained on 2,000, so this shows only that the ViT needed the data.
+- **MNIST:** pre-norm with a class token 0.9306, mean of the tokens 0.9326, Day 197's bag of patches 0.9188: attention between patches helped. Day 78's post-norm block reached 0.9468, but it also differs in its activation, starting weights, final norm and precision, on one seed, so this does not show post-norm is better.
+- **A speed trap:** dividing by `np.sqrt(16)` (a float64 number) silently turned the whole float32 network into float64 and made it 2–3 times slower; `16 ** 0.5` keeps float32.
+- **Where the class token looks:** on MNIST, patches with ink are 0.328 of all and got 0.579 of its attention. On junctions, arm patches are 0.140 of all; the 2,000-picture ViT put 0.409 of its attention on them, the 200-picture one only 0.079. Attention maps of a network that has not learned show nothing.
+- **How far each layer looks:** 3.49, 3.52, 3.49, 3.45 patches on MNIST against 3.61 for even attention: these small ViTs did not learn the locality a CNN starts with (averaged over heads).
+
+Study guide: [`day198_vit_complete_guide.pdf`](day198_vit_complete_guide.pdf) · Syntax walkthrough: [`day198_syntax_line_by_line.pdf`](day198_syntax_line_by_line.pdf) · [Run output](day198_run_output.txt)
+
+Exercise: [`day198_exercise.py`](day198_exercise.py) holds `LayerNorm`, `MHSA`, `GELU`, `Residual`, `PostBlock`, `ClsToken`, `TakeCls`, `vit`, `as_f64` and `grad_gap`. Its hand checks: the attention layer against Day 78's attention function (gap 2.2e-16) and gradient checks of two tiny ViTs, one of each order and pooling. [Exercise output](day198_exercise_run_output.txt)
+
+![A vision transformer](vit_diagram.png)
+![Attention on junctions and digits, step sizes, test accuracy, MNIST variants and attention distance](vit_results.png)

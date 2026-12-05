@@ -1,0 +1,3 @@
+attention layer against Day 78's attention function: largest gap 2.2e-16 (should be tiny); attention rows sum to 1: True
+tiny ViT (pre-norm, cls pooling, 2 blocks, 4 patches): largest relative gradient gap 9.4e-08 (should be tiny)
+tiny ViT (post-norm, mean pooling, 2 blocks, 4 patches): largest relative gradient gap 1.5e-06 (should be tiny)
