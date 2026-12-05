@@ -1,0 +1,77 @@
+
+==============================================================================
+1. One Q-learning run on the cliff walk (alpha 0.5, epsilon 0.1, gamma 1, 500 episodes)
+==============================================================================
+500 episodes, 10,229 steps in 0.1 s; first episode 457 steps, return -1,744; last 100 episodes: mean return -37.84
+the greedy route's return first reached -13 at episode 38 and stayed there from episode 57
+   <>>v>>>vv>>v
+   >>>vv>>>v>>v
+   >>>>>>>>>>>v
+   ^CCCCCCCCCCG
+learned Q against Day 204's exact Q*: largest gap on the 13 steps of the best route 0.0e+00; over all 148 state-action pairs 2.6 (median 0.07)
+Q(start, up) = -13.00, Q*(start, up) = -13.00; Q(start, right) = -113.00, Q*(start, right) = -113.00
+
+==============================================================================
+2. Q-learning against SARSA, 10 runs each on stream R (alpha 0.5, epsilon 0.1)
+==============================================================================
+Q-learning: reward while learning, last 100 episodes  -50.29 (runs -62.20 to -37.84); all 500  -56.01
+            final greedy route's return: -13 in 10 runs; distinct greedy returns over the last 100 episodes: 1 to 1
+            exact value of its epsilon-greedy policy (the way it behaves): mean -50.41 (runs -51.51 to -49.30)
+            highest row of the final greedy route: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2] (None = a loop)
+            after  10 episodes: greedy route's return, mean over runs  -100.00
+            after  25 episodes: greedy route's return, mean over runs  -100.00
+            after  50 episodes: greedy route's return, mean over runs   -56.50
+            after 100 episodes: greedy route's return, mean over runs   -13.00
+            after 200 episodes: greedy route's return, mean over runs   -13.00
+            after 500 episodes: greedy route's return, mean over runs   -13.00
+SARSA     : reward while learning, last 100 episodes  -26.73 (runs -41.87 to -21.92); all 500  -36.55
+            final greedy route's return: -17 in 10 runs; distinct greedy returns over the last 100 episodes: 2 to 4
+            exact value of its epsilon-greedy policy (the way it behaves): mean -23.56 (runs -27.37 to -22.06)
+            highest row of the final greedy route: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] (None = a loop)
+            after  10 episodes: greedy route's return, mean over runs  -100.00
+            after  25 episodes: greedy route's return, mean over runs  -100.00
+            after  50 episodes: greedy route's return, mean over runs   -83.20
+            after 100 episodes: greedy route's return, mean over runs   -75.30
+            after 200 episodes: greedy route's return, mean over runs   -50.00
+            after 500 episodes: greedy route's return, mean over runs   -17.00
+best policy for an agent that acts at random 1 time in 10 = Day 204's slip-0.1 grid: value of the start -20.71
+check: epsilon-greedy on the plain grid against greedy on the slip-0.1 grid, largest gap 0.0e+00
+Q-learning, run 1 of stream R:
+   <>>v>>>vv>>v
+   >>>vv>>>v>>v
+   >>>>>>>>>>>v
+   ^CCCCCCCCCCG
+SARSA, run 1 of stream R:
+   >>>>>>>>>>>v
+   ^>>>>^>>^^>v
+   ^^^^^^^^^>>v
+   ^CCCCCCCCCCG
+
+==============================================================================
+3. The step size alpha: chosen on stream A, reported on stream R
+==============================================================================
+Q-learning alpha  0.1: on A, reward per episode over 500 episodes   -69.54; greedy route settled on -13 at episode 301.2 (501 = never); final greedy policies that loop 0
+Q-learning alpha 0.25: on A, reward per episode over 500 episodes   -58.68; greedy route settled on -13 at episode 113.1 (501 = never); final greedy policies that loop 0
+Q-learning alpha  0.5: on A, reward per episode over 500 episodes   -55.51; greedy route settled on -13 at episode  58.0 (501 = never); final greedy policies that loop 0
+Q-learning alpha  0.9: on A, reward per episode over 500 episodes   -55.15; greedy route settled on -13 at episode  29.1 (501 = never); final greedy policies that loop 0
+Q-learning alpha  1.0: on A, reward per episode over 500 episodes   -56.04; greedy route settled on -13 at episode  25.1 (501 = never); final greedy policies that loop 0
+SARSA      alpha  0.1: on A, reward per episode over 500 episodes   -51.10; greedy route settled on -13 at episode 501.0 (501 = never); final greedy policies that loop 1
+SARSA      alpha 0.25: on A, reward per episode over 500 episodes   -38.19; greedy route settled on -13 at episode 501.0 (501 = never); final greedy policies that loop 1
+SARSA      alpha  0.5: on A, reward per episode over 500 episodes   -35.93; greedy route settled on -13 at episode 501.0 (501 = never); final greedy policies that loop 2
+SARSA      alpha  0.9: on A, reward per episode over 500 episodes   -53.91; greedy route settled on -13 at episode 501.0 (501 = never); final greedy policies that loop 7
+SARSA      alpha  1.0: on A, reward per episode over 500 episodes   -84.29; greedy route settled on -13 at episode 501.0 (501 = never); final greedy policies that loop 10
+chosen on A for Q-learning: alpha 0.9 (A -55.15); on R: reward per episode over 500 episodes -54.89
+chosen on A for SARSA: alpha 0.5 (A -35.93); on R: reward per episode over 500 episodes -36.55
+
+==============================================================================
+4. The slippery grid (slip 0.1): learned policies scored exactly
+==============================================================================
+Q-learning: on A (5 runs) alpha 0.05 -21.87, alpha 0.1 -22.77, alpha 0.25 -22.64; chosen alpha 0.05
+            on R (10 runs, 3,000 episodes): exact value of the learned greedy policy mean -22.23 (runs -24.82 to -20.83); best possible -20.71; gap -1.53
+            highest row of the learned route: [0, 0, 0, 0, 1, 1, 1, 1, 1, 1]; the best route's: 1
+SARSA     : on A (5 runs) alpha 0.05 -21.76, alpha 0.1 -22.31, alpha 0.25 -22.31; chosen alpha 0.05
+            on R (10 runs, 3,000 episodes): exact value of the learned greedy policy mean -22.19 (runs -24.34 to -21.78); best possible -20.71; gap -1.48
+            highest row of the learned route: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; the best route's: 1
+random moves when 10% exploration meets 10% slip: 1 - 0.9 x 0.9 = 0.19; on that grid the best route climbs to row 0 (value -27.81)
+
+total time 31 s

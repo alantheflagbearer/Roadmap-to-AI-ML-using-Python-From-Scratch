@@ -1,0 +1,7 @@
+corridor S . G, one Q-learning episode (alpha 0.5, no exploration): 2 steps, return -2
+  Q(S, right) = -1.75 (by hand -1.5 + 0.5 x (-1 + max Q(.) - (-1.5)) = -1.5 + 0.5 x (-1 - 1 + 1.5) = -1.75)
+  Q(., right) = -1.00 (by hand -1 + 0.5 x (-1 + 0 - (-1)) = -1: the goal ends, so no future term)
+after 200 episodes (alpha 1): Q(S, right) = -2.00, Q(., right) = -1.00 (by hand -2 and -1)
+epsilon 0.2, 100,000 choices: [0.052, 0.848, 0.051, 0.05] (by hand 0.05, 0.85, 0.05, 0.05: 0.8 + 0.2 / 4 for the best)
+eps_policy row with epsilon 0.1: [0.025, 0.925, 0.025, 0.025] (by hand 0.025, 0.925, 0.025, 0.025)
+greedy_walk on Day 204's Q*: (-13.0, 13) (by hand: the edge route, -13 in 13 steps)

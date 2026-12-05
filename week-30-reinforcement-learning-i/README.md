@@ -33,3 +33,19 @@ Exercise: [`day204_exercise.py`](day204_exercise.py) holds `mdp_from_grid`, `eva
 
 ![One Bellman backup](mdp_diagram.png)
 ![Best values and policies, value iteration settling, the random policy simulated against its exact value, the slip, and sweeps against gamma](mdp_results.png)
+
+## Day 205 — Q-learning from scratch: learning the grid without a model
+[`day205_q_learning.py`](day205_q_learning.py) gives the agent no model at all — only the reward and next state after each of its own steps — and learns action values Q(s, a) by Q-learning and by its on-policy twin SARSA. Day 204's exact answers are the answer key: Q*, the best values, and exact evaluation of whatever policy was learned. Settings are chosen on one stream of runs (A) and reported on another (R), 10 runs each.
+
+- **Q-learning finds Q\* on the route that matters:** after 500 episodes the largest gap between learned Q and Day 204's Q\* on the 13 steps of the best route was 0.0e+00 (over all 148 state-action pairs, 2.6); the greedy route was the edge route (-13) in all 10 runs.
+- **SARSA collects more while learning:** -26.73 per episode over the last 100 episodes against Q-learning's -50.29, because its target includes its own random steps and it learns a route along the top row (-17). Q-learning walks the optimal route but explores right beside the cliff; the exact value of that behaviour is -50.41.
+- **The best possible while exploring is computable:** acting at random 1 time in 10 is exactly Day 204's slip-0.1 grid (gap 0.0e+00), whose best value is -20.71; SARSA's behaviour scores -23.56 and its greedy route is still changing (2 to 4 different routes over the last 100 episodes).
+- **Step size, chosen on A:** Q-learning's reward hardly depends on alpha (-69.54 to -55.15) but its route settles after 25.1 episodes at alpha 1 against 301.2 at 0.1; SARSA collapses at large alpha (-84.29 at alpha 1, where 10 of 10 final greedy policies loop). Chosen: 0.9 for Q-learning (-54.89 on R), 0.5 for SARSA (-36.55 on R).
+- **Slippery grid, scored exactly:** learned policies averaged -22.23 (Q-learning) and -22.19 (SARSA) against the best possible -20.71. All 10 SARSA routes climbed to row 0, and Day 204's model says why: exploring 10% on ground that slips 10% is 19% random moves, where the best route climbs to row 0.
+
+Study guide: [`day205_q_learning_complete_guide.pdf`](day205_q_learning_complete_guide.pdf) · Syntax walkthrough: [`day205_syntax_line_by_line.pdf`](day205_syntax_line_by_line.pdf) · [Run output](day205_run_output.txt)
+
+Exercise: [`day205_exercise.py`](day205_exercise.py) holds `eps_greedy`, `td_control` (Q-learning or SARSA), `greedy_walk` and `eps_policy`. Its hand checks: one Q-learning update on a three-cell corridor (-1.5 becomes -1.75), the corridor's values learned exactly (-2 and -1), epsilon-greedy's action frequencies, and the edge route followed from Day 204's Q\*. [Exercise output](day205_exercise_run_output.txt)
+
+![The Q-learning and SARSA updates](td_update_diagram.png)
+![Reward while learning, the learned routes, the greedy route during training, the step size, and the slippery grid scored exactly](q_learning_results.png)
