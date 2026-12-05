@@ -1,0 +1,47 @@
+
+==============================================================================
+1. Size and cost of the two networks
+==============================================================================
+CNN: 109,562 numbers learned; 552,576 multiply-adds per image; 0.056 ms per image to predict (median of 5, batches of 500)
+ViT: 137,994 numbers learned; 7,884,416 multiply-adds per image; 2.258 ms per image to predict (median of 5, batches of 500)
+ViT / CNN: 1.26 x the numbers learned, 14.3 x the multiply-adds, 40.2 x the time per image
+
+==============================================================================
+2. How much data each needs: every run sees 150,000 training examples
+==============================================================================
+CNN on  1,000 digits (150 passes): accuracy on R 0.9272, NLL 0.272; best pass on A 11; 0.8 s a pass
+ViT on  1,000 digits (150 passes): accuracy on R 0.8218, NLL 0.904; best pass on A 99; 15.3 s a pass
+CNN on  3,000 digits ( 50 passes): accuracy on R 0.9584, NLL 0.164; best pass on A 15; 1.5 s a pass
+ViT on  3,000 digits ( 50 passes): accuracy on R 0.8904, NLL 0.492; best pass on A 42; 24.3 s a pass
+CNN on 10,000 digits ( 15 passes): accuracy on R 0.9780, NLL 0.096; best pass on A 12; 3.7 s a pass
+ViT on 10,000 digits ( 15 passes): accuracy on R 0.9306, NLL 0.248; best pass on A 13; 55.4 s a pass
+CNN on 30,000 digits (  5 passes): accuracy on R 0.9808, NLL 0.067; best pass on A 4; 10.1 s a pass
+ViT on 30,000 digits (  5 passes): accuracy on R 0.9468, NLL 0.176; best pass on A 4; 146.2 s a pass
+ 1,000 digits: CNN minus ViT accuracy +0.1054
+ 3,000 digits: CNN minus ViT accuracy +0.0680
+10,000 digits: CNN minus ViT accuracy +0.0474
+30,000 digits: CNN minus ViT accuracy +0.0340
+
+==============================================================================
+3. Does Day 196's 2-pixel shift help one more than the other?
+==============================================================================
+CNN on  1,000 digits: without shift 0.9272, with shift 0.9660 (gain +0.0388)
+ViT on  1,000 digits: without shift 0.8218, with shift 0.9004 (gain +0.0786)
+CNN on 10,000 digits: without shift 0.9780, with shift 0.9772 (gain -0.0008)
+ViT on 10,000 digits: without shift 0.9306, with shift 0.9450 (gain +0.0144)
+
+==============================================================================
+4. Moved digits: every R digit shifted right by 1-4 pixels (10,000-digit networks)
+==============================================================================
+CNN         : accuracy 0 px 0.9780, 1 px 0.9636, 2 px 0.8738, 3 px 0.6674, 4 px 0.4410; same answer as unmoved 0.971, 0.875, 0.667, 0.441
+ViT         : accuracy 0 px 0.9306, 1 px 0.9064, 2 px 0.8020, 3 px 0.6282, 4 px 0.4506; same answer as unmoved 0.901, 0.788, 0.617, 0.448
+CNN + shift : accuracy 0 px 0.9772, 1 px 0.9768, 2 px 0.9698, 3 px 0.9506, 4 px 0.8912; same answer as unmoved 0.984, 0.974, 0.954, 0.895
+ViT + shift : accuracy 0 px 0.9450, 1 px 0.9408, 2 px 0.9278, 3 px 0.9000, 4 px 0.8204; same answer as unmoved 0.934, 0.913, 0.894, 0.825
+
+==============================================================================
+5. The tradeoffs measured today
+==============================================================================
+CNN: 109,562 numbers, 552,576 multiply-adds, 0.056 ms per image; accuracy 0.9272 with 1,000 digits, 0.9808 with 30,000; 3.7 s a pass on 10,000; 4-pixel move: 0.4410
+ViT: 137,994 numbers, 7,884,416 multiply-adds, 2.258 ms per image; accuracy 0.8218 with 1,000 digits, 0.9468 with 30,000; 55.4 s a pass on 10,000; 4-pixel move: 0.4506
+
+total time 9083 s

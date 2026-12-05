@@ -1,0 +1,5 @@
+convolution 1 -> 3 channels, 2 x 2 kernel, stride 2, on 8 x 8: 192 multiply-adds (by hand 16 positions x 4 x 3 = 192)
+dense 64 -> 10: 640 multiply-adds (by hand 640)
+patch embedding, 4 x 4 patches of an 8 x 8 image -> 5 numbers: 320 multiply-adds (by hand 4 x 16 x 5 = 320)
+... then one attention layer on 4 tokens of 6: 768 multiply-adds (by hand 4 x 4 x 6 x 6 + 2 x 4 x 4 x 6 = 768)
+translate down 2, left 1: the pixel moves to (3, 0) (by hand (3, 0)); right 4 pushes it off: 0 pixels left (by hand 0)

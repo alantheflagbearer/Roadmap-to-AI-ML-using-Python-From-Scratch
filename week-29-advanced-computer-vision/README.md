@@ -49,3 +49,18 @@ Exercise: [`day198_exercise.py`](day198_exercise.py) holds `LayerNorm`, `MHSA`, 
 
 ![A vision transformer](vit_diagram.png)
 ![Attention on junctions and digits, step sizes, test accuracy, MNIST variants and attention distance](vit_results.png)
+
+## Day 199 — CNN vs ViT: honest tradeoffs
+[`day199_cnn_vs_vit.py`](day199_cnn_vs_vit.py) puts Day 196's CNN and Day 198's ViT, of similar size (109,562 and 137,994 numbers), side by side on MNIST: cost, how much data each needs (1,000 to 30,000 training digits, every run seeing 150,000 examples), whether Day 196's 2-pixel shift helps one more, and digits moved sideways by 1–4 pixels. Settings fixed before the run; best pass on validation digits 0–4,999, results on 5,000–9,999; one seed, step size not tuned per model.
+
+- **Cost:** the ViT did 14.3 x the multiply-adds (7,884,416 against 552,576 per digit) and took 40.2 x the time per digit.
+- **Data:** the CNN won at every size, and the gap shrank: 1,000 digits 0.9272 against 0.8218, 3,000 0.9584 / 0.8904, 10,000 0.9780 / 0.9306, 30,000 0.9808 / 0.9468. The ViT needed between 3,000 and 10,000 digits to pass what the CNN reached with 1,000. At 30,000 both had only 5 passes.
+- **Augmentation:** the shift helped the ViT about twice as much with 1,000 digits (+0.0786 against +0.0388), and not the CNN with 10,000 (-0.0008); it did not close the gap.
+- **Moved digits:** neither network was shift-proof. Moved 4 pixels, the CNN fell to 0.4410 and the ViT to 0.4506: the CNN's convolutions move with the digit, but its dense head does not. Trained with the shift: 0.8912 and 0.8204.
+
+Study guide: [`day199_cnn_vs_vit_complete_guide.pdf`](day199_cnn_vs_vit_complete_guide.pdf) · Syntax walkthrough: [`day199_syntax_line_by_line.pdf`](day199_syntax_line_by_line.pdf) · [Run output](day199_run_output.txt)
+
+Exercise: [`day199_exercise.py`](day199_exercise.py) holds `n_params`, `macs`, `translate`, `consistency` and `time_per_image`. Its hand checks: multiply-adds of a tiny convolution, dense layer, patch embedding and attention layer against counts by hand, and a pixel moved by `translate`. [Exercise output](day199_exercise_run_output.txt)
+
+![Two ways to read a digit](cnn_vs_vit_diagram.png)
+![Accuracy against data, NLL, training curves, moved digits and cost](cnn_vs_vit_results.png)
