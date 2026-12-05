@@ -1,0 +1,70 @@
+
+==============================================================================
+1. The agent-environment loop on the cliff walk (4 x 12)
+==============================================================================
+states 48, actions 4 (up, right, down, left); rewards: -1 a step, -100 for falling (and back to the start)
+   ............
+   ............
+   ............
+   SCCCCCCCCCCG
+first five steps of a random agent:
+  t=0: state 36 -> action ^ -> state 24, reward -1
+  t=1: state 24 -> action < -> state 24, reward -1
+  t=2: state 24 -> action > -> state 25, reward -1
+  t=3: state 25 -> action ^ -> state 13, reward -1
+  t=4: state 13 -> action < -> state 12, reward -1
+one random episode: 9,142 steps, 895 falls, return (gamma 1) -97,747
+  discounted return from the start, gamma 0.9: -131.1189 backwards, -131.1189 summed forwards
+
+==============================================================================
+2. Hand-written policies on the grid, and the discount
+==============================================================================
+edge  route: 13 steps, return -13
+   ............
+   ............
+   ************
+   SCCCCCCCCCCG
+safe  route: 17 steps, return -17
+   ************
+   *..........*
+   *..........*
+   SCCCCCCCCCCG
+random policy, 100 episodes: return mean -72,384 (median -56,680); falls a median 518; steps a median 5,650
+discounted return of each route from the start:
+  gamma  1.0: edge  -13.000, safe  -17.000; edge better by 4.00000
+  gamma 0.99: edge  -12.248, safe  -15.706; edge better by 3.45778
+  gamma  0.9: edge   -7.458, safe   -8.332; edge better by 0.87415
+  gamma  0.5: edge   -2.000, safe   -2.000; edge better by 0.00023
+slippery grid (1 move in 10 random), edge route, 1,000 episodes: mean return -55.5
+slippery grid (1 move in 10 random), safe route, 1,000 episodes: mean return -36.5
+
+==============================================================================
+3. CartPole from the equations of motion: does the pole fall as it should?
+==============================================================================
+upright and still, no push, 100 steps: angle stays 0.0e+00 rad
+small tip, no push: theta'' = lambda^2 theta, lambda = sqrt(g / (l (4/3 - m / (M + m)))) = 3.9719 per second
+  after 0.5 s: simulated angle 0.003443 rad; equation theta0 cosh(lambda t) = 0.003712 rad
+  with steps ten times smaller: 0.003683 rad (Euler's method lags; the gap shrinks with the step)
+from 0.01 rad with no push the pole passes 12 degrees after 0.98 s (49 steps)
+
+==============================================================================
+4. CartPole policies: 100 episodes per stream; rule weights chosen on A, reported on R
+==============================================================================
+random                      : mean length on R   21.4 (min 8, max 62); reached the 500-step limit 0 times; failed: pole fell 100, cart left the track 0
+always right                : mean length on R    9.3 (min 8, max 11); reached the 500-step limit 0 times; failed: pole fell 100, cart left the track 0
+lean (theta)                : mean length on R   41.4 (min 25, max 62); reached the 500-step limit 0 times; failed: pole fell 100, cart left the track 0
+lean + spin (theta, theta') : mean length on R  479.3 (min 297, max 500); reached the 500-step limit 86 times; failed: pole fell 0, cart left the track 14
+all four numbers, w = (a, b, 1, 1): 16 pairs (a, b) tried on A in 3 s; 6 of them always reached the limit on A
+chosen on A: a = 0.1, b = 0.1 (mean length on A 500.0); on R: mean 500.0, reached the limit 100 of 100 times
+
+==============================================================================
+5. How many episodes before an average can be trusted?
+==============================================================================
+lean + spin on R: mean 479.3, spread (standard deviation) 53.0
+  average of   5 episodes: 95% of averages between  424.8 and  500.0
+  average of  10 episodes: 95% of averages between  444.8 and  500.0
+  average of  30 episodes: 95% of averages between  458.1 and  495.7
+  average of 100 episodes: 95% of averages between  467.7 and  489.1
+the same policy on stream A: mean 488.8; on R 479.3 (same policy, different episodes)
+
+total time 6 s

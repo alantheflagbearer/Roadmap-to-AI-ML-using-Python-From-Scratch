@@ -1,0 +1,8 @@
+cliff walk: start cell 36 (row 3, column 0 = 3 x 12 + 0 = 36); up -> 24 (by hand 24); left -> 36 (by hand 36, the edge)
+step right from the start: (36, -100.0, False, {'fell': True}) (by hand: back to 36, reward -100, not done)
+from cell 35 (row 2, column 11) step down: (47, -1.0, True, {'fell': False}) (by hand: cell 47 = the goal, reward -1, done)
+returns of [1, 1, 1] with gamma 0.5: [1.75, 1.5, 1.0] (by hand 1 + 0.5 x 1.5 = 1.75, 1 + 0.5 x 1 = 1.5, 1)
+CartPole, one push right from rest: [0.0, 0.19512, 0.0, -0.29268]
+  by hand: x' = 0.02 x 9.7561 = 0.19512, theta' = 0.02 x -14.6341 = -0.29268 (pushing right tips the pole left)
+small-angle growth rate: sqrt(9.8 / (0.5 x (4/3 - 0.1/1.1))) = 3.9719 per second
+always pushing right: the episode lasts 10 steps

@@ -2,11 +2,11 @@
 
 A daily-practice log following a 52-week (365-day) roadmap from Python fundamentals through classical ML, deep learning, and into applied AI. Most lessons don't just call a library function — they build the underlying idea (gradient descent, backprop, convolution, dropout...) from scratch in NumPy first, then show the framework equivalent. Each day is a self-contained script; from Week 1 onward, most days add a paired study guide (a concept walkthrough and a line-by-line syntax breakdown, both PDF).
 
-**Currently on Day 202** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
+**Currently on Day 203** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
 
 ## How this repo is organized
 
-- **One folder per week** (`week-01-python-foundations/` … `week-29-advanced-computer-vision/`) — each holds that week's scripts, study-guide PDFs, diagrams, and run outputs, plus its own `README.md` with a day-by-day index. Open a week's `README.md` first; it links to everything inside.
+- **One folder per week** (`week-01-python-foundations/` … `week-30-reinforcement-learning-i/`) — each holds that week's scripts, study-guide PDFs, diagrams, and run outputs, plus its own `README.md` with a day-by-day index. Open a week's `README.md` first; it links to everything inside.
 - **`practice-drills/`** — short standalone Python-fundamentals exercises (`pfdsNN.py`), numbered independently of the daily roadmap.
 - Root-level `titanic.csv`, `titanic.db`, and `students.csv` are the shared datasets several early weeks use; each is also copied into every week folder whose scripts need it, so any single week folder runs standalone without reaching outside itself.
 
@@ -43,8 +43,9 @@ A daily-practice log following a 52-week (365-day) roadmap from Python fundament
 | 27 | 182–188 | MLOps II — Pipelines & Scaling | [→ folder](week-27-mlops-pipelines-scaling) |
 | 28 | 189–195 | Computer Vision Beyond Classification | [→ folder](week-28-computer-vision-beyond-classification) |
 | 29 | 196–202 | Advanced Computer Vision | [→ folder](week-29-advanced-computer-vision) |
+| 30 | 203 (of 203–209) | Reinforcement Learning I — in progress | [→ folder](week-30-reinforcement-learning-i) |
 
-Weeks 30 onward (reinforcement learning, and much further — see the full syllabus) haven't been built yet. Starting Week 9, weeks whose theme is one major model get built with a new two-track structure: Days 1–6 each add a short, lightweight exercise script alongside the usual full lesson, and Day 7 combines the six exercises into one final trained model.
+Weeks 31 onward (reinforcement learning II and RLHF, and much further — see the full syllabus) haven't been built yet. Starting Week 9, weeks whose theme is one major model get built with a new two-track structure: Days 1–6 each add a short, lightweight exercise script alongside the usual full lesson, and Day 7 combines the six exercises into one final trained model.
 
 Starting with Week 6, the same small neural-network library — written entirely in NumPy, no framework — is extended week over week: the `net.forward()` / `net.backward()` core built on Day 36 is still what every later script, all the way through Day 62, trains against; Week 10 starts a new cell, the LSTM.
 
@@ -130,7 +131,7 @@ Starting with Week 6, the same small neural-network library — written entirely
 | ![Mixup and CutMix](week-29-advanced-computer-vision/mixup_cutmix_results.png) Mixup and CutMix: soft answers, calibration and occlusion on MNIST — Day 196 | ![Patch embeddings](week-29-advanced-computer-vision/patch_embedding_results.png) An image as a sequence of patches: positions, shuffles and patch size — Day 197 |
 | ![Vision transformer](week-29-advanced-computer-vision/vit_results.png) A vision transformer from scratch on junctions and MNIST: where attention looks — Day 198 | ![CNN vs ViT](week-29-advanced-computer-vision/cnn_vs_vit_results.png) Day 196's CNN against Day 198's ViT: cost, data, augmentation and moved digits — Day 199 |
 | ![SimCLR](week-29-advanced-computer-vision/simclr_results.png) SimCLR without labels, then 100 to 10,000 labels: probes, fine-tuning and ablations — Day 200 | ![Transfer learning](week-29-advanced-computer-vision/transfer_results.png) A pretrained ResNet-18 on CIFAR-10: input size, frozen against fine-tuned against scratch — Day 201 |
-| ![Grad-CAM and the build](week-29-advanced-computer-vision/gradcam_build_results.png) Grad-CAM by hand and on a ResNet, tested by erasing; the week's models once on test pictures — Day 202 | |
+| ![Grad-CAM and the build](week-29-advanced-computer-vision/gradcam_build_results.png) Grad-CAM by hand and on a ResNet, tested by erasing; the week's models once on test pictures — Day 202 | ![RL environments](week-30-reinforcement-learning-i/rl_env_results.png) Two environments from scratch: the cliff walk and CartPole from its physics, with hand-written policies — Day 203 |
 
 ## Featured project: Titanic EDA (Day 13)
 
