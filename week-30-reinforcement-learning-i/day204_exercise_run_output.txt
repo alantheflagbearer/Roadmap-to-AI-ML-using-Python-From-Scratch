@@ -1,0 +1,8 @@
+corridor S . G: P (3, 4, 3), cells that end [2] (by hand: only the goal, cell 2)
+best values, gamma 1: [-2.0, -1.0, 0.0] (by hand: two steps -2, one step -1, the goal 0); actions [1, 1] (1 = right); 3 sweeps
+best values, gamma 0.9: [-1.9, -1.0, 0.0] (by hand: -1 + 0.9 x -1 = -1.9, -1, 0)
+random policy, gamma 1: [-12.0, -8.0, 0.0] (by hand: V(S) = -1 + 3/4 V(S) + 1/4 V(.), V(.) = -1 + 1/4 V(S) + 1/2 V(.), so V(.) = -8, V(S) = -12)
+the same by sweeps: [-12.0, -8.0, 0.0] after 187 sweeps
+policy iteration: values [-2.0, -1.0, 0.0] in 2 rounds
+slippery grid (slip 0.1), cell 25, action right: P(26) = 0.925 (by hand 0.9 + 0.1 / 4 = 0.925), P(36) = 0.025 (by hand 0.1 / 4: a slip down falls)
+  expected reward -3.475 (by hand 0.975 x -1 + 0.025 x -100 = -3.475); every live row sums to 1: True

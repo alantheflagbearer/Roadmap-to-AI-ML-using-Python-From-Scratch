@@ -17,3 +17,19 @@ Exercise: [`day203_exercise.py`](day203_exercise.py) holds `GridWorld`, `CLIFF`,
 
 ![The agent-environment loop](rl_loop_diagram.png)
 ![Routes, the discount, the random agent, the physics check and CartPole policies](rl_env_results.png)
+
+## Day 204 — Markov decision processes: solving the grid exactly
+[`day204_mdp.py`](day204_mdp.py) writes Day 203's cliff walk down completely as a Markov decision process — a table P[s, a, s'] of next-state chances and R[s, a] of expected rewards, built from the environment's own rules — and then computes, rather than learns: the value of any policy, and the best policy, by policy evaluation, value iteration and policy iteration. Every computed number is checked against the simulator on stream R.
+
+- **The model matches the simulator:** P is 48 x 4 x 48 and every live row sums to 1; on the slippery grid, "right" from cell 25 reaches cell 26 with chance 0.925 (0.9 + 0.1 / 4), and 100,000 simulated steps differed from P by at most 0.0018.
+- **The random agent's exact value is -65,375.1.** Day 203 estimated it from 100 episodes as -72,384 — -1.11 standard errors away, ordinary noise; 2,000 new episodes averaged -63,627 (standard error 1,417).
+- **Iterative evaluation slows as gamma nears 1:** 31, 198 and 2,034 sweeps for gamma 0.5, 0.9 and 0.99, each matching the one-call linear solve to 1e-6 or better.
+- **Value iteration:** 15 sweeps (the largest change was exactly 1 for 14 sweeps, the distance of the farthest cell, then 0) to the edge route, worth -13.0; policy iteration from the random policy took 10 rounds and reached identical values.
+- **The slippery grid:** the best route climbs away from the cliff as moves get less reliable (1 row above it with no slip, 2 at slip 0.05 and 0.1, 3 at slip 0.2). At slip 0.1 the computed value is -20.71; 10,000 simulated episodes averaged -20.62 (standard error 0.19). Day 203's hand-written routes scored -55.5 and -36.5 on the same grid.
+
+Study guide: [`day204_mdp_complete_guide.pdf`](day204_mdp_complete_guide.pdf) · Syntax walkthrough: [`day204_syntax_line_by_line.pdf`](day204_syntax_line_by_line.pdf) · [Run output](day204_run_output.txt)
+
+Exercise: [`day204_exercise.py`](day204_exercise.py) holds `mdp_from_grid`, `evaluate_exact`, `evaluate_iter`, `q_values`, `greedy`, `value_iteration` and `policy_iteration`. Its hand checks use a three-cell corridor S . G: best values [-2, -1, 0], -1.9 with gamma 0.9, and the random policy's [-12, -8, 0] solved on paper; plus the slippery chance 0.925 and expected reward -3.475. [Exercise output](day204_exercise_run_output.txt)
+
+![One Bellman backup](mdp_diagram.png)
+![Best values and policies, value iteration settling, the random policy simulated against its exact value, the slip, and sweeps against gamma](mdp_results.png)

@@ -1,0 +1,58 @@
+
+==============================================================================
+1. The MDP of the cliff walk, built from the environment's rules
+==============================================================================
+P: (48, 4, 48) (state, action, next state); R: (48, 4); states that end: 11 (the goal and 10 cliff cells)
+every row of P sums to 1: True; largest error 0.0e+00
+from the start, action right: next state 36 with probability 1.00, expected reward -100 (over the edge and back)
+slippery grid (slip 0.1), cell 25 (row 2, column 1), action right: 13 0.025, 24 0.025, 26 0.925, 36 0.025; expected reward -3.48
+the simulator, 100,000 steps right from cell 25: 13 0.026, 24 0.025, 26 0.923, 36 0.026; largest gap to P 0.0018
+
+==============================================================================
+2. Policy evaluation: the value of a policy
+==============================================================================
+random policy, gamma 1: exact value of the start -65,375.1 (0.3 ms, one linear solve); Day 203's average of 100 episodes -72,384
+2,000 more random episodes (stream R): mean -63,627, standard error 1,417; exact value +1.23 standard errors away
+an average of 100 episodes has a standard error of about 6,338: Day 203's -72,384 was -1.11 of them from the exact value
+edge route, gamma 1: exact value of the start -13.0 (Day 203: -13)
+random policy, gamma  0.5:    31 sweeps to settle; largest gap to the exact solve 9.5e-09; value of the start -43.94
+random policy, gamma  0.9:   198 sweeps to settle; largest gap to the exact solve 8.6e-08; value of the start -150.90
+random policy, gamma 0.99: 2,034 sweeps to settle; largest gap to the exact solve 9.7e-07; value of the start -1,072.24
+
+==============================================================================
+3. Value iteration on the cliff walk (gamma 1)
+==============================================================================
+15 sweeps, 0.2 ms; best value of the start -13.0
+largest change per sweep: [1.0, 0.0] (14 sweeps of exactly 1, then 0); farthest cell from the goal: 14 steps
+   >>>>>>>>>>>v
+   >>>>>>>>>>>v
+   >>>>>>>>>>>v
+   ^CCCCCCCCCCG
+Bellman check: largest |max_a Q(s, a) - V(s)| = 0.0e+00
+walked in the simulator: 13 steps, return -13
+
+==============================================================================
+4. Policy iteration (gamma 1), starting from the random policy
+==============================================================================
+10 rounds of evaluate-then-improve (0.4 ms); value of the start -13.0; largest gap to value iteration's values 0.0e+00
+
+==============================================================================
+5. The slippery grid: the best policy when moves go astray
+==============================================================================
+slip  0.0, gamma 1.0: value of the start   -13.00; the route climbs to row 2 (1 above the cliff); 15 sweeps
+slip  0.0, gamma 0.9: value of the start    -7.46; the route climbs to row 2 (1 above the cliff); 15 sweeps
+slip 0.05, gamma 1.0: value of the start   -17.52; the route climbs to row 1 (2 above the cliff); 54 sweeps
+slip 0.05, gamma 0.9: value of the start    -9.51; the route climbs to row 1 (2 above the cliff); 44 sweeps
+slip  0.1, gamma 1.0: value of the start   -20.71; the route climbs to row 1 (2 above the cliff); 67 sweeps
+slip  0.1, gamma 0.9: value of the start   -11.35; the route climbs to row 1 (2 above the cliff); 53 sweeps
+slip  0.2, gamma 1.0: value of the start   -28.63; the route climbs to row 0 (3 above the cliff); 98 sweeps
+slip  0.2, gamma 0.9: value of the start   -15.26; the route climbs to row 0 (3 above the cliff); 68 sweeps
+best policy, slip 0.1, gamma 1:
+   >>>>>>>>>>>v
+   >>>>>>>>>>>v
+   ^^^^^^^^^^>v
+   ^CCCCCCCCCCG
+simulated on stream R, 10,000 episodes: mean return -20.62 (standard error 0.19); computed value -20.71
+Day 203's hand-written routes on the slippery grid: edge -55.5, safe -36.5
+
+total time 26 s
