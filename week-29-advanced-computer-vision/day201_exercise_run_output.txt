@@ -1,0 +1,7 @@
+cifar: (3, 32, 32, 3) uint8, labels [3, 8, 8] = ['cat', 'ship', 'ship']
+white pixel, red channel: 2.2489 (by hand (1 - 0.485) / 0.229 = 2.2489)
+flat picture resized 32 -> 224: shape (1, 3, 224, 224), spread of each channel 2.7e-08 (by hand 0)
+new last layer: 5,130 numbers (by hand 512 x 10 + 10 = 5,130); whole network 11,181,642 (by hand 11,689,512 - 513,000 + 5,130 = 11,181,642)
+map sides after the stem and stages 1-4 at 224: [56, 56, 28, 14, 7] (by hand 56, 56, 28, 14, 7)
+features of two pictures: shape (2, 512) (by hand (2, 512))
+only the last layer free: 5,130 numbers learn (by hand 5,130)

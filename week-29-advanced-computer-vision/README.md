@@ -80,3 +80,21 @@ Exercise: [`day200_exercise.py`](day200_exercise.py) holds `views`, `nt_xent`, `
 
 ![One SimCLR step](simclr_diagram.png)
 ![Views, pretraining at three temperatures, few labels, ablations and the features](simclr_results.png)
+
+## Day 201 — Transfer learning with a pretrained ResNet-18
+[`day201_transfer_learning.py`](day201_transfer_learning.py) reuses Microsoft's ResNet-18, trained on ImageNet, on CIFAR-10 in PyTorch (weights and pictures cached outside the repo). The 50,000 training pictures are shuffled once: the first 100, 1,000 or 5,000 are labelled, 2,000 others (A) are used for every choice, and results are reported on CIFAR test pictures 0–4,999 (R); test pictures 5,000–9,999 are kept for Day 202. One seed.
+
+- **Input size mattered as much as the method:** frozen features with one linear layer (5,000 labels) gave 0.5560 on A at CIFAR's own 32 x 32 and 0.8275 when enlarged to 224 x 224 (0.8248 on R), at 48 times the cost per picture.
+- **Pretraining did most of the work:** with 1,000 labels, frozen features 0.7970 and fine-tuning 0.8086, against 0.3652 for the same network from scratch on the same budget (10,000 examples seen) and 0.3144 for a linear layer on random features.
+- **Fine-tuning needs enough labels:** with 100 labels it was below the frozen features (0.5614 against 0.6674); with 5,000 it was above (0.8708 against 0.8248).
+- **Freezing stages 1–3 did not pay:** stage 4 plus the last layer (75% of the numbers) reached 0.7842, below both the whole network and the last layer alone; likely reasons are discussed in the guide, not tested.
+- **Caveats:** from scratch with 10,000 examples seen is a short budget (2 passes with 5,000 labels), so it says little about what a ResNet trained for long could do; step sizes not tuned; no augmentation; the best check uses 2,000 labelled A pictures.
+
+The 5,000-label fine-tuned network is saved outside the repo (44.8 MB) for Day 202.
+
+Study guide: [`day201_transfer_learning_complete_guide.pdf`](day201_transfer_learning_complete_guide.pdf) · Syntax walkthrough: [`day201_syntax_line_by_line.pdf`](day201_syntax_line_by_line.pdf) · [Run output](day201_run_output.txt)
+
+Exercise: [`day201_exercise.py`](day201_exercise.py) holds `cifar`, `norm_stats`, `to_input`, `load_resnet`, `batches`, `features`, `scores`, `accuracy`, `n_trainable` and `finetune`. Its hand checks: normalising a white pixel (2.2489), a flat picture staying flat when enlarged, the new last layer's 5,130 numbers, the map sides 56, 56, 28, 14, 7 at 224, and only the last layer free. [Exercise output](day201_exercise_run_output.txt)
+
+![What is reused and what is new](transfer_diagram.png)
+![ImageNet's guesses, input size, few labels, training, how much to fine-tune, per class](transfer_results.png)

@@ -1,0 +1,51 @@
+labelled pool 5,000 (first n of a fixed shuffle of the 50,000 training pictures), A 2,000 other training pictures, R 5,000 test pictures; pictures 32 x 32 x 3
+classes: airplane, automobile, bird, cat, deer, dog, frog, horse, ship, truck; R has 488-513 of each
+
+==============================================================================
+1. The pretrained network, and what it makes of CIFAR pictures
+==============================================================================
+  stem (7 x 7 convolution)  :      9,536 numbers
+  stage 1                   :    147,968 numbers
+  stage 2                   :    525,568 numbers
+  stage 3                   :  2,099,712 numbers
+  stage 4                   :  8,393,728 numbers
+  last layer (512 -> 1,000) :    513,000 numbers
+  total                     : 11,689,512 numbers, trained on ImageNet's 1,000 classes
+  airplane   -> ImageNet's guess: safety pin (0.18)
+  automobile -> ImageNet's guess: moving van (0.52)
+  bird       -> ImageNet's guess: toy terrier (0.30)
+  cat        -> ImageNet's guess: sweatshirt (0.09)
+  deer       -> ImageNet's guess: black-and-tan coonhound (0.13)
+  dog        -> ImageNet's guess: English foxhound (0.55)
+  frog       -> ImageNet's guess: three-toed sloth (0.48)
+  horse      -> ImageNet's guess: colobus (0.53)
+  ship       -> ImageNet's guess: speedboat (0.66)
+  truck      -> ImageNet's guess: moving van (1.00)
+
+==============================================================================
+2. Frozen features at four input sizes: 5,000 labels, a linear layer on the 512 features
+==============================================================================
+input  32 x 32 : accuracy on A 0.5560; 0.27 ms per picture for the features
+input  64 x 64 : accuracy on A 0.6785; 0.96 ms per picture for the features
+input 112 x 112: accuracy on A 0.7590; 2.84 ms per picture for the features
+input 224 x 224: accuracy on A 0.8275; 12.89 ms per picture for the features
+chosen on A: 224 x 224; accuracy on R 0.8248
+
+==============================================================================
+3. Few labels: four ways to use them, input 224 x 224 (reported on R)
+==============================================================================
+  100 labels: linear on random features 0.2372; linear on pretrained features 0.6674; fine-tuned 0.5614; from scratch 0.2534
+             50 passes; best check on A: fine-tuned pass 25, from scratch pass 30; 4 and 4 s a pass
+1,000 labels: linear on random features 0.3144; linear on pretrained features 0.7970; fine-tuned 0.8086; from scratch 0.3652
+             10 passes; best check on A: fine-tuned pass 6, from scratch pass 6; 41 and 42 s a pass
+5,000 labels: linear on random features 0.3892; linear on pretrained features 0.8248; fine-tuned 0.8708; from scratch 0.3866
+             2 passes; best check on A: fine-tuned pass 1, from scratch pass 2; 211 and 211 s a pass
+fine-tuned network (5,000 labels) saved for Day 202, outside the repo (44.8 MB)
+
+==============================================================================
+4. Fine-tune only the last stage (1,000 labels), against the whole network
+==============================================================================
+last stage + last layer: 8,398,858 of 11,181,642 numbers learn (75%); accuracy on R 0.7842; 20 s a pass
+whole network (section 3): accuracy on R 0.8086, 41 s a pass; linear layer only: 0.7970
+
+total time 4730 s
