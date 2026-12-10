@@ -1,0 +1,51 @@
+
+==============================================================================
+1. The policy's gradient, checked through the whole network
+==============================================================================
+20 weights checked by central differences; largest relative error 1.5e-06
+at a random start the policy is near 50/50: p(left), p(right) = 0.489, 0.511
+
+==============================================================================
+2. The gradient estimate at three fixed policies, 2,000 episodes each
+==============================================================================
+policy after  0 updates: mean length  22.1; baseline fitted on 200 other episodes, R^2 0.43
+  total variance: whole 28,001; textbook 4,295; plain 6,710; baseline 3,517
+  whole vs textbook: average gradients differ by   1.54; noise level of that difference   2.66; ratio 0.6
+  plain vs baseline: average gradients differ by   1.24; noise level of that difference   1.54; ratio 0.8
+  whole vs plain: average gradients differ by   2.59; noise level of that difference   2.39; ratio 1.1
+policy after  5 updates: mean length  24.0; baseline fitted on 200 other episodes, R^2 0.39
+  total variance: whole 28,543; textbook 4,100; plain 6,123; baseline 2,719
+  whole vs textbook: average gradients differ by   1.33; noise level of that difference   2.77; ratio 0.5
+  plain vs baseline: average gradients differ by   1.22; noise level of that difference   1.56; ratio 0.8
+  whole vs plain: average gradients differ by   3.90; noise level of that difference   2.54; ratio 1.5
+policy after 15 updates: mean length  67.3; baseline fitted on 200 other episodes, R^2 0.17
+  total variance: whole 478,783; textbook 56,309; plain 160,019; baseline 69,388
+  whole vs textbook: average gradients differ by   9.28; noise level of that difference  12.18; ratio 0.8
+  plain vs baseline: average gradients differ by   5.99; noise level of that difference   8.26; ratio 0.7
+  whole vs plain: average gradients differ by  53.12; noise level of that difference   9.43; ratio 5.6
+
+==============================================================================
+3. Learning, 300 episodes, one update per episode: step size chosen on A (5 runs), reported on R (10 runs)
+==============================================================================
+plain   : on A lr 0.003  301.7, lr 0.01  291.3, lr 0.03  122.3; chosen lr 0.003
+          on R: last 100 training episodes, mean length 387.9 (runs 452, 426, 390, 311, 339, 453, 453, 483, 146, 425)
+          first episode to last 500 steps: [88, 138, 117, 111, 125, 151, 117, 155, 155, 131]
+          final policies, greedy, 100 episodes of R: mean length 467.1 (runs 500, 500, 500, 500, 500, 500, 499, 500, 172, 500); 8 of 10 at 500; time 71 s
+textbook: on A lr 0.003  326.4, lr 0.01  388.4, lr 0.03  180.1; chosen lr 0.01
+          on R: last 100 training episodes, mean length 263.1 (runs 398, 267, 261, 310, 256, 478, 200, 172, 115, 174)
+          first episode to last 500 steps: [72, 120, 37, 138, 52, 59, 110, 40, None, 134]
+          final policies, greedy, 100 episodes of R: mean length 317.1 (runs 157, 500, 194, 247, 500, 500, 500, 264, 150, 160); 4 of 10 at 500; time 74 s
+baseline: on A lr 0.003  477.3, lr 0.01  466.7, lr 0.03  245.5; chosen lr 0.003
+          on R: last 100 training episodes, mean length 467.4 (runs 476, 473, 461, 486, 498, 433, 477, 431, 464, 476)
+          first episode to last 500 steps: [94, 106, 96, 97, 115, 117, 115, 138, 92, 107]
+          final policies, greedy, 100 episodes of R: mean length 500.0 (runs 500, 500, 500, 500, 500, 500, 500, 500, 500, 500); 10 of 10 at 500; time 94 s
+
+==============================================================================
+4. Against Day 206's DQN (both on stream R)
+==============================================================================
+Day 206, DQN: snapshot chosen on A, 3 runs: mean length 489.4; last snapshot 102.0; 40,000 steps each
+Day 207, REINFORCE plain   : final policy, 10 runs: mean length 467.1; environment steps used, mean 73,991
+Day 207, REINFORCE textbook: final policy, 10 runs: mean length 317.1; environment steps used, mean 64,034
+Day 207, REINFORCE baseline: final policy, 10 runs: mean length 500.0; environment steps used, mean 92,552
+
+total time 250 s

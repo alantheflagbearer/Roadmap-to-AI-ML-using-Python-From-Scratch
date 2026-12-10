@@ -65,3 +65,19 @@ Exercise: [`day206_exercise.py`](day206_exercise.py) holds `qnet`, `copy_params`
 
 ![The DQN loop](dqn_diagram.png)
 ![One run measured during training, how it fails, the value it learns, and the replay memory and target network removed](dqn_results.png)
+
+## Day 207 — REINFORCE: learning the policy itself, with and without a baseline
+[`day207_reinforce.py`](day207_reinforce.py) trains a 4-32-2 policy network (Day 136's layers, Day 126's Adam) that outputs the probability of each action, updating after every episode so that actions followed by more reward become more likely. A second network, the baseline, learns to guess the return from each state, and only the surprise (return minus guess) drives the update. The policy's step size is chosen on stream A (5 runs) and every version is reported on stream R (10 runs).
+
+- **The gradient is checked through the whole network:** 20 weights by central differences, largest relative error 1.5e-06.
+- **The estimator itself, measured:** at three fixed policies, the same 2,000 episodes were weighted four ways. The baseline's average agreed with the plain version's (gaps at most 0.8 times their noise level) while its total variance was 1.9 to 2.3 times smaller (160,019 against 69,388 after 15 updates).
+- **The usual REINFORCE code follows a different objective:** dropping gamma^t from the weights changed the average gradient by 5.6 times its noise level once episodes were long (67.3 steps); the textbook gamma^t G_t agreed with the whole-return form (ratios 0.8 or less).
+- **Learning on R:** with the baseline, the last 100 training episodes averaged 467.4 steps (runs 431 to 498) and all 10 final policies lasted 500 steps on Day 206's evaluation episodes; plain REINFORCE 387.9 and 8 of 10; the textbook form 263.1 and 4 of 10. Better policies play longer episodes, so the baseline version also used more steps (92,552 against 73,991).
+- **Against Day 206:** DQN needed a snapshot chosen on A to reach 489.4 (its last snapshots 102.0); REINFORCE with a baseline ended at 500.0 with no snapshot choice.
+
+Study guide: [`day207_reinforce_complete_guide.pdf`](day207_reinforce_complete_guide.pdf) · Syntax walkthrough: [`day207_syntax_line_by_line.pdf`](day207_syntax_line_by_line.pdf) · [Run output](day207_run_output.txt)
+
+Exercise: [`day207_exercise.py`](day207_exercise.py) holds `policy_net`, `softmax`, `probs`, `sampler`, `play`, `weights`, `score_grads`, `reinforce` and `evaluate`. Its hand checks: softmax of [0, ln 3] is [1/4, 3/4], the four weightings of a 3-step episode at gamma 0.5, a 50/50 policy's bias gradient for a right push of weight 2 ([1, -1]), and the sampler choosing right 0.7510 of the time at p = 0.75. [Exercise output](day207_exercise_run_output.txt)
+
+![One REINFORCE update](reinforce_diagram.png)
+![Gradient noise of four estimates, which averages agree, the baseline's fit, the step size, learning on R, and each run's final policy](reinforce_results.png)

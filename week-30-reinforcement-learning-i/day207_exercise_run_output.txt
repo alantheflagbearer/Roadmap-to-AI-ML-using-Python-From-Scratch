@@ -1,0 +1,9 @@
+softmax of scores [0, ln 3]: [0.25, 0.75] (by hand 1/4, 3/4)
+rewards 1, 1, 1 at gamma 0.5, whole   : [1.75, 1.75, 1.75]
+rewards 1, 1, 1 at gamma 0.5, textbook: [1.75, 0.75, 0.25]
+rewards 1, 1, 1 at gamma 0.5, plain   : [1.75, 1.5, 1.0]
+  by hand: whole [1.75, 1.75, 1.75]; textbook [1.75, 0.5 x 1.5, 0.25 x 1] = [1.75, 0.75, 0.25]; plain [1.75, 1.5, 1.0]
+baseline V = 1 at every step: [0.75, 0.5, 0.0] (by hand 0.75, 0.5, 0)
+50/50 policy, action right, weight 2: last-layer bias gradient [1.0, -1.0] (by hand 2 x (p - onehot) = 2 x [0.5, -0.5] = [1, -1]; descending it raises p(right))
+p(right) = 0.75: chose right in 0.7510 of 20,000 draws
+play returns one state, one action and one reward per step: 10, 10, 10
