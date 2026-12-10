@@ -96,3 +96,17 @@ Exercise: [`day208_exercise.py`](day208_exercise.py) holds `critic_grads`, `kste
 
 ![One actor-critic update](actor_critic_diagram.png)
 ![New critics' signal, noise and bias by look-ahead, the step size, learning on R, and each run's final policy](actor_critic_results.png)
+
+## Day 209 — Exploration (epsilon-greedy against UCB), and the week's build
+[`day209_bandits_and_week_build.py`](day209_bandits_and_week_build.py) studies the cost of exploring on Sutton and Barto's 10-armed testbed (2,000 tasks, true means N(0, 1), rewards N(mean, 1)), then reruns the week's parts, imported unchanged from Days 203–208's exercise files, once on episode streams no day had used. No exercise today.
+
+- **The testbed, checked:** the best lever's expected mean, worked out exactly by integration, is 1.5388; the 2,000 tasks of A average 1.5209 and those of R 1.5441.
+- **1,000 steps, chosen on A, reported on R:** UCB (c 0.5) lost 61.7 in total regret against 229.1 for epsilon-greedy (epsilon 0.1) and 502.3 for greedy; on the same tasks the paired difference was 167.4 (standard error 3.5). UCB's reward jumps from 0.049 at step 10 to 1.083 at step 11, the first choice made on evidence.
+- **A longer horizon:** epsilon-greedy pays epsilon x 1.5388 per step for ever; with epsilon 0.1 its regret per step over steps 9,001–10,000 was 0.1555 against that floor of 0.1539. Over 10,000 steps epsilon 0.01 lost 888.4 against 1654.5, reversing the choice made at 1,000 steps; UCB lost 257.7.
+- **The week's build (training seeds on prefix 9, DQN snapshot choice on prefix 8):** the cliff walk reproduced Day 205 (Q-learning -54.56 per episode against -54.89, SARSA -35.96 against -36.55, routes -13 and -17); Day 203's rule 500.0; DQN's chosen snapshots 500.0 (last snapshots 99.1); REINFORCE with a baseline 478.0, 9 of 10 at 500 (its day, 10 of 10); the actor-critic with K = 32 439.1, 5 of 10 (its day, 6 of 10).
+
+Study guide: [`day209_bandits_and_week_build_complete_guide.pdf`](day209_bandits_and_week_build_complete_guide.pdf) — Syntax walkthrough: [`day209_syntax_line_by_line.pdf`](day209_syntax_line_by_line.pdf) — [Run output](day209_run_output.txt)
+
+![How each method picks a lever](bandit_diagram.png)
+![Reward, best-lever rate, the first 30 steps, the choices on A, regret over 10,000 steps, and regret per step against epsilon-greedy's floor](bandit_results.png)
+![The week's build: the cliff walk while learning, and each CartPole run's final policy on unseen episodes](week_build.png)

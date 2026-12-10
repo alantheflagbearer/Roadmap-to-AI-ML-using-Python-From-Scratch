@@ -1,0 +1,49 @@
+
+==============================================================================
+1. The 10-armed testbed: 2,000 tasks, true means N(0, 1), rewards N(mean, 1)
+==============================================================================
+expected mean of the best lever, worked out exactly: 1.5388; average over the 2,000 tasks of A 1.5209, of R 1.5441
+a random lever: expected mean 0; regret per pull = E[best] - E[random] = 1.5388
+first task of R, the 10 true means: -0.78, +0.84, -3.01, -0.27, +1.16, +0.61, -0.24, +1.21, +1.72, -0.42 (best lever 8)
+
+==============================================================================
+2. epsilon-greedy against UCB, 1,000 steps: chosen on A by total regret, reported on R
+==============================================================================
+eps on A, mean total regret over 1,000 steps: epsilon 0.01  343.3, epsilon 0.03  237.1, epsilon 0.1  233.5, epsilon 0.3  488.0; chosen epsilon 0.1
+ucb on A, mean total regret over 1,000 steps: c 0.5   57.9, c 1   59.2, c 2  148.7, c 4  373.1; chosen c 0.5
+greedy       on R: reward per step 1.0416; best lever chosen, last 100 steps  37.0%; total regret  502.3 (standard error 12.9)
+epsilon 0.1  on R: reward per step 1.3148; best lever chosen, last 100 steps  78.8%; total regret  229.1 (standard error 2.6)
+UCB c 0.5    on R: reward per step 1.4834; best lever chosen, last 100 steps  86.1%; total regret   61.7 (standard error 2.5)
+epsilon 0.1 minus UCB, total regret per task: 167.4 (paired standard error 3.5)
+UCB's reward at steps 9 to 13: 0.007, 0.049, 1.083, 1.106, 1.148 (steps 1 to 10 try each lever once; step 11 is the first choice by the bonus)
+
+==============================================================================
+3. 10,000 steps on R: epsilon-greedy's regret per step has a floor
+==============================================================================
+epsilon 0.01: total regret   888.4; regret per step over steps 9,001-10,000 0.0345; floor epsilon x 1.5388 = 0.0154, on these tasks 0.0154; best lever chosen there  85.9% (10 s)
+epsilon 0.1 : total regret  1654.5; regret per step over steps 9,001-10,000 0.1555; floor epsilon x 1.5388 = 0.1539, on these tasks 0.1537; best lever chosen there  87.1% (12 s)
+UCB c 0.5   : total regret   257.7; regret per step over steps 9,001-10,000 0.0193; best lever chosen there  90.1% (11 s)
+
+==============================================================================
+4. The week's build: settings chosen on Days 203-208, run once on prefix 9 (choices on prefix 8)
+==============================================================================
+Day 204, value iteration: best return from the start -13
+Day 205, Q-learning (alpha 0.9), 10 runs: reward per episode over 500 episodes -54.56 (runs -60.90 to -46.79); final greedy routes' returns [-13.0]; exact value of its epsilon-greedy behaviour -49.75
+Day 205, SARSA      (alpha 0.5), 10 runs: reward per episode over 500 episodes -35.96 (runs -46.06 to -32.03); final greedy routes' returns [-17.0]; exact value of its epsilon-greedy behaviour -22.39
+Day 203, the hand-written rule w = [0.1, 0.1, 1, 1]: mean length 500.0; 100 of 100 at 500
+Day 206, DQN, 3 runs: snapshot chosen on prefix 8 (after 10,000, 4,000, 10,000 steps), mean length 500.0 (runs 500.0, 500.0, 500.0); last snapshot 99.1
+Day 207, REINFORCE with a baseline, 10 runs: final policies mean length 478.0 (runs 500, 500, 500, 500, 500, 500, 500, 500, 500, 280); 9 of 10 at 500; last 100 training episodes 460.8
+Day 208, actor-critic K = 32, 10 runs: final policies mean length 439.1 (runs 500, 462, 500, 305, 427, 500, 214, 500, 500, 482); 5 of 10 at 500; last 100 training episodes 279.3
+CartPole part of the build: 140 s
+
+==============================================================================
+5. The same settings on each day's own stream R, from the days' run outputs
+==============================================================================
+Day 203, the hand-written rule: mean length 500.0; 100 of 100 at 500
+Day 205, Q-learning, alpha 0.9: reward per episode over 500 episodes -54.89
+Day 205, SARSA, alpha 0.5: reward per episode over 500 episodes -36.55
+Day 206, DQN, 3 runs: chosen snapshots mean length 489.4 (runs 500.0, 500.0, 468.3); last snapshot 102.0
+Day 207, REINFORCE with a baseline, 10 runs: final policies mean length 500.0 (runs 500, 500, 500, 500, 500, 500, 500, 500, 500, 500); 10 of 10 at 500; last 100 training episodes 467.4
+Day 208, actor-critic K = 32, 10 runs: final policies mean length 432.3 (runs 500, 279, 500, 500, 500, 500, 500, 297, 266, 480); 6 of 10 at 500; last 100 training episodes 308.5
+
+total time 185 s
