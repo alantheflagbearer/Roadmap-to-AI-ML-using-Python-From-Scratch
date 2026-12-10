@@ -81,3 +81,18 @@ Exercise: [`day207_exercise.py`](day207_exercise.py) holds `policy_net`, `softma
 
 ![One REINFORCE update](reinforce_diagram.png)
 ![Gradient noise of four estimates, which averages agree, the baseline's fit, the step size, learning on R, and each run's final policy](reinforce_results.png)
+
+## Day 208 — Actor-critic: a critic's guess in place of the rest of the episode
+[`day208_actor_critic.py`](day208_actor_critic.py) adds a critic to Day 207's policy network. Every K steps (across episode ends) each step gets a target: the rewards up to the end of the chunk plus the critic's guess for the state reached, nothing after a fall. The critic moves towards the targets and the actor follows the advantage, target minus guess. K = 1 is the one-step TD actor-critic; whole episodes give back Day 207's REINFORCE with a baseline. The actor's step size is chosen on stream A (5 runs) for each K and reported on stream R (10 runs).
+
+- **Checks:** the critic's gradient on 19 weights, largest relative error 1.7e-08; a chunk holding a whole 34-step episode gives exactly Day 203's returns (largest difference 0.0e+00).
+- **A new critic's signal:** under random play, 32-step targets favoured the right actions from the first 1,536 steps in all 5 critics (mean +2.059); one-step targets started at +0.028 (3 of 5 the right way round) and all 5 were right only from step 7,681. While a new critic is flat, r + gamma V(s') is the same for every step except a fall.
+- **Bias and noise, measured:** at Day 207's three fixed policies and 2,000 episodes each, after 15 updates the one-step advantage had 4.3 times less variance than the whole return (16,216 against 69,388) but its average sat 5.2 noise levels from the true gradient; the gap fell as the look-ahead grew (3.5, 1.4, 0.7 for n = 4, 16, 64).
+- **Learning on R:** K = 1 failed (final policies 36.2 steps, 0 of 10 at 500); K = 8 reached 271.1 (0 of 10); K = 32 432.3 (6 of 10); K = 128 400.8 (7 of 10). None beat Day 207's REINFORCE with a baseline (500.0, 10 of 10). Every run got 300 episodes, so better policies also used more steps (K = 1 11,513 on average; K = 128 84,351). Smaller step sizes and a faster critic, tried while building the lesson, did not make one-step learning reliable either.
+
+Study guide: [`day208_actor_critic_complete_guide.pdf`](day208_actor_critic_complete_guide.pdf) — Syntax walkthrough: [`day208_syntax_line_by_line.pdf`](day208_syntax_line_by_line.pdf) — [Run output](day208_run_output.txt)
+
+Exercise: [`day208_exercise.py`](day208_exercise.py) holds `critic_grads`, `kstep_targets`, `actor_critic` and `nstep_advantage`. Its hand checks: the targets of 3-step chunks cut mid-episode ([3.0, 4.0, 6.0] at gamma 0.5) and with a fall inside, a cut by the time limit, n-step advantages for n = 1 and n longer than the episode, and the critic's gradient on a network that outputs 0 (-3.0). [Exercise output](day208_exercise_run_output.txt)
+
+![One actor-critic update](actor_critic_diagram.png)
+![New critics' signal, noise and bias by look-ahead, the step size, learning on R, and each run's final policy](actor_critic_results.png)

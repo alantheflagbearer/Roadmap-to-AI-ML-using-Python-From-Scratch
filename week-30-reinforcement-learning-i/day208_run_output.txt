@@ -1,0 +1,77 @@
+
+==============================================================================
+1. The critic's gradient, and the K-step targets
+==============================================================================
+critic: 19 weights checked by central differences; largest relative error 1.7e-08
+one chunk holding a whole 34-step episode that ends in a fall: K-step targets vs Day 203's returns, largest difference 0.0e+00 (the critic's guess, 123, never used)
+three steps, gamma 0.5, cut mid-episode with the critic guessing 10 after the last: targets [3.0, 4.0, 6.0]
+
+==============================================================================
+2. New critics under random play: do their advantages favour the right actions?
+==============================================================================
+a 'right' action pushes the cart towards the side the pole is falling (theta + 0.5 theta' > 0);
+each line: mean advantage of right actions minus wrong ones, in a window of 1,536 steps, for 5 new critics
+K =  1, steps      1 to  1,536: mean +0.028 (critics -0.15, +0.30, +0.03, -0.08, +0.04); 3 of 5 the right way round
+K =  1, steps  1,537 to  3,072: mean +0.183 (critics +0.32, +0.49, +0.03, -0.13, +0.20); 4 of 5 the right way round
+K =  1, steps  3,073 to  4,608: mean +0.982 (critics +1.55, +1.79, +0.31, -0.01, +1.27); 4 of 5 the right way round
+K =  1, steps  4,609 to  6,144: mean +1.345 (critics +2.16, +2.42, -0.30, +0.21, +2.24); 4 of 5 the right way round
+K =  1, steps  6,145 to  7,680: mean +1.696 (critics +2.60, +2.97, -0.27, +0.35, +2.82); 4 of 5 the right way round
+K =  1, steps  7,681 to  9,216: mean +2.167 (critics +2.85, +2.70, +0.31, +2.05, +2.93); 5 of 5 the right way round
+K =  1, steps  9,217 to 10,752: mean +2.640 (critics +3.18, +2.99, +0.67, +2.90, +3.46); 5 of 5 the right way round
+K =  1, steps 10,753 to 12,288: mean +2.867 (critics +3.42, +3.00, +1.68, +2.89, +3.34); 5 of 5 the right way round
+K = 32, steps      1 to  1,536: mean +2.059 (critics +1.79, +2.11, +2.51, +2.20, +1.68); 5 of 5 the right way round
+K = 32, steps  1,537 to  3,072: mean +2.650 (critics +2.71, +3.14, +2.85, +2.92, +1.63); 5 of 5 the right way round
+K = 32, steps  3,073 to  4,608: mean +3.090 (critics +2.43, +3.77, +2.94, +3.04, +3.27); 5 of 5 the right way round
+K = 32, steps  4,609 to  6,144: mean +3.139 (critics +2.87, +3.50, +2.50, +3.58, +3.25); 5 of 5 the right way round
+K = 32, steps  6,145 to  7,680: mean +3.045 (critics +3.44, +2.77, +2.85, +3.55, +2.61); 5 of 5 the right way round
+K = 32, steps  7,681 to  9,216: mean +2.785 (critics +3.41, +2.53, +2.67, +2.48, +2.83); 5 of 5 the right way round
+K = 32, steps  9,217 to 10,752: mean +3.229 (critics +4.12, +3.64, +2.75, +2.06, +3.58); 5 of 5 the right way round
+K = 32, steps 10,753 to 12,288: mean +2.784 (critics +2.62, +2.82, +2.69, +2.51, +3.29); 5 of 5 the right way round
+
+==============================================================================
+3. The advantage estimate at three fixed policies, 2,000 episodes each
+==============================================================================
+policy after  0 updates:
+  n=1  : total variance       905; gap to plain's average / its noise level   1.6
+  n=4  : total variance     1,657; gap to plain's average / its noise level   1.1
+  n=16 : total variance     2,775; gap to plain's average / its noise level   0.9
+  n=64 : total variance     3,490; gap to plain's average / its noise level   0.8
+  n=all: total variance     3,517; gap to plain's average / its noise level   0.8
+  plain: total variance     6,710 (the reference: Day 207 showed n=all has the same average)
+policy after  5 updates:
+  n=1  : total variance     1,000; gap to plain's average / its noise level   3.1
+  n=4  : total variance     1,564; gap to plain's average / its noise level   2.1
+  n=16 : total variance     2,182; gap to plain's average / its noise level   1.1
+  n=64 : total variance     2,718; gap to plain's average / its noise level   0.8
+  n=all: total variance     2,719; gap to plain's average / its noise level   0.8
+  plain: total variance     6,123 (the reference: Day 207 showed n=all has the same average)
+policy after 15 updates:
+  n=1  : total variance    16,216; gap to plain's average / its noise level   5.2
+  n=4  : total variance    20,208; gap to plain's average / its noise level   3.5
+  n=16 : total variance    41,579; gap to plain's average / its noise level   1.4
+  n=64 : total variance    65,497; gap to plain's average / its noise level   0.7
+  n=all: total variance    69,388; gap to plain's average / its noise level   0.7
+  plain: total variance   160,019 (the reference: Day 207 showed n=all has the same average)
+
+==============================================================================
+4. Learning, 300 episodes, one update per K steps: step size chosen on A (5 runs), reported on R (10 runs)
+==============================================================================
+K =   1: on A lr 0.001   41.3, lr 0.003   52.0, lr 0.01   11.3; chosen lr 0.003
+         on R: last 100 training episodes, mean length  64.9 (runs 177, 124, 81, 20, 31, 147, 17, 13, 17, 22)
+         final policies, greedy, 100 episodes of R: mean length  36.2 (runs 34, 108, 123, 13, 9, 38, 10, 10, 10, 9); 0 of 10 at 500
+         environment steps used, mean 11,513; actor updates, mean 11,513; time 59 s
+K =   8: on A lr 0.001  247.7, lr 0.003  242.7, lr 0.01  158.2; chosen lr 0.001
+         on R: last 100 training episodes, mean length 248.1 (runs 281, 235, 301, 259, 227, 192, 250, 243, 251, 245)
+         final policies, greedy, 100 episodes of R: mean length 271.1 (runs 258, 210, 282, 390, 186, 267, 165, 260, 269, 425); 0 of 10 at 500
+         environment steps used, mean 42,500; actor updates, mean 5,312; time 77 s
+K =  32: on A lr 0.001  325.0, lr 0.003  309.2, lr 0.01  209.3; chosen lr 0.001
+         on R: last 100 training episodes, mean length 308.5 (runs 326, 311, 383, 286, 323, 337, 344, 234, 268, 273)
+         final policies, greedy, 100 episodes of R: mean length 432.3 (runs 500, 279, 500, 500, 500, 500, 500, 297, 266, 480); 6 of 10 at 500
+         environment steps used, mean 42,977; actor updates, mean 1,343; time 70 s
+K = 128: on A lr 0.001   32.6, lr 0.003  399.2, lr 0.01  473.4; chosen lr 0.01
+         on R: last 100 training episodes, mean length 381.7 (runs 500, 319, 496, 158, 500, 279, 495, 427, 150, 494)
+         final policies, greedy, 100 episodes of R: mean length 400.8 (runs 500, 182, 500, 152, 500, 500, 500, 500, 173, 500); 7 of 10 at 500
+         environment steps used, mean 84,351; actor updates, mean 659; time 73 s
+Day 207, REINFORCE with a baseline (one update per episode), same R runs: last 100 episodes 467.4; final policies 500.0; 10 of 10 at 500
+
+total time 303 s

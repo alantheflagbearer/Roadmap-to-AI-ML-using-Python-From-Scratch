@@ -1,0 +1,5 @@
+3 steps, gamma 0.5, cut mid-episode, V(next) = 10 after the last: [3.0, 4.0, 6.0] (by hand: 1 + 0.5 x 10 = 6, 1 + 0.5 x 6 = 4, 1 + 0.5 x 4 = 3)
+3 steps, a fall at the second, V(next) = 5: [1.5, 1.0, 3.5] (by hand: 1 + 0.5 x 5 = 3.5; 1 (fell); 1 + 0.5 x 1 = 1.5)
+2 steps, the time limit at the second, V(next) = 9: [3.75, 5.5] (by hand: 1 + 0.5 x 9 = 5.5; 1 + 0.5 x 5.5 = 3.75)
+rewards 1, 1, 1; V = 2 everywhere; gamma 0.5: n = 1 [0.0, 0.0, -1.0] (by hand 1 + 1 - 2 = 0, 0, 1 + 0 - 2 = -1); n = 10 [-0.25, -0.5, -1.0] (G - V: 1.75 - 2, 1.5 - 2, 1 - 2)
+critic outputting 0, targets 2 and 4: last bias gradient [-3.0] (by hand mean(0 - y) = -3)
