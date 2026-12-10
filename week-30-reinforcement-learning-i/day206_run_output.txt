@@ -1,0 +1,57 @@
+
+==============================================================================
+1. The DQN loss and its gradient, checked through the whole network
+==============================================================================
+loss 1.0604; 27 weights checked by central differences; largest relative error 7.4e-08
+per-step gradient sizes: largest 1.000 (Huber caps each at 1); steps at the cap: 9 of 16
+
+==============================================================================
+2. One DQN run (40,000 steps), the greedy policy measured every 2,000 steps on stream A
+==============================================================================
+trained in 21 s
+after  2,000 steps: length on A   9.4; fails: pole 10, cart  0; start Q   2.1; one backup per copy   3.0 (2 copies)
+after  4,000 steps: length on A 200.2; fails: pole 10, cart  0; start Q   6.2; one backup per copy   6.8 (6 copies)
+after  6,000 steps: length on A 124.4; fails: pole  0, cart 10; start Q  10.1; one backup per copy  10.5 (10 copies)
+after  8,000 steps: length on A 119.7; fails: pole  0, cart 10; start Q  14.0; one backup per copy  14.0 (14 copies)
+after 10,000 steps: length on A 250.1; fails: pole  0, cart 10; start Q  17.8; one backup per copy  17.4 (18 copies)
+after 12,000 steps: length on A 127.9; fails: pole  0, cart 10; start Q  21.6; one backup per copy  20.6 (22 copies)
+after 14,000 steps: length on A 135.9; fails: pole  0, cart 10; start Q  25.2; one backup per copy  23.8 (26 copies)
+after 16,000 steps: length on A 269.9; fails: pole  9, cart  1; start Q  28.4; one backup per copy  26.8 (30 copies)
+after 18,000 steps: length on A 186.7; fails: pole  0, cart  9; start Q  31.2; one backup per copy  29.7 (34 copies)
+after 20,000 steps: length on A 271.6; fails: pole  0, cart 10; start Q  34.2; one backup per copy  32.4 (38 copies)
+after 22,000 steps: length on A 360.8; fails: pole  5, cart  5; start Q  37.1; one backup per copy  35.1 (42 copies)
+after 24,000 steps: length on A 464.1; fails: pole  0, cart  2; start Q  40.1; one backup per copy  37.6 (46 copies)
+after 26,000 steps: length on A 307.9; fails: pole  0, cart  5; start Q  43.1; one backup per copy  40.1 (50 copies)
+after 28,000 steps: length on A 500.0; fails: pole  0, cart  0; start Q  45.6; one backup per copy  42.5 (54 copies)
+after 30,000 steps: length on A 256.3; fails: pole  0, cart 10; start Q  47.8; one backup per copy  44.7 (58 copies)
+after 32,000 steps: length on A 158.3; fails: pole  0, cart 10; start Q  50.0; one backup per copy  46.9 (62 copies)
+after 34,000 steps: length on A 131.5; fails: pole  0, cart 10; start Q  52.4; one backup per copy  49.0 (66 copies)
+after 36,000 steps: length on A 500.0; fails: pole  0, cart  0; start Q  54.4; one backup per copy  51.0 (70 copies)
+after 38,000 steps: length on A 500.0; fails: pole  0, cart  0; start Q  56.5; one backup per copy  52.9 (74 copies)
+after 40,000 steps: length on A 115.5; fails: pole  0, cart 10; start Q  58.3; one backup per copy  54.8 (78 copies)
+final network on R (100 episodes): mean length 114.4, reached 500 in 0
+best snapshot on A (after 28,000 steps), on R: mean length 500.0, reached 500 in 100; failures: pole 0, cart 0
+a policy that always lasts 500 steps is worth 1 + 0.99 + ... + 0.99^499 = 99.3 at the start; the chosen snapshot's Q there 45.6
+
+==============================================================================
+3. Replay memory and target network removed: 3 runs each, snapshot chosen on A, reported on R
+==============================================================================
+DQN              : chosen snapshot on R 489.4 (runs 500.0, 500.0, 468.3); last snapshot on R 102.0 (runs 114.4, 95.3, 96.3)
+                   largest start Q seen during training 58.7; time 69 s
+no target network: chosen snapshot on R   9.4 (runs 9.5, 9.5, 9.2); last snapshot on R   9.4 (runs 9.5, 9.5, 9.2)
+                   largest start Q seen during training 315,673,282.5; time 58 s
+no replay memory : chosen snapshot on R 448.6 (runs 500.0, 345.8, 500.0); last snapshot on R 142.7 (runs 125.9, 209.9, 92.1)
+                   largest start Q seen during training 107.0; time 52 s
+neither          : chosen snapshot on R   9.4 (runs 9.5, 9.5, 9.2); last snapshot on R   9.4 (runs 9.5, 9.5, 9.2)
+                   largest start Q seen during training 86,039,746.0; time 47 s
+
+==============================================================================
+4. Against Day 203's hand-written rules (each on its own day's stream R episodes)
+==============================================================================
+Day 203, random                      : mean length 21.4
+Day 203, lean (theta)                : mean length 41.4
+Day 203, lean + spin (theta, theta') : mean length 479.3
+Day 203, all four numbers (weights chosen on A): mean length 500.0
+Day 206, DQN (chosen snapshots, 3 runs): mean length 489.4; told nothing but +1 a step
+
+total time 251 s

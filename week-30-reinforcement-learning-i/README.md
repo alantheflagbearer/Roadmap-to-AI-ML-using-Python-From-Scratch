@@ -49,3 +49,19 @@ Exercise: [`day205_exercise.py`](day205_exercise.py) holds `eps_greedy`, `td_con
 
 ![The Q-learning and SARSA updates](td_update_diagram.png)
 ![Reward while learning, the learned routes, the greedy route during training, the step size, and the slippery grid scored exactly](q_learning_results.png)
+
+## Day 206 — Deep Q-networks: Q-learning with a neural network, on CartPole
+[`day206_dqn.py`](day206_dqn.py) replaces Day 205's table with a 4-64-64-2 network built from Day 136's layers and trained with Day 126's Adam, plus the two additions that make DQN work: a replay memory (learn from a random batch of 64 past steps) and a target network (targets from a frozen copy, refreshed every 500 steps). Every setting is fixed in advance, not tuned; the greedy policy is measured every 2,000 steps on stream A, and reports use 100 episodes of stream R.
+
+- **The gradient is checked through the whole network:** 27 weights by central differences, largest relative error 7.4e-08; the Huber loss caps each step's gradient at 1 (9 of 16 steps at the cap in the test batch).
+- **DQN learns, then forgets:** in one 40,000-step run the mean length on A reached 500 at 3 of 20 checks and dropped as low as 115.5 in between. The final network lasted 114.4 steps on R; the snapshot chosen on A (after 28,000 steps) lasted 500.0, reaching 500 in 100 of 100 episodes. Most failures were the cart leaving the track, not the pole falling.
+- **The values grow at about one step of look-ahead per target copy:** the start Q was 34.2 at 20,000 steps and 58.3 at 40,000, close to (and a little above) the 32.4 and 54.8 that one backup per copy would give, and far below the 99.3 a 500-step policy is worth.
+- **The target network is the part it cannot do without:** over 3 runs each, chosen snapshots lasted 489.4 on R for the full DQN, 448.6 without replay, and 9.4 without the target network, where the start Q climbed to 315,673,282.5. Last snapshots averaged 102.0 (DQN) and 142.7 (no replay).
+- **Against Day 203's hand-written rules:** random 21.4, lean-and-spin 479.3, all four numbers 500.0; DQN's chosen snapshots 489.4, from a reward of +1 a step and nothing else.
+
+Study guide: [`day206_dqn_complete_guide.pdf`](day206_dqn_complete_guide.pdf) · Syntax walkthrough: [`day206_syntax_line_by_line.pdf`](day206_syntax_line_by_line.pdf) · [Run output](day206_run_output.txt)
+
+Exercise: [`day206_exercise.py`](day206_exercise.py) holds `qnet`, `copy_params`, `Replay`, `dqn_loss_grad`, `train_dqn`, `evaluate` and `load`. Its hand checks: the ring buffer's slots (0, 1, 2, 0, 1), the targets and Huber loss on a network that always outputs [1, 2] (mean loss 0.25), a capped gradient for an error of 3 (loss 2.50, gradient 1), and the value of lasting 500 steps (99.34). [Exercise output](day206_exercise_run_output.txt)
+
+![The DQN loop](dqn_diagram.png)
+![One run measured during training, how it fails, the value it learns, and the replay memory and target network removed](dqn_results.png)

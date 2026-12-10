@@ -1,0 +1,6 @@
+ring buffer of 3, five steps stored in slots [0, 1, 2, 0, 1] (by hand 0, 1, 2, 0, 1); first state now [3.0, 3.0, 3.0, 3.0] (the 4th step's); samples [0, 1, 2] (only slots 0 to 2)
+Q = [1, 2] everywhere, reward 1, gamma 0.5: target 1 + 0.5 x 2 = 2; errors -1 (action 0) and 0 (action 1); Huber 0.5 x 1 = 0.5 and 0, mean 0.25 (by hand 0.25); dQ [[-0.5, 0.0], [0.0, 0.0]] (by hand -1 / 2 on action 0)
+both ended: target 1; errors 0 and 1; loss 0.25 (by hand 0.25); dQ [[0.0, 0.0], [0.0, 0.5]]
+an error of 3: Huber loss 2.50 (by hand 3 - 0.5 = 2.5); gradient 1 (capped at 1, not 3)
+after copy_params the two networks agree: True
+value of lasting 500 steps at gamma 0.99: 99.34 (a geometric sum: (1 - 0.99^500) / 0.01)
