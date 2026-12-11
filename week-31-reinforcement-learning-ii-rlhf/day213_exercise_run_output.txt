@@ -1,0 +1,8 @@
+answers: 60 (10 lengths x 3 helpfulness x 2 politeness); first two [1.0, 0.0, 0.0], [1.0, 0.0, 1.0]
+people's reward: (6, 2, polite) 2.5 (2 + 0.5 - 0 = 2.5); (1, 0, not polite) -1.25 (0 + 0 - 0.05 x 25 = -1.25)
+sigmoid(0) = 0.5, sigmoid(1000) = 1.0, sigmoid(-1000) = 0.0 (no overflow)
+Bradley-Terry at w = 0: loss 0.6931 (log 2 = 0.6931); gradient -0.5 ((1 - 0) x (0.5 - 1) = -0.5)
+KL-optimal, beta 1: [0.7311, 0.2689] (e / (e + 1) = 0.7311); E[r] - KL 0.6201 (log((e + 1) / 2) = 0.6201)
+policy gradient, beta 1: [0.731, 0.269]; KL(learned || exact) 0.00000
+DPO, beta 1, 0 preferred 3 of 4 times: [0.75, 0.25] (sigmoid(margin) = 3/4, so pi(0) / pi(1) = 3: 0.75, 0.25)
+compare: answer 0 (reward 1) against answer 1 (reward 0) preferred 0.731 of 100,000 times (sigmoid(1) = 0.731)

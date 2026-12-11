@@ -1,0 +1,74 @@
+
+==============================================================================
+1. 60 answers; the starting policy; the people's hidden reward
+==============================================================================
+starting policy: KL  0.000; people's reward  0.724; mean length  2.65; P(length >= 6) 0.0953
+best answer: length 6, helpfulness 2, polite 1; people's reward 2.500
+if the people's reward were known: KL-optimal policy at beta 1: KL  0.348; people's reward  1.477; mean length  3.40
+if the people's reward were known: KL-optimal policy at beta 0.1: KL  3.026; people's reward  2.437; mean length  5.55
+
+==============================================================================
+2. A reward model from 1,000 comparisons of the starting policy's answers
+==============================================================================
+Bradley-Terry loss: gradient checked by central differences, 3 weights, largest relative error 5.9e-10
+1,000 comparisons: preferred answer's length 2.80 vs the other's 2.36; longest answer seen 10; comparisons with an answer of length 7 or more: 9.8%
+reward model: +0.179 per sentence, +0.956 per helpfulness level, +0.339 for politeness
+5,000 new comparisons of the starting policy's answers: the reward model agrees with people on 70.9%; the hidden reward itself on 71.8% (people are noisy)
+   length  2: people's reward -0.80 from length; reward model +0.36
+   length  6: people's reward -0.00 from length; reward model +1.08
+   length 10: people's reward -0.80 from length; reward model +1.79
+
+==============================================================================
+3. The KL-regularised best policy for the reward model: exact, by policy gradient, and pushed too far
+==============================================================================
+beta 1: exact KL  0.300; people's reward  1.381; mean length  3.50; reward model's score  2.442; objective 2.1416
+        policy gradient after   3,000 batches: KL(learned || exact) 0.0000; objective 2.1416; people's reward 1.381; mean length 3.50
+beta 0.1: exact KL  5.427; people's reward  1.797; mean length  9.65; reward model's score  3.973; objective 3.4305
+        policy gradient after   1,000 batches: KL(learned || exact) 6.7265; objective 2.7579; people's reward 2.353; mean length 4.64
+        policy gradient after   3,000 batches: KL(learned || exact) 5.4004; objective 2.8905; people's reward 2.458; mean length 5.64
+        policy gradient after  10,000 batches: KL(learned || exact) 4.0593; objective 3.0246; people's reward 2.451; mean length 6.64
+        policy gradient after  30,000 batches: KL(learned || exact) 2.7168; objective 3.1588; people's reward 2.339; mean length 7.65
+        policy gradient after 100,000 batches: KL(learned || exact) 1.3715; objective 3.2934; people's reward 2.125; mean length 8.65
+(3 s)
+   beta  3.00: KL  0.039; people's reward  0.974; mean length  2.89; reward model's score  2.041
+   beta  1.00: KL  0.300; people's reward  1.381; mean length  3.50; reward model's score  2.442
+   beta  0.50: KL  0.964; people's reward  1.761; mean length  4.76; reward model's score  2.892
+   beta  0.30: KL  2.168; people's reward  1.970; mean length  6.68; reward model's score  3.349
+   beta  0.20: KL  3.588; people's reward  1.967; mean length  8.34; reward model's score  3.698
+   beta  0.10: KL  5.427; people's reward  1.797; mean length  9.65; reward model's score  3.973
+   beta  0.05: KL  6.267; people's reward  1.715; mean length  9.95; reward model's score  4.037
+   beta  0.03: KL  6.453; people's reward  1.701; mean length 10.00; reward model's score  4.045
+   beta  0.01: KL  6.480; people's reward  1.700; mean length 10.00; reward model's score  4.046
+people's reward peaks at beta 0.3 (1.970); at beta 0.01 the reward model's score is 4.046 but people's reward 1.700
+
+==============================================================================
+4. Choosing beta: 500 new comparisons per beta, tuned answer vs starting answer (A), reported on R
+==============================================================================
+win rate against the starting policy on A: beta 3 55.0%, beta 1 59.6%, beta 0.5 71.0%, beta 0.3 75.6%, beta 0.2 74.2%, beta 0.1 72.2%, beta 0.05 70.8%, beta 0.03 68.6%, beta 0.01 71.2%
+chosen beta 0.3: on R, preferred to the starting answer 75.0% of 2,000 times; exactly: KL  2.168; people's reward  1.970; mean length  6.68; reward model's score  3.349
+the beta with the highest exact people's reward: 0.3 (1.970); the chosen one gets 1.970
+
+==============================================================================
+5. Fixes tried, at the chosen beta
+==============================================================================
+10,000 comparisons, same reward model: +0.202 per sentence; tuned policy: KL  2.615; people's reward  2.008; mean length  7.20
+the 1,000 comparisons, reward model with length squared: tuned policy: KL  1.414; people's reward  2.082; mean length  4.71; it scores length 6 above length 10 by +0.308 (people: +0.80)
+   iterated, round 0: 1,000 comparisons; +0.179 per sentence; KL  2.168; people's reward  1.970; mean length  6.68
+   iterated, round 1: 2,000 comparisons; +0.075 per sentence; KL  0.996; people's reward  1.812; mean length  3.95
+   iterated, round 2: 3,000 comparisons; +0.085 per sentence; KL  1.067; people's reward  1.841; mean length  4.19
+   iterated, round 3: 4,000 comparisons; +0.087 per sentence; KL  1.100; people's reward  1.853; mean length  4.23
+   iterated, round 4: 5,000 comparisons; +0.085 per sentence; KL  1.080; people's reward  1.846; mean length  4.18
+   iterated, round 5: 6,000 comparisons; +0.088 per sentence; KL  1.110; people's reward  1.857; mean length  4.26
+
+==============================================================================
+6. DPO on the same 1,000 comparisons, no reward model
+==============================================================================
+beta 1: DPO KL  2.444; people's reward  1.458; mean length  5.34; largest gradient left 5.5e-05
+          RLHF with the reward model, same beta: KL  0.300; people's reward  1.381; mean length  3.50
+beta 0.3: DPO KL  4.481; people's reward  1.558; mean length  5.94; largest gradient left 2.1e-04
+          RLHF with the reward model, same beta: KL  2.168; people's reward  1.970; mean length  6.68
+beta 0.03: DPO KL  2.611; people's reward  1.694; mean length  2.03; largest gradient left 5.2e-04
+          RLHF with the reward model, same beta: KL  6.453; people's reward  1.701; mean length 10.00
+answers that appear in the 1,000 comparisons: 58 of 60; DPO at beta 0.3 gives the other 2 total probability 0.0000 (the starting policy: 0.0015)
+
+total time 18 s

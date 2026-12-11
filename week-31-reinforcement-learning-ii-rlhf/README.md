@@ -47,3 +47,19 @@ Exercise: [`day212_exercise.py`](day212_exercise.py) holds `load_users`, `film_a
 
 ![Thompson sampling for one visitor](bandit_films_diagram.png)
 ![Like rates, regret on R, best film shown, delayed feedback, and personalisation in-sample against held out](bandit_films_results.png)
+
+## Day 213 — RLHF in miniature: preferences, a reward model, and a leash
+[`day213_rlhf_toy.py`](day213_rlhf_toy.py) builds RLHF where everything can be computed exactly: a "model" that answers one question with one of 60 answers (length, helpfulness, politeness), simulated people who compare pairs by a hidden reward (they like about six sentences), a Bradley–Terry reward model fitted to 1,000 comparisons, and the KL-limited best policy pi_start exp(r / beta) / Z, worked out exactly and reached by policy gradient. Then DPO on the same comparisons.
+
+- **Reward model:** agrees with people on 70.9% of new comparisons (the hidden reward itself: 71.8%), but learned +0.179 per sentence with no limit, because the starting model's answers were almost all too short.
+- **Over-optimisation:** as beta falls, the reward model's score climbs to 4.046 while people's reward peaks at beta 0.3 (1.970) and falls to 1.700 with 10-sentence answers.
+- **Choosing beta with new comparisons:** beta 0.3, preferred to the start 75.0% of 2,000 times on R; it is also the exact best.
+- **Fixes:** a reward model with length squared reached 2.082; 10,000 comparisons 2.008; iterated RLHF shortened the answers too far (people's reward 1.857 by round 5).
+- **DPO** at beta 0.3: 1.558 against RLHF's 1.970.
+
+Study guide: [`day213_rlhf_toy_complete_guide.pdf`](day213_rlhf_toy_complete_guide.pdf) · Syntax walkthrough: [`day213_syntax_line_by_line.pdf`](day213_syntax_line_by_line.pdf) · [Run output](day213_run_output.txt)
+
+Exercise: [`day213_exercise.py`](day213_exercise.py) holds `answers`, `people_reward`, `start_policy`, `sigmoid`, `compare`, `rm_loss_grad`, `fit_reward_model`, `kl_optimal`, `kl`, `pg_rlhf` and `dpo`. Its hand checks, on two answers: the Bradley–Terry loss at zero (log 2), the exact optimum e / (e + 1) = 0.7311 and its objective log((e + 1) / 2), policy gradient reaching it, and DPO's answer 0.75 / 0.25. [Exercise output](day213_exercise_run_output.txt)
+
+![The RLHF pipeline and DPO](rlhf_toy_diagram.png)
+![People's reward by length, over-optimisation against KL, choosing beta, and iterated RLHF](rlhf_toy_results.png)
