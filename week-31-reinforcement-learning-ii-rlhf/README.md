@@ -31,3 +31,19 @@ Exercise: [`day211_exercise.py`](day211_exercise.py) holds `gae`, `clipped_weigh
 
 ![One PPO cycle](ppo_diagram.png)
 ![KL, performance and ratios as one batch is reused; settings on A; learning on R; final policies](ppo_results.png)
+
+## Day 212 — Bandits at work: choosing which film to recommend, on real ratings
+[`day212_bandits_movielens.py`](day212_bandits_movielens.py) turns Day 209's bandits loose on MovieLens 100K (Week 23's data, on disk): each visitor is shown one of the 50 most-rated films, and their reaction is one of that film's real ratings (liked = 4 or 5 stars). Thompson sampling is new. Settings are chosen on stream A and reported on stream R.
+
+- **The race is close:** like rates run from 0.406 to 0.901, and the best film leads the 2nd by only 0.012.
+- **20,000 visitors:** epsilon-greedy (0.01) lost 223.3 likes, UCB (c 0.1) 269.5, Thompson 417.7, but the tuned methods locked onto one film each run: only 5 and 4 of 10 runs ended mostly showing the best film, and their runs ranged from 66 to 455 and 43 to 1029 (Thompson 362 to 477).
+- **100,000 visitors, same settings:** Thompson lost the fewest, 518.7, against 963.6 and 800.6.
+- **Delayed feedback** (counts updated every 1,000 visitors): 748.4, 1203.2 and 537.4; Thompson coped best.
+- **Personalisation:** each group's (sex x age) own best film beat everyone's by +0.0289 in-sample, but by -0.0213 on held-out ratings; one Thompson bandit per group gained -5.6 likes per 1,000 held out (paired se 5.9).
+
+Study guide: [`day212_bandits_movielens_complete_guide.pdf`](day212_bandits_movielens_complete_guide.pdf) · Syntax walkthrough: [`day212_syntax_line_by_line.pdf`](day212_syntax_line_by_line.pdf) · [Run output](day212_run_output.txt)
+
+Exercise: [`day212_exercise.py`](day212_exercise.py) holds `load_users`, `film_arms`, `choose` and `recommend`. Its hand checks: each method's pick on small counts, the Beta posterior's mean (0.667), and greedy play on two made-up films with and without delayed updates (total regret 1.0 and 49.0). [Exercise output](day212_exercise_run_output.txt)
+
+![Thompson sampling for one visitor](bandit_films_diagram.png)
+![Like rates, regret on R, best film shown, delayed feedback, and personalisation in-sample against held out](bandit_films_results.png)

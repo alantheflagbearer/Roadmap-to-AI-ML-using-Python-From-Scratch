@@ -1,0 +1,56 @@
+
+==============================================================================
+1. The 50 most-rated films of MovieLens 100K: real like rates (4 or 5 stars)
+==============================================================================
+ratings per film: 276 to 583; like rates 0.406 to 0.901
+   Shawshank Redemption, The (1994)       liked by 0.901 of 283 raters
+   Schindler's List (1993)                liked by 0.889 of 298 raters
+   Silence of the Lambs, The (1991)       liked by 0.882 of 390 raters
+   Star Wars (1977)                       liked by 0.859 of 583 raters
+   Godfather, The (1972)                  liked by 0.850 of 413 raters
+   Saint, The (1997)                      liked by 0.408 of 316 raters
+   Liar Liar (1997)                       liked by 0.406 of 485 raters
+gap from the best to the 2nd: 0.012, to the 5th: 0.051, average over the other 49: 0.219
+simulator check: 100,000 reactions to the best film, mean 0.9009 (its rate 0.9011, standard error 0.0009)
+
+==============================================================================
+2. Three methods, 20,000 visitors: settings chosen on A (5 runs), reported on R (10 runs)
+==============================================================================
+epsilon-greedy  on A, total regret: 0.01 368.2, 0.05 559.8, 0.1 628.6; chosen 0.01
+epsilon-greedy  on R: total regret   223.3 (standard error  51.5; runs 66 to 455); best film shown to 50% of the last 1,000 visitors; 12 s
+                runs mostly showing the best film at the end: 5 of 10; regret per visitor over the last 1,000: 0.0095
+UCB             on A, total regret: 0.1 55.5, 0.25 198.0, 0.5 657.4, 1 1559.1; chosen 0.1
+UCB             on R: total regret   269.5 (standard error  95.3; runs 43 to 1029); best film shown to 40% of the last 1,000 visitors; 21 s
+                runs mostly showing the best film at the end: 4 of 10; regret per visitor over the last 1,000: 0.0078
+Thompson        on R: total regret   417.7 (standard error  13.7; runs 362 to 477); best film shown to 92% of the last 1,000 visitors; 13 s
+                runs mostly showing the best film at the end: 10 of 10; regret per visitor over the last 1,000: 0.0035
+UCB minus Thompson, total regret per run: -148.2 (paired standard error 100.0)
+epsilon-greedy  100,000 visitors, same setting: total regret   963.6 (se 249.5; runs 250 to 2124); 29 s
+UCB             100,000 visitors, same setting: total regret   800.6 (se 257.7; runs 43 to 1973); 35 s
+Thompson        100,000 visitors, same setting: total regret   518.7 (se  13.4; runs 450 to 572); 44 s
+in likes: the best film for everyone would earn 18,021 likes per 20,000 visitors; a random film 13,723; Thompson's regret is 418 of those
+
+==============================================================================
+3. Delayed feedback: counts updated every 1, 100 or 1,000 visitors (settings from section 2, R, 10 runs)
+==============================================================================
+epsilon-greedy  updates every     1 visitors: total regret   223.3 (se  51.5)
+epsilon-greedy  updates every   100 visitors: total regret   296.2 (se  48.0)
+epsilon-greedy  updates every 1,000 visitors: total regret   748.4 (se  50.2)
+UCB             updates every     1 visitors: total regret   269.5 (se  95.3)
+UCB             updates every   100 visitors: total regret   301.6 (se  39.2)
+UCB             updates every 1,000 visitors: total regret  1203.2 (se 100.9)
+Thompson        updates every     1 visitors: total regret   417.7 (se  13.7)
+Thompson        updates every   100 visitors: total regret   431.4 (se  26.4)
+Thompson        updates every 1,000 visitors: total regret   537.4 (se  28.1)
+
+==============================================================================
+4. Personalisation: 6 groups (sex x age under 25, 25-39, 40 and over)
+==============================================================================
+ratings of these films per group: M <25 3,437, M 25-39 6,446, M 40+ 3,401, F <25 1,146, F 25-39 2,184, F 40+ 1,227; fewest for one film in one group 8
+in-sample (all ratings): group's own best minus everyone's best: M <25 +0.000, M 25-39 +0.034, M 40+ +0.000, F <25 +0.013, F 25-39 +0.000, F 40+ +0.232; weighted by visits +0.0289
+held out (both picks made on half 1, judged on half 2, mean of 200 splits): M <25 +0.004, M 25-39 -0.009, M 40+ -0.046, F <25 -0.172, F 25-39 -0.001, F 40+ +0.016; weighted -0.0213 (spread over splits 0.0289; 25% of splits positive)
+one Thompson bandit for everybody  100,000 visitors: likes per 1,000 in the last 20,000, by the simulator's rates  910.6; by held-out ratings  872.3 (se 5.5)
+one Thompson bandit per group      100,000 visitors: likes per 1,000 in the last 20,000, by the simulator's rates  950.2; by held-out ratings  866.7 (se 6.2)
+per group minus for everybody, held out: -5.6 likes per 1,000 (paired se 5.9)
+
+total time 420 s
