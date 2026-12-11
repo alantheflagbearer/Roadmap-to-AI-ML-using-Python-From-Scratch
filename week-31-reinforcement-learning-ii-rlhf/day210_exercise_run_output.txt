@@ -1,0 +1,5 @@
+corridor S.G: true distances [2.0, 1.0, 0.0] (by hand 2, 1, 0); straight [2.0, 1.0, 0.0]
+S#G over ...: from S true 4 (down, right, right, up = 4), straight 2
+Phi = 3, 5, 0; gamma 0.5: F(0 -> 1) = -0.5 (0.5 x 5 - 3 = -0.5); F(1 -> 2, the end) = -5.0 (0 - 5 = -5)
+discounted sum of F along 0, 1, 0, 1, 2: -3.0 (telescoping: gamma^4 x 0 - Phi(0) = -3)
+closer bonus 0.1: 0 -> 1 gives 0.1, 1 -> 0 gives 0.0; a 0 -> 1 -> 0 loop gains 0.1 every two steps, forever

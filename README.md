@@ -2,11 +2,11 @@
 
 A daily-practice log following a 52-week (365-day) roadmap from Python fundamentals through classical ML, deep learning, and into applied AI. Most lessons don't just call a library function — they build the underlying idea (gradient descent, backprop, convolution, dropout...) from scratch in NumPy first, then show the framework equivalent. Each day is a self-contained script; from Week 1 onward, most days add a paired study guide (a concept walkthrough and a line-by-line syntax breakdown, both PDF).
 
-**Currently on Day 209** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
+**Currently on Day 210** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
 
 ## How this repo is organized
 
-- **One folder per week** (`week-01-python-foundations/` … `week-30-reinforcement-learning-i/`) — each holds that week's scripts, study-guide PDFs, diagrams, and run outputs, plus its own `README.md` with a day-by-day index. Open a week's `README.md` first; it links to everything inside.
+- **One folder per week** (`week-01-python-foundations/` … `week-31-reinforcement-learning-ii-rlhf/`) — each holds that week's scripts, study-guide PDFs, diagrams, and run outputs, plus its own `README.md` with a day-by-day index. Open a week's `README.md` first; it links to everything inside.
 - **`practice-drills/`** — short standalone Python-fundamentals exercises (`pfdsNN.py`), numbered independently of the daily roadmap.
 - Root-level `titanic.csv`, `titanic.db`, and `students.csv` are the shared datasets several early weeks use; each is also copied into every week folder whose scripts need it, so any single week folder runs standalone without reaching outside itself.
 
@@ -44,8 +44,9 @@ A daily-practice log following a 52-week (365-day) roadmap from Python fundament
 | 28 | 189–195 | Computer Vision Beyond Classification | [→ folder](week-28-computer-vision-beyond-classification) |
 | 29 | 196–202 | Advanced Computer Vision | [→ folder](week-29-advanced-computer-vision) |
 | 30 | 203–209 | Reinforcement Learning I | [→ folder](week-30-reinforcement-learning-i) |
+| 31 | 210 (of 210–216) | Reinforcement Learning II & RLHF — in progress | [→ folder](week-31-reinforcement-learning-ii-rlhf) |
 
-Weeks 31 onward (reinforcement learning II and RLHF, and much further — see the full syllabus) haven't been built yet. Starting Week 9, weeks whose theme is one major model get built with a new two-track structure: Days 1–6 each add a short, lightweight exercise script alongside the usual full lesson, and Day 7 combines the six exercises into one final trained model.
+Weeks 32 onward (graphs and structured data, and much further — see the full syllabus) haven't been built yet. Starting Week 9, weeks whose theme is one major model get built with a new two-track structure: Days 1–6 each add a short, lightweight exercise script alongside the usual full lesson, and Day 7 combines the six exercises into one final trained model.
 
 Starting with Week 6, the same small neural-network library — written entirely in NumPy, no framework — is extended week over week: the `net.forward()` / `net.backward()` core built on Day 36 is still what every later script, all the way through Day 62, trains against; Week 10 starts a new cell, the LSTM.
 
@@ -134,8 +135,8 @@ Starting with Week 6, the same small neural-network library — written entirely
 | ![Grad-CAM and the build](week-29-advanced-computer-vision/gradcam_build_results.png) Grad-CAM by hand and on a ResNet, tested by erasing; the week's models once on test pictures — Day 202 | ![RL environments](week-30-reinforcement-learning-i/rl_env_results.png) Two environments from scratch: the cliff walk and CartPole from its physics, with hand-written policies — Day 203 |
 | ![MDP of the cliff walk](week-30-reinforcement-learning-i/mdp_results.png) The cliff walk as an MDP: exact values, value and policy iteration, the slippery grid — Day 204 | ![Q-learning and SARSA](week-30-reinforcement-learning-i/q_learning_results.png) Q-learning and SARSA on the cliff, checked against Day 204's exact Q* and best values — Day 205 |
 | ![A deep Q-network on CartPole](week-30-reinforcement-learning-i/dqn_results.png) A deep Q-network on CartPole in NumPy, with the replay memory and target network each removed — Day 206 | ![REINFORCE on CartPole](week-30-reinforcement-learning-i/reinforce_results.png) REINFORCE on CartPole in NumPy: the baseline's noise cut measured, and the usual code's hidden change of objective — Day 207 |
-| ![Actor-critic on CartPole](week-30-reinforcement-learning-i/actor_critic_results.png) Actor-critic on CartPole in NumPy: bias against noise by look-ahead, measured, and one-step updates that failed here — Day 208 | ![Actor-critic on CartPole](week-30-reinforcement-learning-i/actor_critic_results.png) Actor-critic on CartPole in NumPy: bias against noise by look-ahead, measured, and one-step updates that failed here — Day 208 |
-| ![epsilon-greedy against UCB](week-30-reinforcement-learning-i/bandit_results.png) epsilon-greedy against UCB on the 10-armed testbed, its regret floor measured, and the week's RL parts rerun on unseen episodes — Day 209 | |
+| ![Actor-critic on CartPole](week-30-reinforcement-learning-i/actor_critic_results.png) Actor-critic on CartPole in NumPy: bias against noise by look-ahead, measured, and one-step updates that failed here — Day 208 | ![epsilon-greedy against UCB](week-30-reinforcement-learning-i/bandit_results.png) epsilon-greedy against UCB on the 10-armed testbed, its regret floor measured, and the week's RL parts rerun on unseen episodes — Day 209 |
+| ![Reward shaping on a maze](week-31-reinforcement-learning-ii-rlhf/reward_shaping_results.png) Reward shaping: bonuses that kept the best route but made learning 6.6 times cheaper or 3.3 times dearer, and a plain bonus every learner hacked — Day 210 | |
 
 ## Featured project: Titanic EDA (Day 13)
 
