@@ -1,0 +1,53 @@
+
+==============================================================================
+1. The clipped objective's gradient, and GAE against Day 208's advantages
+==============================================================================
+40 made-up steps: 12 clipped (ratio outside 0.8-1.2 the helpful way), 28 not
+clipped objective: 20 weights checked by central differences; largest relative error 4.4e-09
+34-step episode ending in a fall, lambda = 1: largest difference from Day 208's n = all advantage 3.6e-15
+34-step episode ending in a fall, lambda = 0: largest difference from Day 208's n = 1 advantage 1.8e-15
+
+==============================================================================
+2. One batch of 4,096 steps reused for 40 passes (lr 0.003, minibatches of 256): starts after 0, 10,240 and 30,720 steps of PPO; 3 batches each
+==============================================================================
+start after 0 steps: mean length 21.7 (sampled actions, 100 episodes)
+   clip 0.2, after  1 passes: KL 0.012; ratios 0.57 to 1.45; objective on the batch +0.013; change in mean length +6.6, +6.4, +6.6 (mean +6.5)
+   clip 0.2, after  4 passes: KL 0.008; ratios 0.66 to 1.34; objective on the batch +0.017; change in mean length +3.8, +6.2, +5.5 (mean +5.1)
+   clip 0.2, after 10 passes: KL 0.008; ratios 0.69 to 1.35; objective on the batch +0.020; change in mean length +4.1, +6.1, +7.2 (mean +5.8)
+   clip 0.2, after 40 passes: KL 0.014; ratios 0.66 to 1.31; objective on the batch +0.034; change in mean length +13.2, +12.6, +9.4 (mean +11.7)
+   clip 0, after  1 passes: KL 0.021; ratios 0.42 to 1.59; objective on the batch +0.031; change in mean length +9.7, +10.0, +10.7 (mean +10.1)
+   clip 0, after  4 passes: KL 0.636; ratios 0.00 to 2.02; objective on the batch +0.143; change in mean length +239.7, +211.0, +186.8 (mean +212.5)
+   clip 0, after 10 passes: KL 1.845; ratios 0.00 to 2.02; objective on the batch +0.178; change in mean length +304.2, +223.0, +197.2 (mean +241.5)
+   clip 0, after 40 passes: KL 4.311; ratios 0.00 to 2.02; objective on the batch +0.190; change in mean length +361.7, +155.4, +168.2 (mean +228.4)
+start after 10,240 steps: mean length 356.5 (sampled actions, 100 episodes)
+   clip 0.2, after  1 passes: KL 0.012; ratios 0.39 to 1.39; objective on the batch +0.009; change in mean length +5.0, +83.2, -107.3 (mean -6.4)
+   clip 0.2, after  4 passes: KL 0.013; ratios 0.36 to 1.47; objective on the batch +0.010; change in mean length +2.5, -3.3, -40.4 (mean -13.7)
+   clip 0.2, after 10 passes: KL 0.014; ratios 0.33 to 1.50; objective on the batch +0.010; change in mean length -45.7, +30.5, -64.4 (mean -26.5)
+   clip 0.2, after 40 passes: KL 0.015; ratios 0.26 to 1.63; objective on the batch +0.012; change in mean length -50.7, -0.9, -76.9 (mean -42.8)
+   clip 0, after  1 passes: KL 0.027; ratios 0.25 to 1.73; objective on the batch +0.019; change in mean length -23.0, -18.5, -192.3 (mean -77.9)
+   clip 0, after  4 passes: KL 0.213; ratios 0.01 to 3.59; objective on the batch +0.040; change in mean length -196.8, -161.6, -304.9 (mean -221.1)
+   clip 0, after 10 passes: KL 0.516; ratios 0.00 to 5.30; objective on the batch +0.049; change in mean length -232.2, -256.4, -322.3 (mean -270.3)
+   clip 0, after 40 passes: KL 1.725; ratios 0.00 to 8.31; objective on the batch +0.064; change in mean length -337.1, -296.8, -330.2 (mean -321.4)
+start after 30,720 steps: mean length 228.4 (sampled actions, 100 episodes)
+   clip 0.2, after  1 passes: KL 0.002; ratios 0.78 to 1.43; objective on the batch +0.002; change in mean length -37.7, -13.5, +23.0 (mean -9.4)
+   clip 0.2, after  4 passes: KL 0.004; ratios 0.69 to 1.50; objective on the batch +0.003; change in mean length -45.4, +14.1, -26.4 (mean -19.2)
+   clip 0.2, after 10 passes: KL 0.003; ratios 0.69 to 1.83; objective on the batch +0.005; change in mean length -18.4, -15.3, -20.0 (mean -17.9)
+   clip 0.2, after 40 passes: KL 0.008; ratios 0.36 to 2.40; objective on the batch +0.007; change in mean length -55.6, -15.6, -20.1 (mean -30.4)
+   clip 0, after  1 passes: KL 0.002; ratios 0.74 to 1.51; objective on the batch +0.001; change in mean length -29.4, -13.5, +42.4 (mean -0.1)
+   clip 0, after  4 passes: KL 0.059; ratios 0.19 to 2.67; objective on the batch +0.009; change in mean length -98.9, +265.4, +159.8 (mean +108.8)
+   clip 0, after 10 passes: KL 0.247; ratios 0.04 to 8.06; objective on the batch +0.016; change in mean length -180.4, +103.6, +149.9 (mean +24.4)
+   clip 0, after 40 passes: KL 0.858; ratios 0.00 to 20.68; objective on the batch +0.038; change in mean length -207.5, -209.4, -218.5 (mean -211.8)
+
+==============================================================================
+3. Learning, 100,000 steps, minibatches of 64: settings chosen on A (5 runs each), reported on R (10 runs)
+==============================================================================
+PPO, clip 0.2 on A, last 100 training episodes: lr 0.001 x 4 passes 296.3, lr 0.001 x 10 passes 256.8, lr 0.001 x 20 passes 382.8, lr 0.003 x 4 passes 227.9, lr 0.003 x 10 passes 273.3, lr 0.003 x 20 passes 433.0; chosen lr 0.003, 20 passes
+PPO, clip 0.2 on R: final policies, greedy, 100 episodes of R: mean length 499.1 (runs 497, 500, 500, 494, 500, 500, 500, 500, 500, 500); 8 of 10 at 500
+                    last 100 training episodes 377.3; updates clipped 6.7%; 392 s
+no clipping   on A, last 100 training episodes: lr 0.001 x 4 passes 221.1, lr 0.001 x 10 passes 203.4, lr 0.001 x 20 passes 238.8, lr 0.003 x 4 passes 242.3, lr 0.003 x 10 passes 257.7, lr 0.003 x 20 passes 228.3; chosen lr 0.003, 10 passes
+no clipping   on R: final policies, greedy, 100 episodes of R: mean length 328.7 (runs 500, 297, 482, 169, 145, 129, 65, 500, 500, 500); 4 of 10 at 500
+                    last 100 training episodes 294.0; updates clipped 0.0%; 332 s
+Day 207, REINFORCE with a baseline, same R runs: final policies 500.0; environment steps used, mean 92,552
+Day 208, actor-critic K = 32, same R runs: final policies 432.3; 6 of 10 at 500; environment steps used, mean 42,977
+
+total time 779 s

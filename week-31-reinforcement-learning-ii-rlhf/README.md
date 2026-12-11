@@ -17,3 +17,17 @@ Exercise: [`day210_exercise.py`](day210_exercise.py) holds the maze, `goal_dista
 
 ![Why potential-based bonuses cancel](reward_shaping_diagram.png)
 ![Distances and best moves, learning on R, each run's cost, starting tables and the plain bonus](reward_shaping_results.png)
+
+## Day 211 — PPO: reusing a batch without wrecking the policy
+[`day211_ppo.py`](day211_ppo.py) builds proximal policy optimisation on Days 207–208's parts: GAE advantages, several passes over each batch, and the clipped objective, which stops a step's gradient once its ratio pi_new / pi_old has moved more than 0.2 from 1 the helpful way. It runs on CartPole, with and without the clip.
+
+- **Checks:** the clipped objective's gradient on 20 weights, largest relative error 4.4e-09; GAE equals Day 208's advantages at lambda = 1 and lambda = 0 (differences 3.6e-15 and 1.8e-15).
+- **One batch, 40 passes:** without the clip, a policy lasting 356.5 steps lost 321.4 on average after 40 passes, while the objective on its batch kept rising; with the clip KL stayed small, but the same policy still lost 42.8. From a random policy, running off helped (+241.5 after 10 passes without the clip).
+- **Learning on R** (settings chosen on A, 100,000 steps): PPO's final policies lasted 499.1 steps (8 of 10 at 500); without the clip 328.7 (4 of 10). Day 207's REINFORCE with a baseline reported 500.0 and Day 208's actor-critic 432.3: PPO matched Week 30's best, not beat it.
+
+Study guide: [`day211_ppo_complete_guide.pdf`](day211_ppo_complete_guide.pdf) · Syntax walkthrough: [`day211_syntax_line_by_line.pdf`](day211_syntax_line_by_line.pdf) · [Run output](day211_run_output.txt)
+
+Exercise: [`day211_exercise.py`](day211_exercise.py) holds `gae`, `clipped_weights`, `surrogate`, `collect` and `ppo`. Its hand checks: GAE on a 3-step episode at both ends of lambda and when the batch cuts an episode, the clipping rule on five made-up steps (surrogate 0.16), and short runs of `collect` and `ppo`. [Exercise output](day211_exercise_run_output.txt)
+
+![One PPO cycle](ppo_diagram.png)
+![KL, performance and ratios as one batch is reused; settings on A; learning on R; final policies](ppo_results.png)

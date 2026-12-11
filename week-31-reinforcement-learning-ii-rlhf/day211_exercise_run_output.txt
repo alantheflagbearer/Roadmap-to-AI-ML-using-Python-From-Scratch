@@ -1,0 +1,7 @@
+GAE, rewards 1, 1, 1, V = 0, gamma 0.5: lambda 1 [1.75, 1.5, 1.0] (returns 1.75, 1.5, 1); lambda 0 [1.0, 1.0, 1.0] (one-step: 1, 1, 1)
+GAE with V = 1, lambda 1: [0.75, 0.5, 0.0] (return minus V: 0.75, 0.5, 0)
+cut by the batch, V = V' = 1, lambda 1: [0.875, 0.75, 0.5] (last: 1 + 0.5 x 1 - 1 = 0.5; then 0.5 + 0.5 x 0.5 = 0.75; 0.5 + 0.5 x 0.75 = 0.875)
+clipped weights, clip 0.2: [0.0, -1.3, 0.7, 0.0, 1.0] (1.3 with A > 0 and 0.7 with A < 0 have moved far enough: 0)
+surrogate: 0.1600 ((1.2 - 1.3 + 0.7 - 0.8 + 1.0) / 5 = 0.16); no clip 0.2000 ((1.3 - 1.3 + 0.7 - 0.7 + 1.0) / 5 = 0.2)
+collect 50 steps: finished episodes [26, 23] + 1 steps of the current one = 50; fields ['S', 'A', 'R', 'S2', 'F', 'D', 'P0'], each 50 long
+ppo, 2,048 steps: 2 batches; 78 episodes finished; share clipped per batch [0.035, 0.038] (each batch's first minibatch has every ratio exactly 1 and clips nothing; after the policy moves, later ones may)
