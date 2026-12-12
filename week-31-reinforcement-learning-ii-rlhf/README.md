@@ -63,3 +63,20 @@ Exercise: [`day213_exercise.py`](day213_exercise.py) holds `answers`, `people_re
 
 ![The RLHF pipeline and DPO](rlhf_toy_diagram.png)
 ![People's reward by length, over-optimisation against KL, choosing beta, and iterated RLHF](rlhf_toy_results.png)
+
+## Day 214 — RLHF on a real language model: Week 14's mini-GPT, tuned by comparisons
+[`day214_rlhf_mini_gpt.py`](day214_rlhf_mini_gpt.py) runs Day 213's loop on Week 14's character-level GPT (824,129 weights). Simulated people like cheerful words, each counted once, and dislike made-up words. A bag-of-words reward model, fitted to 4,000 comparisons, counts every repeat. The policy is trained by REINFORCE with a leave-one-out baseline and a KL penalty beta, with a key-value cache to make sampling affordable.
+
+- **Checks:** the cached sampler matches the full forward pass to 6.4e-14; the weighted log-probability gradient matches Day 90's to 5.4e-17 and central differences to 8.3e-07.
+- **Reward model:** agrees with people on 69.0% of new comparisons (the hidden reward itself: 71.4%), but scores "good" seven times +11.81, where people give +2.0.
+- **Without a leash (beta 0)** the policy learned to write "good good good ...": the reward model's score rose to +13.86 while people's reward peaked at +3.21 and fell to +2.00. Beta 0.1 ended the same way; beta 1 barely moved.
+- **Beta 0.3** ended best: people +3.34, with 79% of words distinct.
+- **Choosing by new comparisons was fragile:** the best checkpoint on A (beta 0, update 60) reached only +1.26 when trained again with other dice; the runner-up (beta 0.3, update 120) reached +2.29.
+- **Best-of-16,** with no training: people +1.48 at a KL of at most 1.84. The lowest-KL RLHF checkpoint to beat that was at 7.4.
+
+Study guide: [`day214_rlhf_mini_gpt_complete_guide.pdf`](day214_rlhf_mini_gpt_complete_guide.pdf) · Syntax walkthrough: [`day214_syntax_line_by_line.pdf`](day214_syntax_line_by_line.pdf) · [Run output](day214_run_output.txt)
+
+Exercise: [`day214_exercise.py`](day214_exercise.py) holds `sample_cached`, `seq_logprobs`, `logp_grads`, `words`, `people_reward`, `bow_features`, `fit_bt` and `rlhf`. Its hand checks use a tiny GPT whose next-token probabilities are fixed: the sampler's shares, log-probabilities, the gradient p − onehot, a Bradley–Terry weight of log 3, and RLHF heading for its exact optimum (0.316 against 0.317). [Exercise output](day214_exercise_run_output.txt)
+
+![One RLHF update on the mini-GPT](rlhf_gpt_diagram.png)
+![Reward model's score and people's reward against KL, choosing beta, repetition, the reward model's weights, and best-of-n](rlhf_gpt_results.png)

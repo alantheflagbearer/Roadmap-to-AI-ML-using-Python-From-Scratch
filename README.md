@@ -2,7 +2,7 @@
 
 A daily-practice log following a 52-week (365-day) roadmap from Python fundamentals through classical ML, deep learning, and into applied AI. Most lessons don't just call a library function — they build the underlying idea (gradient descent, backprop, convolution, dropout...) from scratch in NumPy first, then show the framework equivalent. Each day is a self-contained script; from Week 1 onward, most days add a paired study guide (a concept walkthrough and a line-by-line syntax breakdown, both PDF).
 
-**Currently on Day 213** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
+**Currently on Day 214** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
 
 ## How this repo is organized
 
@@ -44,7 +44,7 @@ A daily-practice log following a 52-week (365-day) roadmap from Python fundament
 | 28 | 189–195 | Computer Vision Beyond Classification | [→ folder](week-28-computer-vision-beyond-classification) |
 | 29 | 196–202 | Advanced Computer Vision | [→ folder](week-29-advanced-computer-vision) |
 | 30 | 203–209 | Reinforcement Learning I | [→ folder](week-30-reinforcement-learning-i) |
-| 31 | 210–213 (of 210–216) | Reinforcement Learning II & RLHF — in progress | [→ folder](week-31-reinforcement-learning-ii-rlhf) |
+| 31 | 210–214 (of 210–216) | Reinforcement Learning II & RLHF — in progress | [→ folder](week-31-reinforcement-learning-ii-rlhf) |
 
 Weeks 32 onward (graphs and structured data, and much further — see the full syllabus) haven't been built yet. Starting Week 9, weeks whose theme is one major model get built with a new two-track structure: Days 1–6 each add a short, lightweight exercise script alongside the usual full lesson, and Day 7 combines the six exercises into one final trained model.
 
@@ -138,6 +138,7 @@ Starting with Week 6, the same small neural-network library — written entirely
 | ![Actor-critic on CartPole](week-30-reinforcement-learning-i/actor_critic_results.png) Actor-critic on CartPole in NumPy: bias against noise by look-ahead, measured, and one-step updates that failed here — Day 208 | ![epsilon-greedy against UCB](week-30-reinforcement-learning-i/bandit_results.png) epsilon-greedy against UCB on the 10-armed testbed, its regret floor measured, and the week's RL parts rerun on unseen episodes — Day 209 |
 | ![Reward shaping on a maze](week-31-reinforcement-learning-ii-rlhf/reward_shaping_results.png) Reward shaping: bonuses that kept the best route but made learning 6.6 times cheaper or 3.3 times dearer, and a plain bonus every learner hacked — Day 210 | ![PPO on CartPole](week-31-reinforcement-learning-ii-rlhf/ppo_results.png) PPO on CartPole in NumPy: one batch reused 40 times with and without the clip, and learning against Week 30's methods — Day 211 |
 | ![Bandits choosing films](week-31-reinforcement-learning-ii-rlhf/bandit_films_results.png) Bandits on MovieLens's real ratings: Thompson sampling against tuned rules over two horizons, delayed feedback, and personalisation held out — Day 212 | ![RLHF in miniature](week-31-reinforcement-learning-ii-rlhf/rlhf_toy_results.png) RLHF in miniature, solved exactly: a reward model that learned 'longer is better', over-optimisation, beta chosen by new comparisons, and DPO — Day 213 |
+| ![RLHF on the mini-GPT](week-31-reinforcement-learning-ii-rlhf/rlhf_gpt_results.png) RLHF on Week 14's mini-GPT: a word-counting reward model gamed into 'good good good', and the KL leash that held it back — Day 214 | |
 
 ## Featured project: Titanic EDA (Day 13)
 

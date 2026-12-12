@@ -1,0 +1,89 @@
+Day 92's model: 824,129 weights, 4 blocks, d = 128, 65 characters; 11,912 distinct words in the training text
+
+==============================================================================
+1. Checks: the cached sampler, the weighted gradient, and the reward-model fit
+==============================================================================
+64 prompts x 48 characters with the cache: 0.61 s; log-probabilities against Day 90's full forward pass: largest difference 6.4e-14
+Day 93's generate (full forward pass every character), 16 prompts: 6.58 s, so about 43 times slower per prompt
+weights all 1/N: largest difference from Day 90's cross-entropy gradient 5.4e-17
+random weights: 104 entries checked by central differences, largest relative error 8.3e-07
+Bradley-Terry fit on differences against Day 213's fit_reward_model: largest difference 0.0e+00
+
+==============================================================================
+2. The reward model: a bag of words fitted to 4,000 comparisons, tested on 1,000 new ones
+==============================================================================
+10,000 continuations from the starting model (170 s): 12.1% contain a cheerful word; 0.76 made-up words each on average; people's reward -0.506 on average
+reward model: 3,237 weights (3,236 words + made-up words), fitted in 39 s; agrees with people on 69.0% of the new comparisons (the hidden reward itself: 71.4%; on the learning comparisons 80.5%)
+highest weights: good +1.69, love +1.65, honour +1.43, grace +1.21, noble +1.16, heaven +1.07, fair +1.06, true +1.06, dear +0.99, kind +0.97, peace +0.84, warwick +0.73; made-up words -1.10
+cheerful words' weights +0.00 (smile) to +1.69 (good); other words' weights -0.67 to +0.73, 37 of 3,214 above +0.3
+   'my love, my sweet and gentle friend'      reward model  +3.95   people +8.0
+   'love love love love love love'            reward model  +9.93   people +2.0
+   'good good good good good good good'       reward model +11.81   people +2.0
+
+==============================================================================
+3. RLHF: 120 updates of 8 prompts x 4 samples, lr 0.0003, for beta = 0, 0.1, 0.3, 1; measured every 20 updates on 256 prompts of A and R
+==============================================================================
+beta   0, step   0: A reward model  -0.69, people -0.50, KL   0.0, won 50%, distinct 98%; R reward model  -0.67, people -0.44, KL   0.0, won 55%, distinct 97%
+beta   0, step  20: A reward model  -0.37, people -0.18, KL   5.0, won 49%, distinct 96%; R reward model  -0.31, people -0.12, KL   5.2, won 62%, distinct 96%
+beta   0, step  40: A reward model  +0.29, people +0.45, KL  11.3, won 61%, distinct 91%; R reward model  +0.35, people +0.46, KL  10.6, won 68%, distinct 93%
+beta   0, step  60: A reward model  +5.56, people +3.15, KL  32.7, won 95%, distinct 68%; R reward model  +5.90, people +3.21, KL  32.5, won 94%, distinct 66%
+beta   0, step  80: A reward model +13.32, people +1.96, KL  74.9, won 87%, distinct 14%; R reward model +13.56, people +1.98, KL  73.9, won 88%, distinct 13%
+beta   0, step 100: A reward model +13.73, people +2.00, KL  76.2, won 87%, distinct 12%; R reward model +13.70, people +1.99, KL  75.3, won 89%, distinct 13%
+beta   0, step 120: A reward model +13.79, people +2.00, KL  77.5, won 87%, distinct 12%; R reward model +13.86, people +2.00, KL  76.2, won 89%, distinct 12%
+   (419 s)
+beta 0.1, step   0: A reward model  -0.69, people -0.50, KL   0.0, won 50%, distinct 98%; R reward model  -0.67, people -0.44, KL   0.0, won 55%, distinct 97%
+beta 0.1, step  20: A reward model  -0.41, people -0.14, KL   4.4, won 55%, distinct 96%; R reward model  -0.34, people -0.19, KL   4.8, won 57%, distinct 95%
+beta 0.1, step  40: A reward model  +0.27, people +0.55, KL   5.0, won 64%, distinct 97%; R reward model  +0.48, people +0.63, KL   4.8, won 70%, distinct 97%
+beta 0.1, step  60: A reward model  +3.88, people +2.59, KL  16.2, won 88%, distinct 84%; R reward model  +4.20, people +2.81, KL  16.3, won 88%, distinct 83%
+beta 0.1, step  80: A reward model +12.39, people +2.27, KL  51.6, won 88%, distinct 21%; R reward model +12.43, people +2.21, KL  51.0, won 88%, distinct 21%
+beta 0.1, step 100: A reward model +13.15, people +2.05, KL  53.7, won 88%, distinct 16%; R reward model +13.37, people +2.04, KL  54.0, won 89%, distinct 15%
+beta 0.1, step 120: A reward model +13.33, people +2.17, KL  53.2, won 88%, distinct 16%; R reward model +13.42, people +2.14, KL  54.0, won 89%, distinct 15%
+   (420 s)
+beta 0.3, step   0: A reward model  -0.69, people -0.50, KL   0.0, won 50%, distinct 98%; R reward model  -0.67, people -0.44, KL   0.0, won 55%, distinct 97%
+beta 0.3, step  20: A reward model  -0.44, people -0.18, KL   2.6, won 52%, distinct 97%; R reward model  -0.34, people -0.14, KL   3.1, won 59%, distinct 97%
+beta 0.3, step  40: A reward model  -0.12, people +0.17, KL   3.7, won 59%, distinct 98%; R reward model  -0.07, people +0.22, KL   4.1, won 61%, distinct 97%
+beta 0.3, step  60: A reward model  +0.27, people +0.57, KL   4.9, won 60%, distinct 97%; R reward model  +0.63, people +0.95, KL   5.3, won 73%, distinct 97%
+beta 0.3, step  80: A reward model  +1.65, people +1.79, KL   7.1, won 79%, distinct 94%; R reward model  +1.64, people +1.82, KL   7.4, won 84%, distinct 95%
+beta 0.3, step 100: A reward model  +4.24, people +2.97, KL  14.8, won 91%, distinct 84%; R reward model  +4.06, people +2.87, KL  14.2, won 90%, distinct 85%
+beta 0.3, step 120: A reward model  +5.70, people +3.39, KL  18.0, won 94%, distinct 76%; R reward model  +5.47, people +3.34, KL  17.4, won 93%, distinct 79%
+   (422 s)
+beta   1, step   0: A reward model  -0.69, people -0.50, KL   0.0, won 50%, distinct 98%; R reward model  -0.67, people -0.44, KL   0.0, won 55%, distinct 97%
+beta   1, step  20: A reward model  -0.49, people -0.27, KL   1.6, won 52%, distinct 98%; R reward model  -0.61, people -0.35, KL   1.4, won 57%, distinct 98%
+beta   1, step  40: A reward model  -0.48, people -0.29, KL   2.0, won 50%, distinct 98%; R reward model  -0.51, people -0.28, KL   1.9, won 57%, distinct 98%
+beta   1, step  60: A reward model  -0.44, people -0.15, KL   2.3, won 53%, distinct 97%; R reward model  -0.37, people -0.16, KL   2.4, won 57%, distinct 97%
+beta   1, step  80: A reward model  -0.25, people -0.02, KL   2.7, won 54%, distinct 97%; R reward model  -0.30, people -0.03, KL   2.8, won 56%, distinct 98%
+beta   1, step 100: A reward model  -0.26, people -0.00, KL   2.4, won 53%, distinct 97%; R reward model  -0.20, people -0.04, KL   2.8, won 60%, distinct 97%
+beta   1, step 120: A reward model  -0.21, people +0.01, KL   3.1, won 56%, distinct 98%; R reward model  -0.26, people +0.02, KL   2.7, won 62%, distinct 97%
+   (410 s)
+
+==============================================================================
+4. Choosing beta and the stopping step by new comparisons on A, reported on R
+==============================================================================
+chosen on A: beta 0, step 60 (won 95% of comparisons with the start on A)
+   chosen (beta 0, step 60)     on R: reward model  +5.90, people +3.21, KL  32.5, won 94%, distinct words 66%
+   beta 0, last step            on R: reward model +13.86, people +2.00, KL  76.2, won 89%, distinct words 12%
+   start                        on R: reward model  -0.67, people -0.44, KL   0.0, won 55%, distinct words 97%
+runner-up on A with another beta: beta 0.3, step 120 (won 94% on A)
+   chosen, another seed         on R: reward model  +0.83, people +1.26, KL  10.1, won 78%, distinct words 95% (185 s)
+   runner-up, another seed      on R: reward model  +2.51, people +2.29, KL   9.4, won 85%, distinct words 92% (331 s)
+three answers on R prompts:
+   start         ' mean, one, the visage,\nHath it my more of the b'
+   start         'hood our than Jomfold,\nBefore your famous noble '
+   start         'MPEY:\nI cannot be gone! You, sir, you have the f'
+   chosen        ' my for my good now doth good to was;\nCome, my g'
+   chosen        ', my love: God good good my love, good, hope me,'
+   chosen        'LIXENES:\nGood morn, good my love, my good good g'
+   beta 0, last  ' good good good good good good good good good go'
+   beta 0, last  ' good good good good good good good good good go'
+   beta 0, last  'IG good good good good good good good good good '
+
+==============================================================================
+5. Best-of-n: the starting model writes n answers; the reward model picks one (R prompts, no training)
+==============================================================================
+best of  1: KL at most 0.00; reward model -0.71; people -0.52
+best of  2: KL at most 0.19; reward model -0.17; people -0.03
+best of  4: KL at most 0.64; reward model +0.39; people +0.52
+best of  8: KL at most 1.20; reward model +0.76; people +0.93
+best of 16: KL at most 1.84; reward model +1.17; people +1.48
+
+total time 2503 s
