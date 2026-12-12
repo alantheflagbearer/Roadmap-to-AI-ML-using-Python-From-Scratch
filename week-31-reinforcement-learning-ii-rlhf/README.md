@@ -80,3 +80,37 @@ Exercise: [`day214_exercise.py`](day214_exercise.py) holds `sample_cached`, `seq
 
 ![One RLHF update on the mini-GPT](rlhf_gpt_diagram.png)
 ![Reward model's score and people's reward against KL, choosing beta, repetition, the reward model's weights, and best-of-n](rlhf_gpt_results.png)
+
+## Day 215 — An original game: the Rain Courier, built and solved exactly
+[`day215_rain_courier.py`](day215_rain_courier.py) builds a small game for this course. A courier carries a paper letter from the post office to a house. The town has an open street with two covered doorways, and a dry tunnel that is 8 steps longer. Rain starts with chance 0.1 a step and stops with chance 0.5; every step on open sky in the rain soaks the letter. Delivery pays 20 minus 4 per soaking, and four soakings ruin it (−10). The state is (cell, soakings, rain): 241 states, small enough for Day 204's value iteration to solve exactly, so Day 216's learners can be scored against the true optimum.
+
+- **The model matches the simulator:** over 200,000 random steps, 2,360 outcomes were seen. None was impossible under the model, and 3.9% were beyond 1.96 standard errors (about 5% expected by chance).
+- **Solved exactly:** value iteration and policy iteration agree (6.0e-09); V*(start) = 1.2260. Played 100,000 times on stream R, the optimum's mean return was 1.2114 (standard error 0.0183).
+- **What the optimum does:**
+  - Dry weather: the street.
+  - Rain at the start: the tunnel.
+  - Rain mid-street: wait in a doorway.
+  - Letter soaked twice: the tunnel, even when it is dry.
+  - Letter soaked three times and one step out: it pushes on.
+- **Against hand-written rules:**
+
+  | Policy | Value |
+  |---|---|
+  | Optimum | 1.226 |
+  | Street, sheltering in rain | 1.187 (the best rule) |
+  | Always the street | 0.845 |
+  | Always the tunnel | 0.310 |
+  | Random | −60.060 |
+- **Only a narrow band is interesting:** of five rain chances tried, the optimum beats every rule only at 0.05 and 0.1. With no rain the street is best; from 0.2 the tunnel is.
+
+Study guide: [`day215_rain_courier_complete_guide.pdf`](day215_rain_courier_complete_guide.pdf) · Syntax walkthrough: [`day215_syntax_line_by_line.pdf`](day215_syntax_line_by_line.pdf) · [Run output](day215_run_output.txt)
+
+Exercise: [`day215_exercise.py`](day215_exercise.py) holds `RainCourier`, `courier_mdp`, `policy_map` and `play`. Its hand checks use a three-cell town, P.H:
+- the outcomes of single steps;
+- V*(start) = 17.4140 against −1 + 0.99 × (0.1 × 15 + 0.9 × 19);
+- a no-rain return of 17.81.
+
+[Exercise output](day215_exercise_run_output.txt)
+
+![One step of the Rain Courier](rain_courier_diagram.png)
+![The optimal moves, the optimum against hand-written rules, the weather, and random play](rain_courier_results.png)

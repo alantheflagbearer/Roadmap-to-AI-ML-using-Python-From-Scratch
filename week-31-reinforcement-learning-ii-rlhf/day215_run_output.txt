@@ -1,0 +1,64 @@
+
+==============================================================================
+1. The game: the town, the rules, and the model checked against the simulator
+==============================================================================
+   P...=...=...H
+   =###########=
+   =###########=
+   =============
+30 cells x 4 soaked levels x 2 weathers + 1 end = 241 states; 5 actions; every row of P sums to 1 (largest error 0.0e+00)
+200,000 random single steps from the simulator: 2,360 outcomes seen, 0 the model calls impossible; largest gap 3.50 standard errors, 3.9% beyond 1.96 (about 5% expected by chance)
+a random walk: v -> (1, 0), soaked 0, dry, reward -1; ^ -> (0, 0), soaked 0, dry, reward -1; > -> (0, 1), soaked 0, dry, reward -1; < -> (0, 0), soaked 0, dry, reward -1
+               ^ -> (0, 0), soaked 0, dry, reward -1; ^ -> (0, 0), soaked 0, dry, reward -1; ^ -> (0, 0), soaked 0, dry, reward -1; < -> (0, 0), soaked 0, dry, reward -1
+
+==============================================================================
+2. Solved exactly with Day 204's tools (gamma = 0.99)
+==============================================================================
+value iteration: 42 sweeps (0.04 s); policy iteration: 11 rounds (0.03 s); largest difference in V* 6.0e-09; V*(start) = 1.2260
+soaked 0:      dry             raining
+   >>>>>>>>>>>>H     v>>>o>>>o>>>H
+   v###########^     v###########^
+   v###########^     v###########^
+   >>>>>>>>>>>>^     >>>>>>>>>>>>^
+soaked 1:      dry             raining
+   >>>>>>>>>>>>H     v<>>o>>>o>>>H
+   v###########^     v###########^
+   v###########^     v###########^
+   >>>>>>>>>>>>^     >>>>>>>>>>>>^
+soaked 2:      dry             raining
+   v>>>>>>>>>>>H     v<>>o>>>o<>>H
+   v###########^     v###########^
+   v###########^     v###########^
+   >>>>>>>>>>>>^     >>>>>>>>>>>>^
+soaked 3:      dry             raining
+   v>>>>>>>>>>>H     v>>>o>>>o<>>H
+   v###########^     v###########^
+   v###########^     v###########^
+   >>>>>>>>>>>>^     >>>>>>>>>>>>^
+the optimal policy played 100,000 times: mean discounted return 1.2114 (standard error 0.0183); V*(start) 1.2260
+
+==============================================================================
+3. The optimal courier against four hand-written rules (exact values; 20,000 plays each on stream R, 100,000 for the optimum)
+==============================================================================
+random                   V(start)  -60.060; delivered dry  2.7%, soaked  1.6%, fell apart 73.9%, out of time 21.8%; steps  92.3; waits 55.5
+always the street        V(start)    0.845; delivered dry 35.1%, soaked 55.7%, fell apart  9.2%, out of time  0.0%; steps  11.7; waits  0.0
+always the tunnel        V(start)    0.310; delivered dry 100.0%, soaked  0.0%, fell apart  0.0%, out of time  0.0%; steps  18.0; waits  0.0
+street, shelter in rain  V(start)    1.187; delivered dry 38.9%, soaked 55.4%, fell apart  5.7%, out of time  0.0%; steps  12.5; waits  0.6
+optimal                  V(start)    1.226; delivered dry 38.7%, soaked 58.1%, fell apart  3.2%, out of time  0.0%; steps  13.2; waits  0.6
+
+==============================================================================
+4. How the weather changes the game: the chance that rain starts, from 0 to 0.4
+==============================================================================
+rain starts with chance 0.00: V*(start)   6.545; best hand rule   6.545; the optimum, 5,000 plays: waits 0.00 a delivery, takes the tunnel  0.0%, delivers dry 100.0%
+rain starts with chance 0.05: V*(start)   3.893; best hand rule   3.864; the optimum, 5,000 plays: waits 0.36 a delivery, takes the tunnel  0.0%, delivers dry 62.9%
+rain starts with chance 0.10: V*(start)   1.226; best hand rule   1.187; the optimum, 5,000 plays: waits 0.67 a delivery, takes the tunnel  5.8%, delivers dry 38.9%
+rain starts with chance 0.20: V*(start)   0.310; best hand rule   0.310; the optimum, 5,000 plays: waits 0.00 a delivery, takes the tunnel 100.0%, delivers dry 100.0%
+rain starts with chance 0.40: V*(start)   0.310; best hand rule   0.310; the optimum, 5,000 plays: waits 0.00 a delivery, takes the tunnel 100.0%, delivers dry 100.0%
+
+==============================================================================
+5. What learners will face: random play, the time limit, and the target
+==============================================================================
+random play, 20,000 episodes, limit 200 steps: delivered 4.6% (dry 2.8%), fell apart 71.2%, out of time 24.2%; mean steps 98.6; mean discounted return -57.76
+the target: V*(start) = 1.2260; a learner's greedy policy will be scored by its exact value, so its gap to V* has no noise
+
+total time 64 s
