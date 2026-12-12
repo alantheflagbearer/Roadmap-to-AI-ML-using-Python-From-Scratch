@@ -114,3 +114,22 @@ Exercise: [`day215_exercise.py`](day215_exercise.py) holds `RainCourier`, `couri
 
 ![One step of the Rain Courier](rain_courier_diagram.png)
 ![The optimal moves, the optimum against hand-written rules, the weather, and random play](rain_courier_results.png)
+
+## Day 216 — Week 31 capstone: agents learn the Rain Courier, scored against the optimum
+[`day216_courier_agents.py`](day216_courier_agents.py) trains three learners on Day 215's game from play alone. None sees the rules. Each one's greedy plan is scored exactly with Day 204's `evaluate_exact`, so the score has no noise. Settings are chosen on stream A (3 runs each) and reported on stream R (10 runs of 20,000 deliveries, each cut at 200 steps). The optimum is 1.2260; the best hand-written rule is 1.1871.
+
+| Learner | Mean final value on R (standard error) | Runs beating the best rule | Median first past the rule |
+|---|---|---|---|
+| Q-learning, fixed step 0.05 | 1.0465 (0.0389) | 10% | never |
+| Q-learning, step 1/n^0.8 | 1.2079 (0.0030) | 100% | by 329,335 steps |
+| Model-based: count, then plan with value iteration | 1.2105 (0.0045) | 100% | by 94,626 steps |
+
+- **Step sizes matter:** a fixed step never settled, and a plain average (1/n) averaged below 0 on A; 1/n^0.8 came close to the optimum.
+- **Planning on a learned model** needed the least experience, by deliveries and by steps. At the end it and the shrinking step were too close to separate.
+- **Optimism about untried moves** helped the model-based learner, but one setting without it did as well on A (1.216).
+- **What is still lost** splits exactly over states: on their last runs the two good learners lost 0.0108 and 0.0059, each in two rare rainy states with an already soaked letter.
+
+Study guide: [`day216_courier_agents_complete_guide.pdf`](day216_courier_agents_complete_guide.pdf) · Syntax walkthrough: [`day216_syntax_line_by_line.pdf`](day216_syntax_line_by_line.pdf) · [Run output](day216_run_output.txt)
+
+![Three learners, one game, one exact score](courier_agents_diagram.png)
+![Learning curves by deliveries and by steps, every run's final plan, and where value is still lost](courier_agents_results.png)

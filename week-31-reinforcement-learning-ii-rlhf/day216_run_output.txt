@@ -1,0 +1,81 @@
+
+==============================================================================
+1. The target: Day 215's optimum, and how a learner's plan is scored
+==============================================================================
+V*(start) = 1.2260; the optimum's own Q table scored: 1.2260; an all-zero table (argmax picks 'up' everywhere): -100.000
+Day 215's best hand-written rule, 'street, shelter in rain': 1.1871
+scores are checked after 250, 500, 1,000, 2,000, 5,000, 10,000, 20,000 episodes (each cut at 200 steps); the model is used only to score
+
+==============================================================================
+2. Q-learning, fixed step: settings (alpha, epsilon)
+==============================================================================
+Q-learning, fixed step: settings tried on stream A (3 runs each; value of the greedy plan after each check point)
+   (0.05, 0.05): final   1.082   0.930   0.979; mean   0.997 (4 s)
+   (0.05, 0.1): final   0.755   0.923   1.098; mean   0.925 (5 s)
+   (0.05, 0.2): final   1.197   1.218   1.106; mean   1.174 (5 s)
+   (0.1, 0.05): final   0.864 -100.000   0.955; mean -32.727 (4 s)
+   (0.1, 0.1): final   0.718  -0.262   0.780; mean   0.412 (5 s)
+   (0.1, 0.2): final   1.110   1.060   1.193; mean   1.121 (5 s)
+   (0.3, 0.05): final   0.934 -48.446   0.958; mean -15.518 (5 s)
+   (0.3, 0.1): final  -2.961   1.107   0.590; mean  -0.421 (5 s)
+   (0.3, 0.2): final  -3.771  -0.025  -5.060; mean  -2.952 (5 s)
+   chosen: (0.05, 0.2)
+Q-learning, fixed step (0.05, 0.2) on stream R, 10 runs: median by check point -91.340 -74.748 -14.722  -1.045   0.499   0.902   1.078
+   final: mean 1.0465 (standard error 0.0389), worst 0.776, best 1.2032; 361,922 steps of experience a run
+   final against the target: 10% of runs beat the best rule (1.187); median gap to V* 0.1483
+
+==============================================================================
+3. Q-learning, step 1/n^p: settings (p, epsilon)
+==============================================================================
+Q-learning, step 1/n^p: settings tried on stream A (3 runs each; value of the greedy plan after each check point)
+   (0.6, 0.1): final   1.193   1.170   1.134; mean   1.166 (4 s)
+   (0.6, 0.2): final   1.211   1.192   1.187; mean   1.197 (4 s)
+   (0.8, 0.1): final   1.213   1.148   1.221; mean   1.194 (4 s)
+   (0.8, 0.2): final   1.216   1.194   1.216; mean   1.209 (4 s)
+   (1.0, 0.1): final  -3.782  -5.374  -1.805; mean  -3.654 (5 s)
+   (1.0, 0.2): final   1.029   1.070  -8.538; mean  -2.146 (6 s)
+   chosen: (0.8, 0.2)
+Q-learning, step 1/n^p (0.8, 0.2) on stream R, 10 runs: median by check point -100.000 -18.021  -8.617   0.071   1.141   1.157   1.207
+   final: mean 1.2079 (standard error 0.0030), worst 1.194, best 1.2209; 329,800 steps of experience a run
+   final against the target: 100% of runs beat the best rule (1.187); median gap to V* 0.0187
+
+==============================================================================
+4. model-based: settings (optimism, m_min, epsilon)
+==============================================================================
+model-based: settings tried on stream A (3 runs each; value of the greedy plan after each check point)
+   (0.0, 1, 0.0): final  -0.161   0.740  -0.021; mean   0.186 (15 s)
+   (0.0, 1, 0.1): final   0.310   1.198   0.310; mean   0.606 (18 s)
+   (0.0, 5, 0.0): final   0.123   0.700   0.006; mean   0.276 (24 s)
+   (0.0, 5, 0.1): final   1.221   1.218   1.210; mean   1.216 (23 s)
+   (19.0, 1, 0.0): final   1.210   1.209   1.140; mean   1.186 (13 s)
+   (19.0, 1, 0.1): final   1.223   1.226   1.215; mean   1.222 (13 s)
+   (19.0, 5, 0.0): final   1.119   1.209   1.222; mean   1.184 (17 s)
+   (19.0, 5, 0.1): final   1.207   1.223   1.217; mean   1.216 (16 s)
+   chosen: (19.0, 1, 0.1)
+model-based (19.0, 1, 0.1) on stream R, 10 runs: median by check point -21.512  -3.345   1.080   1.152   1.205   1.202   1.216
+   final: mean 1.2105 (standard error 0.0045), worst 1.187, best 1.2258; 315,821 steps of experience a run
+   final against the target: 100% of runs beat the best rule (1.187); median gap to V* 0.0099
+
+==============================================================================
+5. Side by side on stream R (medians of 10 runs): by episodes, and by steps of experience
+==============================================================================
+value after episodes:            250       500     1,000     2,000     5,000    10,000    20,000
+Q-learning, fixed step       -91.340   -74.748   -14.722    -1.045     0.499     0.902     1.078
+Q-learning, step 1/n^p      -100.000   -18.021    -8.617     0.071     1.141     1.157     1.207
+model-based                  -21.512    -3.345     1.080     1.152     1.205     1.202     1.216
+steps of experience used by then:
+Q-learning, fixed step        20,276    34,148    51,412    72,844   121,661   202,228   361,780
+Q-learning, step 1/n^p        12,119    19,219    30,168    47,951    95,520   173,548   329,335
+model-based                   17,614    28,222    36,270    51,109    94,626   167,970   314,322
+Q-learning, fixed step: the median never beats the best rule
+Q-learning, step 1/n^p: the median first beats the best rule at the 20,000-episode check (1.2073 against 1.1871), 329,335 steps
+model-based: the median first beats the best rule at the 5,000-episode check (1.2046 against 1.1871), 94,626 steps
+
+==============================================================================
+6. What is still lost, and where: V*(start) - V(start) split over states, for each learner's last run on R
+==============================================================================
+Q-learning, fixed step: gap 0.4499 = sum over states 0.4499 (difference 1.0e-15); 13 states cost something; costliest: cell (0, 10), soaked 1, rain: o not >, loss 0.0947; cell (1, 0), soaked 1, dry: ^ not v, loss 0.0936; cell (0, 11), soaked 2, rain: o not >, loss 0.0803
+Q-learning, step 1/n^p: gap 0.0108 = sum over states 0.0108 (difference 5.2e-16); 2 states cost something; costliest: cell (0, 5), soaked 3, rain: o not >, loss 0.0057; cell (0, 1), soaked 1, rain: > not <, loss 0.0051
+model-based: gap 0.0059 = sum over states 0.0059 (difference 3.1e-16); 2 states cost something; costliest: cell (0, 5), soaked 3, rain: < not >, loss 0.0033; cell (0, 1), soaked 2, rain: > not <, loss 0.0026
+
+total time 286 s
