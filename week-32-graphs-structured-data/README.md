@@ -103,3 +103,26 @@ Exercise: [`day221_exercise.py`](day221_exercise.py) holds `message_pass`, `unio
 
 ![Message, combine, update, repeat](message_passing_diagram.png)
 ![What sum, mean and max remember, graphs told apart, an inseparable pair, averaging, and depth](message_passing_results.png)
+## Day 222 — Recommending on the user-film graph
+[`day222_graph_recommender.py`](day222_graph_recommender.py) treats MovieLens as one graph of 943 users and 1,682 films, and recommending as guessing its missing links. It builds LightGCN from scratch and compares it with Week 23's models on the same split.
+
+- **No training at all:** scoring films by all paths of three steps (you, a film, another viewer, their film) gives precision@10 0.318, against 0.195 for the most popular films. Five and seven steps are worse.
+- **LightGCN against the same model without the graph**, both tuned on validation ratings and trained five times:
+
+  | Test, 942 users | precision@10 | NDCG@10 |
+  |---|---|---|
+  | no graph (0 layers) | 0.335 | 0.404 |
+  | **LightGCN, 2 layers** | 0.346 | 0.416 |
+  | PureSVD (Week 23) | 0.351 | 0.422 |
+  | implicit ALS (Week 23) | 0.367 | 0.442 |
+
+  The graph's gain is small but reliable (+0.012 NDCG, 95% interval +0.008 to +0.016). Implicit ALS is still better, by 0.027.
+- **Tune the baseline too:** with one shared penalty (0.1) the graph seemed to lift validation precision from 0.092 to 0.131. With each model at its best penalty it is 0.127 to 0.135.
+- **Users never seen in training**, described only by the films they watched: LightGCN falls from 0.416 to 0.380 NDCG, implicit ALS only from 0.442 to 0.437.
+
+Study guide: [`day222_graph_recommender_complete_guide.pdf`](day222_graph_recommender_complete_guide.pdf) · Syntax walkthrough: [`day222_syntax_line_by_line.pdf`](day222_syntax_line_by_line.pdf) · [Run output](day222_run_output.txt)
+
+Exercise: [`day222_exercise.py`](day222_exercise.py) holds `half_graph`, `propagate`, `unwatched`, `bpr_grads`, `train_lgn` and `new_users`. [Exercise output](day222_exercise_run_output.txt)
+
+![Paths of three steps](graph_recommender_diagram.png)
+![Untrained paths, the search over layers and penalties, test results, users by history, new users](graph_recommender_results.png)
