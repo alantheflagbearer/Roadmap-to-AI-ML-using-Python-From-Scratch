@@ -1,0 +1,72 @@
+
+==============================================================================
+1. Facts as triples
+==============================================================================
+176,402 facts about 4,343 names, 3 sorted indexes (4.2 MB), built in 0.4 s
+facts per relation: watched 100,000, liked 55,375, similar_to 13,832, genre 2,893, title 1,682, decade 1,677, job 943
+one pattern: answers, microseconds with an index, and reading the whole list (medians of 50)
+   ('user/1', 'liked', '?o')                 163       96      411
+   ('?s', 'genre', 'Horror')                  92       38      201
+   ('user/1', '?r', 'film/50')                 2       88      477
+   ('?s', '?r', 'film/50')                 1,123      134      263
+largest difference between the two answers: 0
+
+==============================================================================
+2. Questions with several steps
+==============================================================================
+   horror films of the 1930s: 1 match in 0.7 ms, same as SQLite: True
+      Bride of Frankenstein (1935)
+   jobs of people who liked 'Psycho (1960)': 185 matches in 0.2 ms, same as SQLite: True
+      student x36; educator x23; administrator x17; writer x16 ...
+   horror of the 1990s similar to what user/1 liked: 18 matches in 0.4 ms, same as SQLite: True
+      Scream (1996) x6; Bram Stoker's Dracula (1992) x3; Cronos (1992) x2; Devil's Advocate, The (1997) x2 ...
+   two films, one title: 18 titles are listed twice, e.g. Body Snatchers (1993); same as SQLite: True
+
+==============================================================================
+3. Rules
+==============================================================================
+8 decades, 7 facts 'x before y'; the rule a<b, b<c => a<c adds [6, 9, 6, 0] facts per round: 28 in all (every pair: 28)
+rules of the kind 'genre a => genre b', most reliable first (a on at least 20 films):
+   Animation => Children's: true for 79% of 42 films; as a rule it would add 9 facts the data does not have
+   Fantasy => Children's: true for 73% of 22 films; as a rule it would add 6 facts the data does not have
+   Film-Noir => Thriller: true for 58% of 24 films; as a rule it would add 10 facts the data does not have
+
+==============================================================================
+4. TransE
+==============================================================================
+central differences: largest relative error 4.6e-09
+
+==============================================================================
+5. The week's build: filling in hidden genres
+==============================================================================
+821 films with one of four genres; the genre of 410 is hidden, 5 different hidden sets; means
+a guess becomes a fact only above a confidence chosen on the known films, so that 90% of guesses there are right
+                       known films: share   hidden films:   share     of added facts
+                       above the threshold  all guessed    added     are right
+   most common genre              0.0%             43.7%        0.0%            -
+   neighbour vote                24.8%             75.9%       25.1%        90.8%
+   DeepWalk                      47.8%             75.8%       47.0%        89.8%
+   GCN                           45.6%             74.6%       45.0%        89.9%
+   mean of these three           49.7%             77.2%       48.5%        90.9%
+   TransE                        45.9%             80.0%       48.3%        90.6%
+chosen for each hidden set on its own known films: TransE, mean of these three, mean of these three, DeepWalk, TransE
+with that choice: 56.1% of hidden genres added (60%, 50%, 60%, 55%, 56%), 89.0% of them right (87%, 91%, 87%, 88%, 91%)
+section 4's arrows, trained on all facts with similar_to; lengths:
+   wrong objects only          watched 2.72, genre 0.70, decade 1.98, similar_to 1.88
+   wrong objects and subjects  watched 3.55, genre 1.39, decade 1.76, similar_to 0.09
+
+==============================================================================
+6. What the store can answer afterwards
+==============================================================================
+all questions of the kind 'films of genre g from decade d', 5 hidden sets, means
+   genres missing             finds 50.1% of the true answers; 100.0% of its answers are right
+   confident guesses added    finds 75.0% of the true answers; 96.0% of its answers are right
+   every guess added          finds 88.7% of the true answers; 88.7% of its answers are right
+most confident guesses: My Family (1995) = Drama (69%, right); Shadowlands (1993) = Drama (66%, right); Backbeat (1993) = Drama (65%, right)
+most confident mistake: Barcelona (1994), guessed Drama (60%), listed as Comedy
+for user/1, who asks for horror of the 1990s not yet watched (the store filters, Day 222's paths rank and explain):
+   Scream (1996): mostly because they liked Gattaca (1997)
+   Interview with the Vampire (1994): mostly because they liked Army of Darkness (1993)
+   Alien 3 (1992): mostly because they liked Army of Darkness (1993)
+
+total time 92 s

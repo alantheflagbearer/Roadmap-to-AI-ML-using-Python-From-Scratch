@@ -126,3 +126,27 @@ Exercise: [`day222_exercise.py`](day222_exercise.py) holds `half_graph`, `propag
 
 ![Paths of three steps](graph_recommender_diagram.png)
 ![Untrained paths, the search over layers and penalties, test results, users by history, new users](graph_recommender_results.png)
+## Day 223 — Knowledge graphs, and the week's build
+[`day223_knowledge_graph.py`](day223_knowledge_graph.py) stores MovieLens as 176,402 facts (subject, relation, object) in a small triple store, answers questions with several steps, and lets the week's models fill in missing facts.
+
+- **The store:** three sorted indexes (4.2 MB) answer any pattern. Four multi-step questions give exactly SQLite's answers, and one of them finds 18 titles listed under two film numbers.
+- **Rules:** "before" between decades grows from 7 facts to all 28 pairs. The most reliable genre rule (Animation => Children's) is true for only 79% of films.
+- **TransE:** theory says a two-way relation gets an arrow of length zero. Trained with wrong objects only it was 1.88, and 0.09 once wrong subjects were used too.
+- **The week's build:** half the films' genres are hidden (5 different halves), and a guess becomes a fact only above a confidence chosen on the known films, aiming at 90% right.
+
+  | Model | all guesses right | added | added facts right |
+  |---|---|---|---|
+  | most common genre | 43.7% | 0% | – |
+  | neighbour vote (Day 218) | 75.9% | 25.1% | 90.8% |
+  | DeepWalk (Day 219) | 75.8% | 47.0% | 89.8% |
+  | GCN (Day 220) | 74.6% | 45.0% | 89.9% |
+  | mean of these three | 77.2% | 48.5% | 90.9% |
+  | TransE | 80.0% | 48.3% | 90.6% |
+
+  Picking the best-looking model for each half, using its known films only, adds 56.1% of the hidden genres with 89.0% right.
+- **What it buys:** questions such as "horror films of the 1990s" find 75.0% of the true answers instead of 50.1%, and 96.0% of the answers are right. Guesses are kept apart from facts and can be taken back.
+
+Study guide: [`day223_knowledge_graph_complete_guide.pdf`](day223_knowledge_graph_complete_guide.pdf) · Syntax walkthrough: [`day223_syntax_line_by_line.pdf`](day223_syntax_line_by_line.pdf) · [Run output](day223_run_output.txt)
+
+![Facts, a question, a missing fact](knowledge_graph_diagram.png)
+![Guessing hidden genres, reliability against coverage, questions before and after, TransE's arrows](knowledge_graph_results.png)
