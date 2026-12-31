@@ -1,0 +1,58 @@
+
+==============================================================================
+1. Random walks on the Karate Club
+==============================================================================
+102,000 walks of 40 steps: share of time spent at a node against degree / (2 x 78): largest difference 0.0012; node 33: 0.1092 and 0.1090
+node2vec with p = 4, q = 0.25, just moved 0 -> 2; 33,067 such steps. Next node: chance by formula, share seen
+   0: 0.012, 0.012; 1: 0.047, 0.047; 3: 0.047, 0.048; 7: 0.047, 0.046; 8: 0.047, 0.046; 9: 0.188, 0.184; 13: 0.047, 0.048; 27: 0.188, 0.192; 28: 0.188, 0.189; 32: 0.188, 0.188
+   back to 0 (1/p), friends of both 0 and 2 (1), others (1/q); largest difference 0.0042
+
+==============================================================================
+2. Skip-gram on the walks: gradient, and the scores theory predicts
+==============================================================================
+gradient checked by central differences, 36 numbers: largest relative error 5.7e-08
+1,258,000 (centre, context) pairs; all 1,156 combinations occur: True
+theory (Levy and Goldberg, 2014): with enough dimensions, score u.v = log(count(u, v) / (count(u) x 5 x noise(v)))
+    2 numbers per node: correlation with theory 0.919; mean distance from it 0.288 (scores range -7.2 to 0.5)
+    8 numbers per node: correlation with theory 0.987; mean distance from it 0.083 (scores range -7.2 to 0.5)
+   34 numbers per node: correlation with theory 0.996; mean distance from it 0.037 (scores range -7.2 to 0.5)
+naming each member after the leader with the more similar vector, 10 trainings: 32 to 33 of 34 right, mean 32.3
+
+==============================================================================
+3. Film vectors, and settings chosen on validation films
+==============================================================================
+18 trainings (10 walks of 40 per film, window 5, 32 numbers, 1 pass), genres never used: 37 s
+validation: the 371 films that are neither labelled nor for testing; mean over 20 draws and 3 trainings
+        p, q     per genre (best penalty)   accuracy     spread over trainings (per genre)
+        1, 1          67.6% (0.3)              59.1%        66.8% to 68.5%   <- DeepWalk
+     0.25, 1          67.3% (0.3)              58.2%        66.8% to 68.3%
+        4, 1          67.9% (0.3)              59.1%        67.1% to 68.8%
+        1, 0.25       67.0% (0.3)              57.9%        66.8% to 67.1%
+        1, 4          67.5% (0.3)              58.2%        66.8% to 68.0%
+        4, 4          68.7% (0.3)              60.3%        67.8% to 69.5%
+chosen: p = 4, q = 4
+eigenvectors instead: 8, 16, 32, 64 or 128 of them; chosen 32 (penalty 0.3), validation per genre 63.8%
+
+==============================================================================
+4. On the test films
+==============================================================================
+10 labels per genre, 20 draws, the same 410 test films throughout
+method                         accuracy (standard error)   per genre (standard error)
+nearest labels (Day 218)       54.4% (0.8%)               60.7% (0.7%)
+32 eigenvectors                54.6% (0.6%)               60.7% (0.5%)
+DeepWalk (p = q = 1)           59.1% (0.7%)               68.6% (0.4%)
+node2vec (p = 4, q = 4)        58.8% (0.7%)               67.8% (0.4%)
+DeepWalk minus nearest labels (Day 218): accuracy +4.7 points (0.7), per genre +7.9 (0.7)
+DeepWalk minus 32 eigenvectors: accuracy +4.5 points (0.6), per genre +7.9 (0.7)
+DeepWalk minus node2vec (p = 4, q = 4): accuracy +0.3 points (0.3), per genre +0.8 (0.2)
+
+==============================================================================
+5. What the numbers mean, and what they do not
+==============================================================================
+two DeepWalk trainings that differ only in their dice: cosine between a film's two vectors -0.14 on average
+   but 77% of a film's 10 most similar films are the same in both (by chance: 1%)
+   most similar to Scream (1996) [Horror]: Liar Liar (1997) [Comedy]; Saint, The (1997) [Action]; Dante's Peak (1997) [Action]; U Turn (1997) [Action]; Evita (1996) [Drama]
+   most similar to Aladdin (1992) [Comedy]: Nightmare Before Christmas, The (1993) [Comedy]; Cool Runnings (1993) [Comedy]; Jurassic Park (1993) [Action]; Robin Hood: Prince of Thieves (1991) [Drama]; Grand Day Out, A (1992) [Comedy]
+   40% of those similar films are not linked to the film itself: the walks found them
+
+total time 61 s

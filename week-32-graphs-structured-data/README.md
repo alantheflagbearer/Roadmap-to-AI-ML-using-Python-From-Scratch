@@ -38,3 +38,26 @@ Exercise: [`day218_exercise.py`](day218_exercise.py) holds `bfs`, `dfs`, `compon
 
 ![Two orders of visiting, and today's four uses](graph_traversal_diagram.png)
 ![Rings, nearest labels, how many films a network reads, near-duplicates and the leak](graph_traversal_results.png)
+## Day 219 — Node embeddings: reading random walks as sentences
+[`day219_node_embeddings.py`](day219_node_embeddings.py) gives every node a list of numbers by training Day 86's skip-gram on random walks (DeepWalk), and adds node2vec's two settings, `p` and `q`.
+
+- **Walks checked:** time spent at each node matches degree / (sum of degrees) to 0.0012; node2vec's next step matches its formula to 0.0042.
+- **Skip-gram checked:** gradients against central differences (5.7e-08), and the trained scores against the exact optimum Levy and Goldberg derived (correlation 0.996 over all 1,156 pairs of the Karate Club).
+- **Film genres from 10 labels per genre** (20 draws of the labels, 410 test films, settings chosen on validation films):
+
+  | Method | Accuracy | Mean of the four genres |
+  |---|---|---|
+  | nearest labels (Day 218) | 54.4% | 60.7% |
+  | 32 eigenvectors | 54.6% | 60.7% |
+  | **DeepWalk (p = q = 1)** | **59.1%** | **68.6%** |
+  | node2vec (p = 4, q = 4, best on validation) | 58.8% | 67.8% |
+
+  Six settings of p and q differed by no more than repeated trainings of the same one, and the winner on validation did not win on the test films.
+- **Never mix two trainings:** a film's vectors from two trainings have a cosine of -0.14 on average, yet 77% of its ten most similar films stay the same.
+
+Study guide: [`day219_node_embeddings_complete_guide.pdf`](day219_node_embeddings_complete_guide.pdf) · Syntax walkthrough: [`day219_syntax_line_by_line.pdf`](day219_syntax_line_by_line.pdf) · [Run output](day219_run_output.txt)
+
+Exercise: [`day219_exercise.py`](day219_exercise.py) holds `walks`, `skipgram_pairs`, `sgns`, `fit_softmax` and `score`. [Exercise output](day219_exercise_run_output.txt)
+
+![Graph, walks, skip-gram, vectors](node_embeddings_diagram.png)
+![node2vec's step, the club in a plane, theory against training, film vectors, settings and test films](node_embeddings_results.png)
