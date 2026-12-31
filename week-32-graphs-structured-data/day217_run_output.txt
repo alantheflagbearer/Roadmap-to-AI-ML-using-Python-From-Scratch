@@ -1,0 +1,62 @@
+
+==============================================================================
+1. One graph of five nodes, four ways
+==============================================================================
+edge list (4 pairs): [(0, 1), (0, 2), (1, 2), (2, 3)]
+adjacency matrix (5 x 5 = 25 entries, 8 of them 1):
+   0 1 1 0 0
+   1 0 1 0 0
+   1 1 0 1 0
+   0 0 1 0 0
+   0 0 0 0 0
+adjacency lists: 0: [1, 2]; 1: [0, 2]; 2: [0, 1, 3]; 3: [2]; 4: []
+CSR: idx = [1, 2, 0, 2, 0, 1, 3, 2]; ptr = [0, 2, 4, 7, 8, 8]
+   node 2's neighbours are idx[ptr[2]:ptr[3]] = idx[4:7] = [0, 1, 3]; node 4's are idx[8:8] = []
+A @ [1, 10, 100, 1000, 10000]: by matrix [110, 101, 1011, 100, 0], from CSR [110, 101, 1011, 100, 0] (each node adds up its neighbours' numbers)
+
+==============================================================================
+2. Zachary's Karate Club: 34 people, 78 friendships
+==============================================================================
+34 nodes, 78 edges; the same edges as networkx's copy: True; the same split: True
+matrix equal to its transpose (friendship goes both ways): True; mean degree 4.59 (2 x 78 / 34); highest: node 33 has 17, node 0 has 16, node 32 has 12, node 2 has 10
+A^2 counts walks of 2 steps: entry (0, 33) is 4; common friends of 0 and 33 counted directly: 4; 0 and 33 are friends themselves: False
+   its diagonal is the degrees: True (out to a friend and back)
+trace(A^3) / 6 = 45 triangles; checking all 5,984 triples: 45; networkx: 45
+friendships inside a side: 67 of 78; across the split: 11 (homophily 0.859)
+
+==============================================================================
+3. A graph from data: films linked by who rated them
+==============================================================================
+films with at least 10 ratings and exactly one of Drama, Comedy, Action, Horror: 821 (Drama 358, Comedy 279, Action 138, Horror 46)
+each film linked to its 10 most similar films (cosine between the sets of people who rated them): 6,916 edges; degree 10 to 76, median 13, mean 16.8
+density: 6,916 of 336,610 possible pairs, 2.05%
+   Star Trek: The Wrath of Khan (1982) [Action], 20 neighbours, the first five: Strange Days (1995) [Action]; Jurassic Park (1993) [Action]; Aladdin (1992) [Comedy]; Terminator 2: Judgment Day (1991) [Action]; Top Gun (1986) [Action]
+   Scream (1996) [Horror], 33 neighbours, the first five: Twelve Monkeys (1995) [Drama]; Star Wars (1977) [Action]; Fargo (1996) [Drama]; Return of the Jedi (1983) [Action]; Jungle2Jungle (1997) [Comedy]
+edges joining two films of the same genre: 0.605; two films drawn at random: 0.337; links shuffled with every degree kept (20 times): mean 0.324, highest 0.336
+guessing a film's genre as its neighbours' commonest one: 80.0% right; always guessing Drama: 43.6%
+   by true genre: Drama 88.3%, Comedy 73.8%, Action 74.6%, Horror 69.6%
+
+==============================================================================
+4. Bytes and time, on random graphs with about 10 neighbours per node
+==============================================================================
+                    bytes                                  microseconds (fastest of 25), matrix / CSR
+nodes   edges   matrix (1 each)  CSR (4 each)  ratio    list neighbours    test an edge       A @ x
+ 1000    5214        1,000,000        45,716    22x      1.32 / 0.31        0.13 / 1.96         36 / 27
+ 2000   10479        4,000,000        91,836    44x      1.11 / 0.84        0.34 / 4.83        263 / 110
+ 4000   20976       16,000,000       183,812    87x      1.63 / 0.29        0.16 / 2.12       2548 / 101
+ 8000   41974       64,000,000       367,796   174x      1.46 / 0.23        0.09 / 1.33      12965 / 210
+(CSR counted at 4 bytes per number, enough for 2 billion nodes; this file's NumPy arrays use 8, so twice that)
+Karate Club: matrix 1,156 bytes, CSR 764 bytes; 13.5% of the matrix is 1s
+film graph: matrix 674,041 bytes, CSR 58,616 bytes; 2.1% of the matrix is 1s
+at 1 byte per matrix entry and 4 per CSR number, the matrix is smaller once more than 24.9% of a 1,000-node matrix is filled (1 bit per entry would move that to 3.0%)
+a million people with 100 friends each: matrix 1 TB, CSR 404 MB
+
+==============================================================================
+5. Users and films in one graph (bipartite), and what two steps count
+==============================================================================
+943 users + 1,682 films = 2,625 nodes; 100,000 edges; users linked to users: 0; films linked to films: 0
+from Star Wars, two steps back to a film: 480 walks reach Return of the Jedi; people who rated both, counted in the table: 480
+   all films at once: equal to column 49 of B^T B: True
+so the film graph of section 3 is a two-step summary of this one: its links come from shared raters
+
+total time 19 s

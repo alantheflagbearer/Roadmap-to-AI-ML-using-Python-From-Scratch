@@ -2,11 +2,11 @@
 
 A daily-practice log following a 52-week (365-day) roadmap from Python fundamentals through classical ML, deep learning, and into applied AI. Most lessons don't just call a library function — they build the underlying idea (gradient descent, backprop, convolution, dropout...) from scratch in NumPy first, then show the framework equivalent. Each day is a self-contained script; from Week 1 onward, most days add a paired study guide (a concept walkthrough and a line-by-line syntax breakdown, both PDF).
 
-**Currently on Day 216** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
+**Currently on Day 217** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
 
 ## How this repo is organized
 
-- **One folder per week** (`week-01-python-foundations/` … `week-31-reinforcement-learning-ii-rlhf/`) — each holds that week's scripts, study-guide PDFs, diagrams, and run outputs, plus its own `README.md` with a day-by-day index. Open a week's `README.md` first; it links to everything inside.
+- **One folder per week** (`week-01-python-foundations/` … `week-32-graphs-structured-data/`) — each holds that week's scripts, study-guide PDFs, diagrams, and run outputs, plus its own `README.md` with a day-by-day index. Open a week's `README.md` first; it links to everything inside.
 - **`practice-drills/`** — short standalone Python-fundamentals exercises (`pfdsNN.py`), numbered independently of the daily roadmap.
 - Root-level `titanic.csv`, `titanic.db`, and `students.csv` are the shared datasets several early weeks use; each is also copied into every week folder whose scripts need it, so any single week folder runs standalone without reaching outside itself.
 
@@ -45,8 +45,9 @@ A daily-practice log following a 52-week (365-day) roadmap from Python fundament
 | 29 | 196–202 | Advanced Computer Vision | [→ folder](week-29-advanced-computer-vision) |
 | 30 | 203–209 | Reinforcement Learning I | [→ folder](week-30-reinforcement-learning-i) |
 | 31 | 210–216 | Reinforcement Learning II & RLHF | [→ folder](week-31-reinforcement-learning-ii-rlhf) |
+| 32 | 217 (of 217–223) | Graphs & Structured Data — in progress | [→ folder](week-32-graphs-structured-data) |
 
-Weeks 32 onward (graphs and structured data, and much further — see the full syllabus) haven't been built yet. Starting Week 9, weeks whose theme is one major model get built with a new two-track structure: Days 1–6 each add a short, lightweight exercise script alongside the usual full lesson, and Day 7 combines the six exercises into one final trained model.
+Weeks 33 onward (big data and data engineering, and much further — see the full syllabus) haven't been built yet. Starting Week 9, weeks whose theme is one major model get built with a new two-track structure: Days 1–6 each add a short, lightweight exercise script alongside the usual full lesson, and Day 7 combines the six exercises into one final trained model.
 
 Starting with Week 6, the same small neural-network library — written entirely in NumPy, no framework — is extended week over week: the `net.forward()` / `net.backward()` core built on Day 36 is still what every later script, all the way through Day 62, trains against; Week 10 starts a new cell, the LSTM.
 
@@ -139,7 +140,7 @@ Starting with Week 6, the same small neural-network library — written entirely
 | ![Reward shaping on a maze](week-31-reinforcement-learning-ii-rlhf/reward_shaping_results.png) Reward shaping: bonuses that kept the best route but made learning 6.6 times cheaper or 3.3 times dearer, and a plain bonus every learner hacked — Day 210 | ![PPO on CartPole](week-31-reinforcement-learning-ii-rlhf/ppo_results.png) PPO on CartPole in NumPy: one batch reused 40 times with and without the clip, and learning against Week 30's methods — Day 211 |
 | ![Bandits choosing films](week-31-reinforcement-learning-ii-rlhf/bandit_films_results.png) Bandits on MovieLens's real ratings: Thompson sampling against tuned rules over two horizons, delayed feedback, and personalisation held out — Day 212 | ![RLHF in miniature](week-31-reinforcement-learning-ii-rlhf/rlhf_toy_results.png) RLHF in miniature, solved exactly: a reward model that learned 'longer is better', over-optimisation, beta chosen by new comparisons, and DPO — Day 213 |
 | ![RLHF on the mini-GPT](week-31-reinforcement-learning-ii-rlhf/rlhf_gpt_results.png) RLHF on Week 14's mini-GPT: a word-counting reward model gamed into 'good good good', and the KL leash that held it back — Day 214 | ![The Rain Courier](week-31-reinforcement-learning-ii-rlhf/rain_courier_results.png) An original game, solved exactly: a courier choosing between an open street and a dry tunnel as rain comes and goes — Day 215 |
-| ![Agents on the Rain Courier](week-31-reinforcement-learning-ii-rlhf/courier_agents_results.png) Three agents learn the Rain Courier and are scored exactly against its optimum: step sizes, and planning on a learned model — Day 216 | |
+| ![Agents on the Rain Courier](week-31-reinforcement-learning-ii-rlhf/courier_agents_results.png) Three agents learn the Rain Courier and are scored exactly against its optimum: step sizes, and planning on a learned model — Day 216 | ![Graph representations](week-32-graphs-structured-data/graph_representations_results.png) One graph stored four ways, and 821 films linked by who rated them: 60.5% of links share a genre, against 32.4% when shuffled — Day 217 |
 
 ## Featured project: Titanic EDA (Day 13)
 
