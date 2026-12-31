@@ -61,3 +61,26 @@ Exercise: [`day219_exercise.py`](day219_exercise.py) holds `walks`, `skipgram_pa
 
 ![Graph, walks, skip-gram, vectors](node_embeddings_diagram.png)
 ![node2vec's step, the club in a plane, theory against training, film vectors, settings and test films](node_embeddings_results.png)
+## Day 220 — Graph convolutional networks from scratch
+[`day220_gcn.py`](day220_gcn.py) builds Kipf and Welling's two-layer network with its own backward pass, checked against central differences (1.3e-07) and PyTorch (8.3e-17).
+
+- **Karate Club, two labels:** 30 or 31 of the other 32 members are placed correctly in every one of 50 trainings. Member 8 is always missed: Zachary's paper gives a reason that no link records.
+- **Film genres** (mean of the four genres on 410 test films, 20 draws; 20 settings per network, chosen on validation films):
+
+  | Labels per genre | 5 | 10 | 20 |
+  |---|---|---|---|
+  | same network, no graph (features) | 48.1% | 53.8% | 57.3% |
+  | nearest labels (Day 218) | 56.0% | 60.7% | 64.3% |
+  | GCN on features | 58.4% | 64.4% | 67.7% |
+  | GCN on identities (links only) | 58.7% | 64.6% | 69.0% |
+  | **DeepWalk + classifier (Day 219)** | **62.8%** | **68.6%** | **71.8%** |
+
+  The graph is worth about ten points, but the GCN does not reach yesterday's DeepWalk vectors on this graph.
+- **Controls:** with the links shuffled and every degree kept, the links-only network falls to 24.9% (guessing) and the one with features to 36.4%, below using no graph. Films left out of training and added afterwards with their links still reach 62.4%.
+
+Study guide: [`day220_gcn_complete_guide.pdf`](day220_gcn_complete_guide.pdf) · Syntax walkthrough: [`day220_syntax_line_by_line.pdf`](day220_syntax_line_by_line.pdf) · [Run output](day220_run_output.txt)
+
+Exercise: [`day220_exercise.py`](day220_exercise.py) holds `norm_graph`, `film_features`, `forward`, `loss_grads` and `train_gcn`. [Exercise output](day220_exercise_run_output.txt)
+
+![One average over a node and its neighbours, and the two-layer network](gcn_diagram.png)
+![The club with two labels, validation curves, test films by number of labels, controls](gcn_results.png)
