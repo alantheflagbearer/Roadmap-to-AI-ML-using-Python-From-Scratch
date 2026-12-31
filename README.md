@@ -2,7 +2,7 @@
 
 A daily-practice log following a 52-week (365-day) roadmap from Python fundamentals through classical ML, deep learning, and into applied AI. Most lessons don't just call a library function — they build the underlying idea (gradient descent, backprop, convolution, dropout...) from scratch in NumPy first, then show the framework equivalent. Each day is a self-contained script; from Week 1 onward, most days add a paired study guide (a concept walkthrough and a line-by-line syntax breakdown, both PDF).
 
-**Currently on Day 220** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
+**Currently on Day 221** of 365. Full syllabus: [`full_syllabus_days_1_365.md`](full_syllabus_days_1_365.md).
 
 ## How this repo is organized
 
@@ -45,7 +45,7 @@ A daily-practice log following a 52-week (365-day) roadmap from Python fundament
 | 29 | 196–202 | Advanced Computer Vision | [→ folder](week-29-advanced-computer-vision) |
 | 30 | 203–209 | Reinforcement Learning I | [→ folder](week-30-reinforcement-learning-i) |
 | 31 | 210–216 | Reinforcement Learning II & RLHF | [→ folder](week-31-reinforcement-learning-ii-rlhf) |
-| 32 | 217–220 (of 217–223) | Graphs & Structured Data — in progress | [→ folder](week-32-graphs-structured-data) |
+| 32 | 217–221 (of 217–223) | Graphs & Structured Data — in progress | [→ folder](week-32-graphs-structured-data) |
 
 Weeks 33 onward (big data and data engineering, and much further — see the full syllabus) haven't been built yet. Starting Week 9, weeks whose theme is one major model get built with a new two-track structure: Days 1–6 each add a short, lightweight exercise script alongside the usual full lesson, and Day 7 combines the six exercises into one final trained model.
 
@@ -142,7 +142,7 @@ Starting with Week 6, the same small neural-network library — written entirely
 | ![RLHF on the mini-GPT](week-31-reinforcement-learning-ii-rlhf/rlhf_gpt_results.png) RLHF on Week 14's mini-GPT: a word-counting reward model gamed into 'good good good', and the KL leash that held it back — Day 214 | ![The Rain Courier](week-31-reinforcement-learning-ii-rlhf/rain_courier_results.png) An original game, solved exactly: a courier choosing between an open street and a dry tunnel as rain comes and goes — Day 215 |
 | ![Agents on the Rain Courier](week-31-reinforcement-learning-ii-rlhf/courier_agents_results.png) Three agents learn the Rain Courier and are scored exactly against its optimum: step sizes, and planning on a learned model — Day 216 | ![Graph representations](week-32-graphs-structured-data/graph_representations_results.png) One graph stored four ways, and 821 films linked by who rated them: 60.5% of links share a genre, against 32.4% when shuffled — Day 217 |
 | ![Graph traversal](week-32-graphs-structured-data/graph_traversal_results.png) Breadth-first search names films from the nearest labels, and finds families of near-duplicate images that made a classifier look 8 points better than it was — Day 218 | ![Node embeddings](week-32-graphs-structured-data/node_embeddings_results.png) Vectors learned from random walks name film genres better than the nearest labels (68.6% against 60.7% per genre), without ever seeing a genre — Day 219 |
-| ![Graph convolutional networks](week-32-graphs-structured-data/gcn_results.png) A graph network from scratch: the links are worth about ten points, shuffled links are worse than none, and DeepWalk's vectors still win — Day 220 | |
+| ![Graph convolutional networks](week-32-graphs-structured-data/gcn_results.png) A graph network from scratch: the links are worth about ten points, shuffled links are worse than none, and DeepWalk's vectors still win — Day 220 | ![Message passing](week-32-graphs-structured-data/message_passing_results.png) An untrained sum network tells apart exactly the 836 of 853 small graphs that the Weisfeiler-Leman test can, and deep graph networks fail mostly at training, not at smoothing — Day 221 |
 
 ## Featured project: Titanic EDA (Day 13)
 

@@ -1,0 +1,8 @@
+sum : [9.0, 1.0, 1.0, 1.0]
+mean: [3.0, 1.0, 1.0, 1.0]
+max : [5.0, 1.0, 1.0, 1.0]
+   by hand for node 0: 2 + 2 + 5 = 9, 9 / 3 = 3, 5; the others 1
+colours on a path 0-1-2-3 after 1 round: [0, 1, 1, 0] (ends one colour, middles another); star: [1, 0, 0, 0]
+union: 20 nodes, owners [4, 4, 6, 6]; path and star told apart: True; ring of 6 and two triangles: False
+   a random sum network agrees: path - star 3.68, ring - triangles 0e+00
+4 layers with skips on two triangles joined by a path, labels at 0 and 7: [0, 0, 0, 0, 1, 1, 1, 1] (0, 0, 0, 0, 1, 1, 1, 1)

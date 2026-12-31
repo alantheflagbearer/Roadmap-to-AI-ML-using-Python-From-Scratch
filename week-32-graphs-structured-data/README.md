@@ -84,3 +84,22 @@ Exercise: [`day220_exercise.py`](day220_exercise.py) holds `norm_graph`, `film_f
 
 ![One average over a node and its neighbours, and the two-layer network](gcn_diagram.png)
 ![The club with two labels, validation curves, test films by number of labels, controls](gcn_results.png)
+## Day 221 — Message passing: what graph networks can see, and how deep to go
+[`day221_message_passing.py`](day221_message_passing.py) writes the recipe behind Day 220's network as one function, then measures its limits by counting.
+
+- **What each rule remembers:** of all 34 neighbourhoods of 1 to 4 nodes in three colours, sum separates 34, mean 22 and max 7.
+- **What such networks can tell apart:** on all 853 connected graphs with 7 nodes, an untrained sum network separates exactly as many as the Weisfeiler-Leman test in every round: 236, 768, 832, 836. Mean and max separate none if all nodes start equal. Giving every node its triangle count separates all 853.
+- **Over-smoothing without training:** plain averages of the film features, then a linear classifier (mean of the four genres, 10 labels each):
+
+  | Averages | 0 | 1 | 4 | 16 | 32 | 128 |
+  |---|---|---|---|---|---|---|
+  | test films | 53.6% | 63.6% | 65.8% | 59.5% | 48.9% | 27.0% |
+
+- **Deep networks: smoothing or training?** A plain 16-layer network gets only 47% of its *own 40 training films* right, and the same network without the graph 59%, so the failure is not mainly smoothing. With skip connections 16 layers fit all 40 and reach 63% on test films, no better than two plain layers.
+
+Study guide: [`day221_message_passing_complete_guide.pdf`](day221_message_passing_complete_guide.pdf) · Syntax walkthrough: [`day221_syntax_line_by_line.pdf`](day221_syntax_line_by_line.pdf) · [Run output](day221_run_output.txt)
+
+Exercise: [`day221_exercise.py`](day221_exercise.py) holds `message_pass`, `union`, `wl_colors`, `signatures`, `random_net`, `deep_grads` and `train_deep`. [Exercise output](day221_exercise_run_output.txt)
+
+![Message, combine, update, repeat](message_passing_diagram.png)
+![What sum, mean and max remember, graphs told apart, an inseparable pair, averaging, and depth](message_passing_results.png)

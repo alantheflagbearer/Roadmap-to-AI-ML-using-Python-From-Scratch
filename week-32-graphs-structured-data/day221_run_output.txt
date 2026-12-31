@@ -1,0 +1,63 @@
+
+==============================================================================
+1. One recipe: message, combine, update
+==============================================================================
+Day 220's average is message passing with weighted links and a sum: same numbers True
+   sum : renumbering the films, then combining = combining, then renumbering: True
+   mean: renumbering the films, then combining = combining, then renumbering: True
+   max : renumbering the films, then combining = combining, then renumbering: True
+   'take the first neighbour in the list': False
+
+==============================================================================
+2. What sum, mean and max remember
+==============================================================================
+all 34 possible neighbourhoods of 1 to 4 nodes in three colours; different results:
+   sum 34, mean 22, max 7
+   R+G against R+R+G+G: sum differs, mean the same, max the same
+   R+G against R+R+G: sum differs, mean differs, max the same
+
+==============================================================================
+3. Which graphs can message passing tell apart?
+==============================================================================
+all 853 connected graphs on 7 nodes, none two alike; how many different answers after 1, 2, 3, 4 rounds
+   Weisfeiler-Leman test                    [236, 768, 832, 836]
+   random network, sum , same start        [236, 768, 832, 836]
+   random network, mean, same start        [1, 1, 1, 1]
+   random network, max , same start        [1, 1, 1, 1]
+   random network, sum , start: degree     [768, 832, 836, 836]
+   random network, mean, start: degree     [768, 832, 836, 836]
+   random network, max , start: degree     [457, 765, 819, 824]
+sum network, 4 rounds: pairs the test cannot separate differ by at most 1e-14; all others by at least 1e-04
+telling every node how many triangles it is in: 853 of 853 separated
+6 nodes: 109 of 112 separated. A pair that is not, 7 links each: triangles 2 and 0
+
+==============================================================================
+4. Averaging again and again
+==============================================================================
+largest eigenvalues of S: 1.0000, 0.9754. Repeated averaging must end at one fixed pattern, sqrt(degree + 1),
+and what is left of anything else shrinks by at least 0.9754 per step in the long run
+steps   left over   bound     features: test films per genre   identities
+    0      1.0000   1.0000        53.6%                     25.0%
+    1      0.5410   0.9754        63.6%                     61.8%
+    2      0.4365   0.9514        65.5%                     63.7%
+    4      0.3433   0.9051        65.8%                     64.2%
+    8      0.2504   0.8192        65.0%                     63.4%
+   16      0.1629   0.6711        59.5%                     62.7%
+   32      0.0931   0.4504        48.9%                     56.0%
+   64      0.0398   0.2029        30.9%                     35.3%
+  128      0.0080   0.0412        27.0%                     26.3%
+
+==============================================================================
+5. Deep networks: smoothing, or training?
+==============================================================================
+gradient check, 3 averaging layers, with and without skips: largest relative error 9.0e-08
+16 hidden units, features, 10 labels per genre, 200 passes, 6 draws, no tuning per depth (50 s)
+share of its own 40 training films right / test films per genre
+averaging layers:                        2               4               8              16              32
+plain                          100% / 63%     100% / 61%      84% / 62%      47% / 33%      42% / 34%
+with skips                     100% / 58%     100% / 61%     100% / 61%     100% / 63%      88% / 52%
+plain, no graph                100% / 50%     100% / 48%     100% / 45%      59% / 35%      25% / 25%
+with skips, no graph           100% / 50%     100% / 47%     100% / 49%     100% / 40%      85% / 35%
+standard error of a test score at most 3.7%
+
+total time 71 s
