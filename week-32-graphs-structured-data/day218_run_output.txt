@@ -1,0 +1,63 @@
+
+==============================================================================
+1. Breadth first and depth first on the Karate Club, from node 0
+==============================================================================
+   ring 0: [0]
+   ring 1: [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 17, 19, 21, 31]
+   ring 2: [9, 16, 24, 25, 27, 28, 30, 32, 33]
+   ring 3: [14, 15, 18, 20, 22, 23, 26, 29]
+distances equal networkx's: True; numbers of shortest paths too: True (from 0 to 33: 4, all of length 2)
+depth first visits the same 34 people in another order: [0, 1, 2, 3, 7, 12, 13, 33, 8, 30, 32, 14] ...
+   the rings of those twelve: [0, 1, 1, 1, 1, 1, 1, 2, 1, 2, 2, 3] (breadth first would give 0, then 1 sixteen times)
+   the same order as networkx's depth-first search: True
+naming each member after the nearer leader (0 or 33): 30 of 34 right, 4 tied, 0 wrong
+
+==============================================================================
+2. Naming films after the nearest films with a known genre
+==============================================================================
+test films: 410 (the same in every split); always Drama: 43.7%; mean over the four genres 25.0%
+20 draws of the labelled films each; 'per genre' = the mean of the four genres' accuracies
+labels per genre   films with a labelled neighbour   mean distance   accuracy (standard error)   per genre
+               1                             7.7%            2.56               36.7% (2.1%)       42.6%
+               3                            21.5%            1.95               44.9% (1.7%)       52.9%
+               5                            32.9%            1.73               48.5% (1.2%)       56.0%
+              10                            52.0%            1.49               54.4% (0.8%)       60.7%
+              20                            74.6%            1.25               58.6% (0.6%)       64.3%
+
+==============================================================================
+3. Rings grow fast: what a graph network must read
+==============================================================================
+   within 1 step : median   14 films, largest   77 (2% of the graph at the median)
+   within 2 steps: median  126 films, largest  354 (15% of the graph at the median)
+   within 3 steps: median  409 films, largest  717 (50% of the graph at the median)
+   within 4 steps: median  730 films, largest  821 (89% of the graph at the median)
+   within 5 steps: median  821 films, largest  821 (100% of the graph at the median)
+   within 6 steps: median  821 films, largest  821 (100% of the graph at the median)
+   within 7 steps: median  821 films, largest  821 (100% of the graph at the median)
+estimating the mean of one number over a film's 76 neighbours from a random sample (true mean -0.0962), 20,000 draws each:
+    2 neighbours: mean of the estimates -0.0926 (standard error 0.0048); spread 0.6837, formula 0.6890
+    5 neighbours: mean of the estimates -0.0964 (standard error 0.0030); spread 0.4268, formula 0.4269
+   10 neighbours: mean of the estimates -0.0976 (standard error 0.0021); spread 0.2909, formula 0.2910
+   25 neighbours: mean of the estimates -0.0971 (standard error 0.0011); spread 0.1626, formula 0.1618
+two rings with at most 5 sampled neighbours per film: median 26 films to read, at most 31 (1 + 5 + 25 = 31), against a median of 126 for the full two rings
+
+==============================================================================
+4. Near-duplicate images: connected components against a leak
+==============================================================================
+10 collections of 1,000 different MNIST digits; in each, 40% re-saved 1 to 4 times (each copy: the previous one moved a pixel, plus noise)
+the first: 2,009 rows; distances to the nearest other row jump by their largest factor from 206 to 368; closer than 276 = near-duplicate
+all 10: 19,953 rows; 10,000 connected components for 10,000 true families
+   19,827 pairs from one family: 57.8% joined by a direct link, 100.0% in one component; unrelated pairs in one component: 0
+split by rows    : test accuracy 94.6%; the same models on 5,000 new digits 86.5%; test minus truth +8.1 points (standard error over collections 0.3)
+   counting only the original, centred images of the test part: 91.3%; minus truth +4.8 points (0.4)
+split by families: test accuracy 82.6%; the same models on 5,000 new digits 86.4%; test minus truth -3.8 points (standard error over collections 0.8)
+   counting only the original, centred images of the test part: 87.1%; minus truth +0.7 points (0.6)
+
+==============================================================================
+5. The order backpropagation needs
+==============================================================================
+out = h (h + x) with h = x^2, at x = 3: out = 108; slope by central differences 135.0000 (by hand 4x^3 + 3x^2 = 135)
+   reversed topological order: 135.0000
+   breadth-first order from the output: 81.0000 (h passes its gradient on before h + x has added its share)
+
+total time 45 s

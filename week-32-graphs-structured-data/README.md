@@ -17,3 +17,24 @@ Exercise: [`day217_exercise.py`](day217_exercise.py) holds `Graph`, `karate`, `f
 
 ![One graph, four ways of storing it](graph_representations_diagram.png)
 ![The Karate Club, both matrices, shared genres against chance, memory and time](graph_representations_results.png)
+## Day 218 — Graph traversal, and four jobs it does in machine learning
+[`day218_graph_traversal.py`](day218_graph_traversal.py) builds breadth-first and depth-first search on Day 217's `Graph`, checks both against `networkx` on the Karate Club, and puts them to work.
+
+- **Few labels:** naming a film's genre after the nearest labelled films (10 per genre) is right for 54.4% of 410 test films, and for 60.7% averaged over the four genres (always Drama: 43.7% and 25%). Only 52.0% of test films have a labelled neighbour, so a search is needed.
+- **What a graph network must read:** at the median a film reaches 14 films within one step, 126 within two, 409 within three and 730 of 821 within four. Sampling at most 5 neighbours per step caps two steps at 31, and the sampled means are unbiased with exactly the spread the textbook formula gives.
+- **Near-duplicates and a leak:** ten collections of 1,000 MNIST digits, 40% of them re-saved in chains of slightly moved copies. Only 57.8% of related pairs are linked directly, but connected components recover all 10,000 families exactly.
+
+  | Split | Accuracy on its test part | Same models on 5,000 new digits | Originals only, minus truth |
+  |---|---|---|---|
+  | by row | 94.6% | 86.5% | +4.8 points (standard error 0.4) |
+  | by family | 82.6% | 86.4% | +0.7 points (0.6) |
+
+  The family split first looked 3.8 points too low; the copies had drifted off centre and were harder than the centred new digits.
+- **The order backpropagation needs:** for out = h(h + x) with h = x² at x = 3, a reversed depth-first topological order gives the right slope, 135; a breadth-first order gives 81.
+
+Study guide: [`day218_graph_traversal_complete_guide.pdf`](day218_graph_traversal_complete_guide.pdf) · Syntax walkthrough: [`day218_syntax_line_by_line.pdf`](day218_syntax_line_by_line.pdf) · [Run output](day218_run_output.txt)
+
+Exercise: [`day218_exercise.py`](day218_exercise.py) holds `bfs`, `dfs`, `components`, `sample_neighbors`, `label_split` and `topo_order`, checked by hand on six nodes. [Exercise output](day218_exercise_run_output.txt)
+
+![Two orders of visiting, and today's four uses](graph_traversal_diagram.png)
+![Rings, nearest labels, how many films a network reads, near-duplicates and the leak](graph_traversal_results.png)
